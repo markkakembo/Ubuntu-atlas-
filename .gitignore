@@ -1,0 +1,4 @@
+data/hexes.json
+.DS_Store
+*.part
+__pycache__/

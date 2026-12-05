@@ -1,0 +1,760 @@
+{
+ "countries": {
+  "NGA": {
+   "panels": [
+    "YRI",
+    "ESN"
+   ],
+   "layers": {
+    "hbs": 0.13043478260869562,
+    "duffy": 0.9975845410628017,
+    "g6pd": 0.18402749844589894,
+    "lct": 0.0,
+    "apol1": 0.5289855072463767,
+    "apol1_g1": 0.4323671497584541,
+    "apol1_g2": 0.09661835748792263,
+    "apol1_hr_pct": 27.982566687670648
+   },
+   "out_of": 414
+  },
+  "GMB": {
+   "panels": [
+    "GWD"
+   ],
+   "layers": {
+    "hbs": 0.115044247787611,
+    "duffy": 1.0,
+    "g6pd": 0.0409356725146199,
+    "lct": 0.0,
+    "apol1": 0.438053097345133,
+    "apol1_g1": 0.243362831858407,
+    "apol1_g2": 0.19469026548672602,
+    "apol1_hr_pct": 19.189051609366455
+   },
+   "out_of": 226
+  },
+  "SLE": {
+   "panels": [
+    "MSL"
+   ],
+   "layers": {
+    "hbs": 0.12352941176470601,
+    "duffy": 1.0,
+    "g6pd": 0.0703125,
+    "lct": 0.0,
+    "apol1": 0.305882352941177,
+    "apol1_g1": 0.12352941176470601,
+    "apol1_g2": 0.182352941176471,
+    "apol1_hr_pct": 9.356401384083076
+   },
+   "out_of": 170
+  },
+  "KEN": {
+   "panels": [
+    "LWK"
+   ],
+   "layers": {
+    "hbs": 0.101010101010101,
+    "duffy": 1.0,
+    "g6pd": 0.175324675324675,
+    "lct": 0.0858585858585859,
+    "apol1": 0.1464646464646465,
+    "apol1_g1": 0.0555555555555556,
+    "apol1_g2": 0.0909090909090909,
+    "apol1_hr_pct": 2.1451892664013883
+   },
+   "out_of": 198
+  }
+ },
+ "panels": {
+  "YRI": {
+   "place": "Yoruba, Ibadan",
+   "chromosomes": 216,
+   "freq": {
+    "rs334": 0.138888888888889,
+    "rs2814778": 0.99537037037037,
+    "rs1050828": 0.207317073170732,
+    "rs73885319": 0.375,
+    "rs71785313": 0.0787037037037037,
+    "rs145946881": 0.0
+   }
+  },
+  "ESN": {
+   "place": "Esan",
+   "chromosomes": 198,
+   "freq": {
+    "rs334": 0.121212121212121,
+    "rs2814778": 1.0,
+    "rs1050828": 0.158620689655172,
+    "rs73885319": 0.494949494949495,
+    "rs71785313": 0.116161616161616,
+    "rs145946881": 0.0
+   }
+  },
+  "GWD": {
+   "place": "Mandinka, Western Division",
+   "chromosomes": 226,
+   "freq": {
+    "rs334": 0.115044247787611,
+    "rs2814778": 1.0,
+    "rs1050828": 0.0409356725146199,
+    "rs73885319": 0.243362831858407,
+    "rs71785313": 0.194690265486726,
+    "rs145946881": 0.0
+   }
+  },
+  "MSL": {
+   "place": "Mende",
+   "chromosomes": 170,
+   "freq": {
+    "rs334": 0.123529411764706,
+    "rs2814778": 1.0,
+    "rs1050828": 0.0703125,
+    "rs73885319": 0.123529411764706,
+    "rs71785313": 0.182352941176471,
+    "rs145946881": 0.0
+   }
+  },
+  "LWK": {
+   "place": "Luhya, Webuye",
+   "chromosomes": 198,
+   "freq": {
+    "rs334": 0.101010101010101,
+    "rs2814778": 1.0,
+    "rs1050828": 0.175324675324675,
+    "rs73885319": 0.0555555555555556,
+    "rs71785313": 0.0909090909090909,
+    "rs145946881": 0.0858585858585859
+   }
+  }
+ },
+ "loci": [
+  {
+   "rsid": "rs334",
+   "gene": "HBB",
+   "label": "HbS sickle Glu6Val",
+   "chrom": "11",
+   "pos": 5227002,
+   "consequence": "missense_variant",
+   "allele": "A",
+   "x_linked": false,
+   "selective_agent": "Plasmodium falciparum malaria (heterozygote advantage)"
+  },
+  {
+   "rsid": "rs2814778",
+   "gene": "ACKR1/FY",
+   "label": "Duffy-null FY*O promoter",
+   "chrom": "1",
+   "pos": 159204893,
+   "consequence": "5_prime_UTR_variant",
+   "allele": "C",
+   "x_linked": false,
+   "selective_agent": "Plasmodium vivax erythrocyte invasion (resistance)"
+  },
+  {
+   "rsid": "rs1050828",
+   "gene": "G6PD",
+   "label": "G6PD A- Val68Met",
+   "chrom": "X",
+   "pos": 154536002,
+   "consequence": "missense_variant",
+   "allele": "T",
+   "x_linked": true,
+   "selective_agent": "Plasmodium falciparum malaria (oxidative-stress resistance)"
+  },
+  {
+   "rsid": "rs73885319",
+   "gene": "APOL1",
+   "label": "APOL1 G1 Ser342Gly",
+   "chrom": "22",
+   "pos": 36265860,
+   "consequence": "missense_variant",
+   "allele": "G",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)"
+  },
+  {
+   "rsid": "rs71785313",
+   "gene": "APOL1",
+   "label": "APOL1 G2 two-codon deletion",
+   "chrom": "22",
+   "pos": 36265996,
+   "consequence": "inframe_deletion",
+   "allele": "ATAA",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)"
+  },
+  {
+   "rsid": "rs145946881",
+   "gene": "MCM6/LCT",
+   "label": "Lactase persistence -14010 G",
+   "chrom": "2",
+   "pos": 135851176,
+   "consequence": "intron_variant",
+   "allele": "G",
+   "x_linked": false,
+   "selective_agent": "Dairy pastoralism (East African lactase persistence)"
+  }
+ ],
+ "fst": [
+  {
+   "rsid": "rs334",
+   "gene": "HBB",
+   "label": "HbS sickle Glu6Val",
+   "x_linked": false,
+   "selective_agent": "Plasmodium falciparum malaria (heterozygote advantage)",
+   "concentration": {
+    "highest": "YRI",
+    "highest_freq": 0.138888888888889,
+    "lowest": "LWK",
+    "lowest_freq": 0.101010101010101,
+    "spread": 0.03787878787878801
+   },
+   "max_african_fst": 0.001971197408220222,
+   "max_african_pair": [
+    "YRI",
+    "LWK"
+   ],
+   "fold_over_baseline": 0.24639967602752774
+  },
+  {
+   "rsid": "rs2814778",
+   "gene": "ACKR1/FY",
+   "label": "Duffy-null FY*O promoter",
+   "x_linked": false,
+   "selective_agent": "Plasmodium vivax erythrocyte invasion (resistance)",
+   "concentration": {
+    "highest": "MSL",
+    "highest_freq": 1.0,
+    "lowest": "YRI",
+    "lowest_freq": 0.99537037037037,
+    "spread": 0.004629629629629983
+   },
+   "max_african_fst": 3.5567252268384256e-16,
+   "max_african_pair": [
+    "YRI",
+    "MSL"
+   ],
+   "fold_over_baseline": 4.445906533548032e-14
+  },
+  {
+   "rsid": "rs1050828",
+   "gene": "G6PD",
+   "label": "G6PD A- Val68Met",
+   "x_linked": true,
+   "selective_agent": "Plasmodium falciparum malaria (oxidative-stress resistance)",
+   "concentration": {
+    "highest": "YRI",
+    "highest_freq": 0.207317073170732,
+    "lowest": "GWD",
+    "lowest_freq": 0.0409356725146199,
+    "spread": 0.1663814006561121
+   },
+   "max_african_fst": 0.10992323334925526,
+   "max_african_pair": [
+    "YRI",
+    "GWD"
+   ],
+   "fold_over_baseline": 13.740404168656907
+  },
+  {
+   "rsid": "rs73885319",
+   "gene": "APOL1",
+   "label": "APOL1 G1 Ser342Gly",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)",
+   "concentration": {
+    "highest": "ESN",
+    "highest_freq": 0.494949494949495,
+    "lowest": "LWK",
+    "lowest_freq": 0.0555555555555556,
+    "spread": 0.4393939393939394
+   },
+   "max_african_fst": 0.3865341389241797,
+   "max_african_pair": [
+    "ESN",
+    "LWK"
+   ],
+   "fold_over_baseline": 48.31676736552246
+  },
+  {
+   "rsid": "rs71785313",
+   "gene": "APOL1",
+   "label": "APOL1 G2 two-codon deletion",
+   "x_linked": false,
+   "selective_agent": "Trypanosoma brucei rhodesiense (trypanosome lysis)",
+   "concentration": {
+    "highest": "GWD",
+    "highest_freq": 0.194690265486726,
+    "lowest": "YRI",
+    "lowest_freq": 0.0787037037037037,
+    "spread": 0.11598656178302229
+   },
+   "max_african_fst": 0.051159179668335046,
+   "max_african_pair": [
+    "YRI",
+    "GWD"
+   ],
+   "fold_over_baseline": 6.39489745854188
+  },
+  {
+   "rsid": "rs145946881",
+   "gene": "MCM6/LCT",
+   "label": "Lactase persistence -14010 G",
+   "x_linked": false,
+   "selective_agent": "Dairy pastoralism (East African lactase persistence)",
+   "concentration": {
+    "highest": "LWK",
+    "highest_freq": 0.0858585858585859,
+    "lowest": "ESN",
+    "lowest_freq": 0.0,
+    "spread": 0.0858585858585859
+   },
+   "max_african_fst": 0.08121827411167516,
+   "max_african_pair": [
+    "YRI",
+    "LWK"
+   ],
+   "fold_over_baseline": 10.152284263959395
+  }
+ ],
+ "baseline": 0.008,
+ "baseline_source": "Bryc et al., Genome-wide comparison of African-ancestry populations from CARe and other cohorts, Am J Hum Genet",
+ "baseline_continental": 0.071,
+ "retrieved": "2026-12-05",
+ "frequency_set": "1000GENOMES:phase_3",
+ "note": "Allele frequencies are 1000 Genomes phase 3 panels placed in the country they were sampled in. A panel is one population in one place and is not a national average.",
+ "panel_gap": {
+  "covered": [
+   "NGA",
+   "GMB",
+   "SLE",
+   "KEN"
+  ],
+  "message": "Four of 55 African countries have a population in the 1000 Genomes reference panel, and four of the five African panels are West African. There is no Central, North or Southern African panel, and none from Nilotic or Khoe-San populations. Africa holds more human genetic variation than the rest of the world combined; the most widely used public reference samples a corner of it.",
+  "fix": "African Genome Variation Project, H3Africa, and the Allen Ancient DNA Resource are the resources that would close this gap."
+ },
+ "corridors": [
+  {
+   "id": "ooa_horn",
+   "name": "Out of Africa: the Horn exit",
+   "era": "\u224860,000\u201350,000 years ago",
+   "kind": "dispersal",
+   "colour": "#e86ab0",
+   "evidence": "Whole-genome diversity in living non-Africans, plus fossils along the route",
+   "confidence": "The dispersal is well supported. Its exact date, and whether it left by one route or several, are actively debated.",
+   "anchors": [
+    {
+     "city": [
+      "Addis Ababa"
+     ],
+     "iso": [
+      "ETH"
+     ]
+    },
+    {
+     "city": [
+      "Dire Dawa",
+      "Harar"
+     ],
+     "iso": [
+      "ETH"
+     ]
+    },
+    {
+     "city": [
+      "Djibouti",
+      "Djibouti City"
+     ],
+     "iso": [
+      "DJI"
+     ]
+    }
+   ],
+   "driver": "Lower sea level narrowed the Bab-el-Mandeb strait. Every person alive outside Africa descends largely from this movement.",
+   "caveat": "Earlier excursions reached the Levant (Misliya \u2248185 ka, Skhul and Qafzeh \u2248120\u201390 ka) but left little or no detectable ancestry in living non-Africans."
+  },
+  {
+   "id": "ooa_nile",
+   "name": "The Nile corridor",
+   "era": "intermittent, \u2248120,000\u201350,000 years ago",
+   "kind": "dispersal",
+   "colour": "#e86ab0",
+   "evidence": "Fossils and archaeology along the lower Nile; corridor modelling from paleoclimate",
+   "confidence": "A plausible second route. Which corridor carried the founding dispersal is unresolved.",
+   "anchors": [
+    {
+     "city": [
+      "Khartoum"
+     ],
+     "iso": [
+      "SDN"
+     ]
+    },
+    {
+     "city": [
+      "Atbara",
+      "Dongola"
+     ],
+     "iso": [
+      "SDN"
+     ]
+    },
+    {
+     "city": [
+      "Aswan",
+      "Luxor"
+     ],
+     "iso": [
+      "EGY"
+     ]
+    },
+    {
+     "city": [
+      "Cairo"
+     ],
+     "iso": [
+      "EGY"
+     ]
+    }
+   ],
+   "driver": "The one permanent river crossing the desert. Usable whenever the Sahara was dry but the Nile ran.",
+   "caveat": "Heavily built over and alluviated, so the archaeological record is thin where it matters most."
+  },
+  {
+   "id": "green_sahara",
+   "name": "The Green Sahara crossings",
+   "era": "\u224815,000\u20135,500 years ago",
+   "kind": "corridor",
+   "colour": "#6fd3a8",
+   "evidence": "Lake and river sediments, rock art, fish and hippo bones in what is now hyper-arid desert",
+   "confidence": "The African Humid Period is firmly dated. Which human routes ran through it is inferred from scattered sites.",
+   "anchors": [
+    {
+     "city": [
+      "Khartoum"
+     ],
+     "iso": [
+      "SDN"
+     ]
+    },
+    {
+     "city": [
+      "N'Djamena",
+      "Ndjamena"
+     ],
+     "iso": [
+      "TCD"
+     ]
+    },
+    {
+     "city": [
+      "Agadez",
+      "Zinder"
+     ],
+     "iso": [
+      "NER"
+     ]
+    },
+    {
+     "city": [
+      "Tamanrasset",
+      "Ouargla",
+      "Ghardaia"
+     ],
+     "iso": [
+      "DZA"
+     ]
+    }
+   ],
+   "driver": "A slow wobble in Earth's orbit (precession) pushed more summer sunlight onto the northern tropics, strengthened the monsoon, and filled the Sahara with lakes, rivers and grassland.",
+   "caveat": "When the monsoon retreated around 5,500 years ago the desert closed. The Sahara has been the largest barrier to gene flow inside Africa ever since, and that barrier is young."
+  },
+  {
+   "id": "bantu_west",
+   "name": "Bantu expansion: the rainforest route",
+   "era": "\u22485,000\u20132,000 years ago",
+   "kind": "expansion",
+   "colour": "#f0b93f",
+   "evidence": "Dated phylogenies of 400+ Bantu languages, pottery and iron-working sites, and low genetic distance among Bantu-speaking populations",
+   "confidence": "Origin and broad timing are agreed. The route is contested; phylogeographic work supports a passage through the rainforest rather than around it.",
+   "anchors": [
+    {
+     "city": [
+      "Bamenda",
+      "Buea"
+     ],
+     "iso": [
+      "NGA",
+      "CMR"
+     ],
+     "w": [
+      0.45,
+      0.55
+     ]
+    },
+    {
+     "city": [
+      "Yaound\u00e9",
+      "Yaounde",
+      "Douala"
+     ],
+     "iso": [
+      "CMR"
+     ]
+    },
+    {
+     "city": [
+      "Brazzaville",
+      "Kinshasa"
+     ],
+     "iso": [
+      "COG"
+     ]
+    },
+    {
+     "city": [
+      "Luanda"
+     ],
+     "iso": [
+      "AGO"
+     ]
+    }
+   ],
+   "driver": "Yam and oil-palm farming, then iron smelting, let dense populations live in forest and savanna. A drier window around 4,000 years ago opened savanna gaps through the rainforest.",
+   "caveat": "Genetic distances among Bantu-speaking groups are small, which is exactly what makes the individual routes hard to reconstruct from DNA alone."
+  },
+  {
+   "id": "bantu_east",
+   "name": "Bantu expansion: the eastern and southern arc",
+   "era": "\u22484,000\u20131,500 years ago",
+   "kind": "expansion",
+   "colour": "#f0b93f",
+   "evidence": "Language phylogenies, Early Iron Age pottery sequences, genome-wide data from southern Africa",
+   "confidence": "Well supported as a movement of people, not only of ideas. Exact dates per region vary by hundreds of years.",
+   "anchors": [
+    {
+     "city": [
+      "Bamenda",
+      "Buea"
+     ],
+     "iso": [
+      "NGA",
+      "CMR"
+     ],
+     "w": [
+      0.45,
+      0.55
+     ]
+    },
+    {
+     "city": [
+      "Bangui"
+     ],
+     "iso": [
+      "CAF"
+     ]
+    },
+    {
+     "city": [
+      "Kisangani",
+      "Kampala"
+     ],
+     "iso": [
+      "UGA"
+     ]
+    },
+    {
+     "city": [
+      "Nairobi"
+     ],
+     "iso": [
+      "KEN"
+     ]
+    },
+    {
+     "city": [
+      "Lusaka"
+     ],
+     "iso": [
+      "ZMB"
+     ]
+    },
+    {
+     "city": [
+      "Harare"
+     ],
+     "iso": [
+      "ZWE"
+     ]
+    },
+    {
+     "city": [
+      "Johannesburg",
+      "Pretoria"
+     ],
+     "iso": [
+      "ZAF"
+     ]
+    }
+   ],
+   "driver": "Farming and cattle, iron tools, and population growth. Cattle could not follow everywhere: the tsetse belt barred them from large areas of forest and wet savanna and bent the route around them.",
+   "caveat": "Where Bantu-speaking farmers met existing hunter-gatherer and Khoe-San populations, the outcome ranged from absorption to displacement to long coexistence, and differed from place to place."
+  },
+  {
+   "id": "pastoral",
+   "name": "East African pastoralists, and gene flow back into the Horn",
+   "era": "\u22485,000\u20132,000 years ago",
+   "kind": "expansion",
+   "colour": "#7fb4ea",
+   "evidence": "Ancient DNA from East African burials; Eurasian-related ancestry in living Horn populations; the lactase-persistence variant itself",
+   "confidence": "Established in outline from ancient DNA. Group-by-group detail is still being revised.",
+   "anchors": [
+    {
+     "city": [
+      "Addis Ababa"
+     ],
+     "iso": [
+      "ETH"
+     ]
+    },
+    {
+     "city": [
+      "Nairobi"
+     ],
+     "iso": [
+      "KEN"
+     ]
+    },
+    {
+     "city": [
+      "Arusha",
+      "Dodoma",
+      "Dar es Salaam"
+     ],
+     "iso": [
+      "TZA"
+     ]
+    }
+   ],
+   "driver": "Cattle, camel and goat herding spread south along the highlands. Dairying created the selection pressure that fixed the -14010 lactase variant you can see on the Lactase persistence layer, a different mutation from the European one doing the same job.",
+   "caveat": "Movement was not one-way: Eurasian-related ancestry flowed back into northeast Africa over the same period."
+  },
+  {
+   "id": "madagascar",
+   "name": "The Austronesian landfall on Madagascar",
+   "era": "\u22481,200 years ago",
+   "kind": "landfall",
+   "colour": "#c49bf0",
+   "evidence": "Malagasy language is Austronesian; genome-wide data show roughly half Southeast Asian and half East African ancestry; crop remains",
+   "confidence": "The dual origin is firmly established. The date and number of landfalls are debated, with some evidence for earlier arrivals.",
+   "anchors": [
+    {
+     "city": [
+      "Antananarivo"
+     ],
+     "iso": [
+      "MDG"
+     ]
+    }
+   ],
+   "driver": "Indian Ocean sailing routes carried people from Borneo roughly 7,000 km west, with Bantu-speaking East Africans arriving across the Mozambique Channel.",
+   "caveat": "One of the longest prehistoric sea migrations known, and the only major African population with a majority-Asian language."
+  }
+ ],
+ "phases": [
+  {
+   "era": "\u2248315,000\u201360,000 years ago",
+   "title": "A pan-African origin, not one cradle",
+   "text": "Fossils of early modern humans turn up at Jebel Irhoud in Morocco (\u2248315 ka), Omo Kibish in Ethiopia (\u2248233 ka) and Herto (\u2248160 ka). The pattern does not point to a single Eden. Our species appears to have taken shape across a structured, interconnected set of African populations over hundreds of thousands of years. East Africa is where the dispersal that peopled the rest of the world left from, which is not the same claim as where humans began."
+  },
+  {
+   "era": "\u224874,000 years ago",
+   "title": "Toba",
+   "text": "The Toba super-eruption in Sumatra was once proposed as a bottleneck that nearly ended the species. Current evidence, including archaeology that continues across the ash layer in Africa, does not support a catastrophic crash. It is kept here as a reminder of how fast a confident story can be revised."
+  },
+  {
+   "era": "\u224815,000\u20135,500 years ago",
+   "title": "The Sahara opens, then shuts",
+   "text": "For roughly ten thousand years the Sahara was grassland and lakes, crossed by rivers and fishing peoples. Then the monsoon retreated and the desert returned. The single largest barrier to gene flow within Africa is therefore not ancient at all, and the genetic divide between North Africa and sub-Saharan Africa is in part a fossil of that closing door."
+  },
+  {
+   "era": "\u224812,000\u20134,000 years ago",
+   "title": "Farming makes its own selection pressure",
+   "text": "Agriculture cleared forest, created standing water and let dense settlements form, which is close to an ideal arrangement for Anopheles mosquitoes. Falciparum malaria intensified in the wake of farming, and the sickle allele rose in response. The HbS frequencies on this map are therefore partly a record of the Bantu expansion itself: the migration and the selection pressure are the same story told twice."
+  },
+  {
+   "era": "\u22485,000\u20131,500 years ago",
+   "title": "The Bantu expansion",
+   "text": "From the Nigeria\u2013Cameroon borderland, farming populations spread across most of the continent south of a line from Cameroon to Kenya, carrying languages, crops and iron. It is the largest demographic event in African prehistory and the reason over 240 million people now speak one of more than 500 closely related languages."
+  },
+  {
+   "era": "\u22482,000 years ago to the present",
+   "title": "Why none of this is a straight line",
+   "text": "Later movements reshuffled everything again: Indian Ocean and trans-Saharan trade, the Arab expansions, the Atlantic and Indian Ocean slave trades, colonial borders drawn across existing populations, and the largest rural-to-urban movement in human history now under way. The Diaspora panel in Country facts shows the most recent layer of it."
+  }
+ ],
+ "sources": [
+  {
+   "id": "ensembl",
+   "name": "Ensembl REST, 1000 Genomes phase 3 population frequencies",
+   "publisher": "EMBL-EBI",
+   "url": "https://rest.ensembl.org",
+   "used_for": "All six allele frequencies, retrieved 2026-12-05"
+  },
+  {
+   "id": "kg2010",
+   "name": "A map of human genome variation from population-scale sequencing",
+   "publisher": "1000 Genomes Project Consortium, Nature 467:1061 (2010)",
+   "url": "https://www.internationalgenome.org/sites/1000genomes.org/files/docs/nature09534.pdf",
+   "used_for": "Continental F_ST baseline, CEU vs YRI = 0.071"
+  },
+  {
+   "id": "care",
+   "name": "Genome-wide comparison of African-ancestry populations from CARe",
+   "publisher": "Bryc et al., American Journal of Human Genetics",
+   "url": "https://cdr.lib.unc.edu/downloads/w0892k25p",
+   "used_for": "Genome-wide within-Africa F_ST baseline, YRI vs LWK = 0.0080"
+  },
+  {
+   "id": "bostoen",
+   "name": "Bantu Expansion",
+   "publisher": "Bostoen, Encyclopedia of Ancient History: Asia and Africa",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1002/9781119399919.eahaa00611",
+   "used_for": "Origin and 5,000-2,000 year span of the Bantu expansion"
+  },
+  {
+   "id": "rocha",
+   "name": "Genetics and Demographic History of the Bantu",
+   "publisher": "Rocha and Fehn, Wiley",
+   "url": "https://onlinelibrary.wiley.com/doi/10.1002/9780470015902.a0022892",
+   "used_for": "Nigeria-Cameroon origin; movement of people rather than cultural diffusion"
+  },
+  {
+   "id": "pnas_route",
+   "name": "Phylogeographic analysis of the Bantu language expansion supports a rainforest route",
+   "publisher": "PNAS",
+   "url": "https://www.pnas.org/doi/10.1073/pnas.2112853119",
+   "used_for": "Rainforest route, passage dated to around 4,400 years before present"
+  },
+  {
+   "id": "tishkoff",
+   "name": "Convergent adaptation of human lactase persistence in Africa and Europe",
+   "publisher": "Tishkoff et al., Nature Genetics",
+   "used_for": "The East African -14010 variant as an independent origin of lactase persistence"
+  },
+  {
+   "id": "genovese",
+   "name": "Association of trypanolytic APOL1 variants with kidney disease",
+   "publisher": "Genovese et al., Science",
+   "used_for": "APOL1 G1 and G2 as kidney-disease risk alleles retained for trypanosome lysis"
+  },
+  {
+   "id": "repo",
+   "name": "african-gradients: within-Africa selection differentiation",
+   "publisher": "Da Vinci's Poet",
+   "url": "https://github.com/markkakembo/Genomics-plays/tree/main/projects/2026-12-05-african-gradients",
+   "used_for": "The F_ST analysis, tests and validation behind every number on these layers"
+  }
+ ]
+}

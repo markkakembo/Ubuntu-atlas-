@@ -1,0 +1,1607 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ubuntu Atlas</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Layout: a full-bleed hex map with a game HUD — top bar, legend bottom-left,
+   inspector on the right (bottom sheet on phones), modal councils on top.
+   Single visual world (night map); colours are set explicitly for both hosts. */
+:root {
+  --ocean: #0c2430; --ocean-2: #0f3140; --panel: #121c22; --panel-2: #1a2830;
+  --line: #2c3f48; --ink: #ece5d3; --muted: #9fb0b4; --brass: #d9a441;
+  --malachite: #3fa37a; --danger: #d0604f; --nodata: #3a454b;
+  --f-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --f-body: "Inter", "Noto Naskh Arabic", "Noto Sans Ethiopic", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ocean); color: var(--ink); font: 14px/1.45 var(--f-body); overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+#map { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+#map.drag { cursor: grabbing; }
+button, select, input { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* top bar */
+.bar { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(var(--panel), color-mix(in srgb, var(--panel) 88%, transparent)); border-bottom: 1px solid var(--line); }
+.brand { font: 700 18px/1 var(--f-display); letter-spacing: .08em; color: var(--brass); white-space: nowrap; }
+.brand small { display: block; font: 500 10px/1.4 var(--f-body); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.ctl { display: flex; align-items: center; gap: 6px; }
+.ctl label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+select, input[type=search] { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+#lens { max-width: 210px; }
+#search { width: 165px; }
+.navbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.navbtns .btn { padding: 6px 10px; }
+.spacer { flex: 1; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--brass); }
+.btn.primary { border-color: var(--brass); color: var(--brass); }
+
+/* legend */
+.legend { position: fixed; z-index: 4; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: 270px; max-width: calc(100vw - 24px); background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.legend h3 { margin: 0 0 2px; font: 600 13px/1.3 var(--f-display); letter-spacing: .05em; color: var(--brass); }
+.legend .src { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.ramp { height: 10px; border-radius: 3px; }
+.ramp-l { display: flex; justify-content: space-between; font: 11px var(--f-data); color: var(--muted); margin-top: 2px; }
+.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 12px; }
+.sw { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sw i { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+.sw span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layers { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; }
+.layers label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+#legendToggle { display: none; }
+
+/* inspector */
+.inspector { position: fixed; z-index: 4; right: max(12px, env(safe-area-inset-right, 0px)); top: calc(var(--bar-h, 64px) + 8px + env(safe-area-inset-top, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 360px; max-width: calc(100vw - 24px);
+  background: color-mix(in srgb, var(--panel) 96%, transparent); border: 1px solid var(--line); border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.inspector header { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+.inspector h2 { margin: 0; font: 700 20px/1.2 var(--f-display); letter-spacing: .03em; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 12px; }
+.nick { color: var(--brass); font-style: italic; }
+.tabs { display: flex; gap: 2px; padding: 6px 10px 0; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; padding: 6px 10px; border-bottom: 2px solid transparent; cursor: pointer; color: var(--muted); }
+.tab[aria-selected=true] { color: var(--ink); border-color: var(--brass); }
+.ibody { overflow-y: auto; padding: 10px 14px 16px; min-height: 0; }
+.close { position: absolute; right: 8px; top: 8px; background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; }
+.kv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; text-align: right; font: 600 13px var(--f-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sec { margin: 14px 0 6px; font: 600 11px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--brass); }
+.yields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
+.yields div { background: var(--panel-2); border-radius: 6px; padding: 6px 2px; }
+.yields b { display: block; font: 500 15px var(--f-data); }
+.yields span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.district { display: grid; grid-template-columns: 24px 1fr; gap: 2px 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.district .ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--f-display); color: #10171b; }
+.district b { font-weight: 600; }
+.district p { grid-column: 2; margin: 0; color: var(--muted); font-size: 12px; }
+.list { margin: 0; padding-left: 18px; font-size: 13px; }
+.chip { display: inline-block; font: 10px var(--f-data); padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 4px; vertical-align: 1px; cursor: pointer; }
+.chip:hover { border-color: var(--brass); color: var(--brass); }
+.note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.bars { display: grid; gap: 3px; }
+.barrow { display: grid; grid-template-columns: 92px 1fr 44px; gap: 6px; align-items: center; font-size: 12px; }
+.barrow .track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.barrow .fill { height: 100%; background: var(--malachite); }
+.barrow em { font: normal 11px var(--f-data); text-align: right; color: var(--muted); }
+
+/* modals */
+.modal { position: fixed; inset: 0; z-index: 8; background: rgba(5, 12, 16, .72); display: grid; place-items: center;
+  padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: min(1100px, 100%);
+  max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.sheet > header { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.sheet h2 { margin: 0; font: 700 22px/1.2 var(--f-display); color: var(--brass); letter-spacing: .04em; }
+.sheet .content { overflow: auto; padding: 16px 18px 20px; min-height: 0; }
+.council { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.advisor { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.advisor h4 { margin: 0 0 6px; font: 600 15px var(--f-display); display: flex; justify-content: space-between; gap: 8px; }
+.advisor h4 small { font: 500 10px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--brass); }
+.advisor p { margin: 0 0 6px; font-size: 13px; }
+.explorer { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+#scatter { width: 100%; height: 420px; background: var(--ocean); border-radius: 8px; display: block; }
+.tablewrap { overflow: auto; max-height: 440px; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--panel-2); cursor: pointer; font-weight: 600; }
+td.n { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+tr:hover td { background: var(--panel-2); cursor: pointer; }
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.source { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.source b { display: block; }
+.tag { font: 10px var(--f-data); text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: 4px; }
+.tag.african { background: color-mix(in srgb, var(--malachite) 30%, transparent); color: #9ee0bf; }
+.tag.international { background: color-mix(in srgb, var(--brass) 25%, transparent); color: #f0cf8a; }
+.tag.open-geo { background: #2a3c4a; color: #a9c6d8; }
+.rules dt { font-weight: 600; margin-top: 8px; }
+.rules dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.tip { position: fixed; z-index: 6; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; max-width: 260px; }
+.loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--ocean); font: 600 16px var(--f-display); letter-spacing: .1em; color: var(--brass); }
+
+/* almanac drawer */
+.almanac { position: fixed; z-index: 6; left: max(12px, env(safe-area-inset-left, 0px)); top: calc(var(--bar-h, 64px) + 8px + env(safe-area-inset-top, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 380px; max-width: calc(100vw - 24px);
+  background: color-mix(in srgb, var(--panel) 97%, transparent); border: 1px solid var(--line); border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.almanac > header { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.almanac > header .row { display: flex; align-items: center; gap: 8px; }
+.almanac h2 { margin: 0; font: 700 18px/1.2 var(--f-display); color: var(--brass); letter-spacing: .05em; flex: 1; }
+.almanac select { width: 100%; font-size: 15px; }
+.almanac .abody { overflow-y: auto; padding: 4px 14px 16px; min-height: 0; }
+.almanac .hero { padding: 8px 0 4px; }
+.almanac .hero b { font: 700 22px/1.2 var(--f-display); display: block; }
+details.ag { border-bottom: 1px solid var(--line); padding: 8px 0; }
+details.ag > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  font: 600 12px/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--brass); }
+details.ag > summary::-webkit-details-marker { display: none; }
+details.ag > summary::after { content: "▸"; color: var(--muted); }
+details.ag[open] > summary::after { content: "▾"; }
+details.ag > summary small { font: 500 11px var(--f-data); color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: auto; }
+.ag .inner { padding-top: 8px; display: grid; gap: 8px; font-size: 13px; }
+.leaders { margin: 0; padding-left: 22px; font-size: 13px; columns: 1; }
+.leaders li { padding: 1px 0; }
+.leaders li span { font: 11px var(--f-data); color: var(--muted); margin-left: 4px; }
+.status { font: 10px var(--f-data); padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.status.excl, .status.disc { border-color: #c4574a; color: #f0a497; }
+.status.dom, .status.mono { border-color: var(--brass); color: var(--brass); }
+.status.part { border-color: #5aa8a0; color: #9fd8d0; }
+.mini { width: 100%; height: auto; display: block; }
+.geno { border-left: 3px solid #c4574a; padding: 4px 0 4px 10px; }
+.geno b { display: block; }
+.dest { display: grid; grid-template-columns: 1fr 1.2fr 60px; gap: 6px; align-items: center; font-size: 12px; }
+.dest .track { height: 7px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.dest .fill { height: 100%; background: #6cc0ea; }
+.dest em { font: normal 11px var(--f-data); text-align: right; color: var(--muted); }
+@media (max-width: 760px) { .almanac { top: calc(var(--bar-h, 100px) + 6px + env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; } }
+[dir=rtl] .kv dd, [dir=rtl] td.n, [dir=rtl] .barrow em { text-align: left; direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .close { right: auto; left: 8px; }
+.langlbl { font-size: 15px; letter-spacing: 0 !important; }
+abbr.g { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+.lgdesc { font-size: 12.5px; line-height: 1.45; margin: 2px 0 8px; }
+.welcome { position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px));
+  background: var(--panel); border: 1px solid var(--brass); border-radius: 14px; padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.welcome h2 { margin: 0 0 6px; font: 700 22px/1.2 var(--f-display); color: var(--brass); }
+.welcome ol { margin: 10px 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fact { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; }
+.fact b { display: block; font: 600 16px var(--f-body); }
+.fact span { font-size: 11px; color: var(--muted); }
+details.more { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.layers .lhead { width: 100%; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+@media (max-width: 760px) {
+  .spacer { display: none; }
+  .navbtns { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; padding-bottom: 2px; }
+  .navbtns .btn { flex: none; }
+  #search { width: 120px; }
+  #lens { max-width: 160px; }
+  .brand small { display: none; }
+  .inspector { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; max-width: none; height: 48vh; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .legend { width: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
+  .legend.collapsed .lbody { display: none; }
+  #legendToggle { display: inline-block; float: right; }
+  .explorer { grid-template-columns: 1fr; }
+  #scatter { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="loading" id="loading">Loading the map of Africa…</div>
+<canvas id="map" aria-label="Map of Africa made of hexagonal tiles"></canvas>
+<div class="welcome" id="welcome" hidden role="dialog" aria-labelledby="wTitle">
+  <h2 id="wTitle" data-i18n="Welcome to Ubuntu Atlas">Welcome to Ubuntu Atlas</h2>
+  <p data-i18n="A map of all 55 African countries built from real data, drawn like a strategy game. Each hexagon is a 25 km tile.">A map of all 55 African countries built from real data, drawn like a strategy game. Each hexagon is a 25 km tile.</p>
+  <ol>
+    <li data-i18n="Move and zoom: drag the map; scroll or pinch to zoom.">Move and zoom: drag the map; scroll or pinch to zoom.</li>
+    <li data-i18n="Pick what to see: use “Show me” at the top (people, money, health, religion, landscape…).">Pick what to see: use “Show me” at the top (people, money, health, religion, landscape…).</li>
+    <li data-i18n="Tap any place for plain-language facts. Tap a sea for its story.">Tap any place for plain-language facts. Tap a sea for its story.</li>
+    <li data-i18n="“Country facts” opens history, leaders, peoples, the future and the diaspora for any country.">“Country facts” opens history, leaders, peoples, the future and the diaspora for any country.</li>
+  </ol>
+  <p class="note" data-i18n="Underlined short forms (like GDP) explain themselves when you tap or hover. Every number names its source under About.">Underlined short forms (like GDP) explain themselves when you tap or hover. Every number names its source under About.</p>
+  <p class="note" data-i18n="Choose your language at the top. Translations are by AI; place names and source notes stay in English.">Choose your language at the top. Translations are by AI; place names and source notes stay in English.</p>
+  <button class="btn primary" id="wClose" data-i18n="Start exploring">Start exploring</button>
+</div>
+
+<div class="bar">
+  <div class="brand">UBUNTU ATLAS<small data-i18n="Africa, in real data · all 55 countries">Africa, in real data · all 55 countries</small></div>
+  <div class="ctl"><label for="lens" data-i18n="Show me">Show me</label><select id="lens"></select></div>
+  <div class="ctl" id="recCtl" hidden><label for="rec" data-i18n="Bloc">Bloc</label><select id="rec"></select></div>
+  <div class="ctl"><input id="search" type="search" list="places" placeholder="Find a city or country" data-i18n-ph="Find a city or country"><datalist id="places"></datalist></div>
+  <div class="ctl"><label for="lang" class="langlbl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></label><select id="lang" aria-label="Language"></select></div>
+  <div class="spacer"></div>
+  <nav class="navbtns" aria-label="Panels">
+  <button class="btn primary" id="openAlmanac" data-i18n="Country facts">Country facts</button>
+  <button class="btn primary" id="openAdvisors" data-i18n="Advisors">Advisors</button>
+  <button class="btn" id="openLand" data-i18n="Landscape">Landscape</button>
+  <button class="btn" id="openWonders" data-i18n="Wonders">Wonders</button>
+  <button class="btn" id="openAncestry" data-i18n="Deep history">Deep history</button>
+  <button class="btn" id="openExplorer" data-i18n="Compare">Compare</button>
+  <button class="btn" id="openSources" data-i18n="About">About</button>
+  <button class="btn" id="openHelp" aria-label="How to use this map" title="How to use this map">?</button>
+  </nav>
+</div>
+
+<div class="legend" id="legend">
+  <button class="btn" id="legendToggle" aria-label="Toggle legend">▾</button>
+  <h3 id="lgTitle"></h3>
+  <div class="lbody">
+    <div class="src" id="lgSrc"></div>
+    <div id="lgBody"></div>
+    <div class="layers" id="layers"></div>
+  </div>
+</div>
+
+<aside class="inspector" id="inspector" hidden>
+  <button class="close" id="closeInspector" aria-label="Close">×</button>
+  <header><h2 id="iTitle"></h2><div class="sub" id="iSub"></div></header>
+  <div class="tabs" role="tablist" id="iTabs"></div>
+  <div class="ibody" id="iBody"></div>
+</aside>
+
+<aside class="almanac" id="almanac" hidden aria-label="Country almanac">
+  <header>
+    <div class="row"><h2 data-i18n="Country facts">Country facts</h2><button class="close" id="closeAlmanac" aria-label="Close" style="position:static">×</button></div>
+    <select id="almCiv" aria-label="Choose a country"></select>
+  </header>
+  <div class="abody" id="almBody"></div>
+</aside>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ state
+const $ = s => document.querySelector(s);
+const S3 = Math.sqrt(3);
+let META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN;
+let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
+const view = { cx: 0, cy: 0, s: 0.1 };
+let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
+const FLAGS = {};
+const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: true, rivers: true, lakes: true, rifts: true, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false };
+const canvas = $("#map"), ctx = canvas.getContext("2d");
+
+const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const big = v => v == null ? "—" : v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + " tn" : v >= 1e9 ? "$" + (v / 1e9).toFixed(1) + " bn" : v >= 1e6 ? "$" + (v / 1e6).toFixed(0) + " m" : "$" + fmt(v);
+const people = v => v == null ? "—" : v >= 1e9 ? (v / 1e9).toFixed(2) + " bn" : v >= 1e6 ? (v / 1e6).toFixed(1) + " m" : v >= 1e3 ? (v / 1e3).toFixed(0) + "k" : fmt(v);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ------------------------------------------------------------------ colour
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function ramp(stops) {
+  const c = stops.map(hex2rgb);
+  return t => {
+    if (t == null || Number.isNaN(t)) return null;
+    t = Math.max(0, Math.min(1, t)) * (c.length - 1);
+    const i = Math.min(c.length - 2, Math.floor(t)), f = t - i;
+    return `rgb(${c[i].map((v, k) => Math.round(v + (c[i + 1][k] - v) * f)).join(",")})`;
+  };
+}
+const R = {
+  seq: ["#1d2b4f", "#245a7a", "#1f8a86", "#56b46a", "#c4d64e", "#fbefa0"],
+  gold: ["#24211b", "#5a4420", "#9a6d24", "#d6a23d", "#f6dc8c"],
+  heat: ["#1f2a36", "#5b2f4f", "#a23c45", "#e0703c", "#f7c56b"],
+  div: ["#b8473c", "#e49d6d", "#efe7d4", "#86bfae", "#2b7d6c"],
+  elev: ["#2f6b4a", "#7fa35a", "#d8c785", "#b2865a", "#7d6656", "#e8e4df"],
+  blue: ["#16303c", "#21587a", "#3c8dbd", "#8cc6e6", "#e3f3fb"],
+};
+const NODATA = "#3a454b";
+const TERRAIN_C = { "Grassland": "#7ea548", "Plains": "#b9a85f", "Desert": "#e2c993", "Floodplains": "#a7bb5c", "Forest": "#3e6e3a",
+  "Rainforest": "#245a33", "Marsh": "#5f8573", "Mangrove": "#47705a", "Lake": "#3b7ea6", "Mountains": "#8c8178", "Snow": "#edf1f2", "Urban sprawl": "#b0a49a" };
+const REGION_C = { North: "#c98b4a", West: "#4f9a6b", Central: "#3f7d9e", East: "#b25d6a", Southern: "#8b7bb8" };
+const POL = ["#c9874e", "#5e9c6e", "#4b84a8", "#b8606b", "#8f7fc0", "#c3b157", "#5aa8a0", "#a96fa0", "#7f9a4a", "#d0866f", "#6d8fbf", "#b49270"];
+const FAITH_C = { christian: "#5b86c4", muslim: "#3fa98c", unaffiliated: "#9aa3a8", other: "#c99550", hindu: "#d07f5a", buddhist: "#c9b25a", jewish: "#8f7fc0" };
+const AFCFTA_C = { "state party": "#3fa37a", "ratified": "#a3c46b", "signed": "#e2b44a", "not signed": "#c4574a" };
+let polColor = [];
+
+// ------------------------------------------------------------------ languages
+const LANGS = [["en", "English"], ["fr", "Français"], ["ar", "العربية"], ["sw", "Kiswahili"], ["pt", "Português"], ["ha", "Hausa"],
+  ["am", "አማርኛ"], ["yo", "Yorùbá"], ["zu", "isiZulu"], ["so", "Soomaali"], ["zh", "中文"]];
+let LANG = "en", DICT = {};
+const t = s => (LANG !== "en" && DICT[s]) || s;
+const tf = (s, v) => t(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+async function setLang(code) {
+  if (code !== "en") {
+    try { DICT = await fetch(`i18n/${code}.json`).then(r => r.ok ? r.json() : {}); } catch (e) { DICT = {}; }
+  } else DICT = {};
+  LANG = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+  try { localStorage.setItem("afciv-lang", code); } catch (e) { /* storage unavailable */ }
+  applyLanguage();
+}
+function applyLanguage() {
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  if (!LENSES.length) return;
+  for (const L of LENSES) { const pl = PLAIN[L.id]; L.name = t(pl ? pl[0] : L.name0); L.desc = pl ? t(pl[1]) : ""; L.group = t(PLAIN_GROUPS[L.group0] || L.group0); }
+  fillLensSelect();
+  renderLegend(); renderLayers();
+  if (!$("#inspector").hidden && sel != null) renderInspector();
+  if (!$("#almanac").hidden) openAlmanac(almIso);
+  if (!$("#modal").hidden) closeModal();
+  cacheLens = null; draw();
+}
+
+// ------------------------------------------------------------------ plain language
+const GLOSSARY = {
+  "AU": "African Union: the union of all 55 African states",
+  "REC": "Regional Economic Community: a regional trade bloc recognised by the African Union",
+  "RECs": "Regional Economic Communities: regional trade blocs recognised by the African Union",
+  "ECOWAS": "Economic Community of West African States", "SADC": "Southern African Development Community",
+  "EAC": "East African Community", "COMESA": "Common Market for Eastern and Southern Africa",
+  "ECCAS": "Economic Community of Central African States", "IGAD": "Intergovernmental Authority on Development (Horn of Africa)",
+  "AMU": "Arab Maghreb Union", "CEN-SAD": "Community of Sahel-Saharan States", "AES": "Alliance of Sahel States (Burkina Faso, Mali, Niger)",
+  "AfCFTA": "African Continental Free Trade Area: the agreement creating one market across Africa",
+  "GDP": "Gross Domestic Product: the value of everything an economy produces in a year",
+  "PPP": "Purchasing Power Parity: money adjusted for local prices, so living standards compare fairly",
+  "DHS": "Demographic and Health Surveys: large household surveys run by national statistics offices",
+  "MIS": "Malaria Indicator Survey", "AIS": "AIDS Indicator Survey",
+  "HIV": "Human Immunodeficiency Virus, the virus that causes AIDS", "AIDS": "Acquired Immune Deficiency Syndrome",
+  "TB": "Tuberculosis, a bacterial lung disease", "ITN": "Insecticide-treated mosquito net",
+  "RDT": "Rapid diagnostic test: a finger-prick malaria test", "PfPR": "Share of children aged 2–10 carrying the deadliest malaria parasite (Plasmodium falciparum)",
+  "UN": "United Nations", "WPP": "World Population Prospects: the UN's official population estimates",
+  "UN DESA": "UN Department of Economic and Social Affairs", "WHO": "World Health Organization",
+  "UNESCO": "UN Educational, Scientific and Cultural Organization", "ACLED": "Armed Conflict Location & Event Data: a project that records political violence",
+  "INFORM": "Index for Risk Management: a European Union and UN index of crisis risk", "EPR": "Ethnic Power Relations: a dataset of ethnic groups and their access to government",
+  "GeoEPR": "The map version of Ethnic Power Relations", "ETH Zürich": "Swiss Federal Institute of Technology in Zürich",
+  "HRSL": "High Resolution Settlement Layer: a satellite-based map of where people live", "MAP": "Malaria Atlas Project",
+  "OWID": "Our World in Data", "WDI": "World Development Indicators (World Bank)", "GEP": "Global Economic Prospects (World Bank forecasts)",
+  "IIAG": "Ibrahim Index of African Governance", "NSO": "National statistics office", "USGS": "United States Geological Survey",
+  "WRI": "World Resources Institute", "GPPD": "Global Power Plant Database", "ESA": "European Space Agency",
+  "UHC": "Universal health coverage: how well essential health services reach everyone", "ILO": "International Labour Organization",
+  "SADR": "Sahrawi Arab Democratic Republic (Western Sahara)", "FCT": "Federal Capital Territory (Abuja)",
+  "MW": "Megawatt: a unit of power-plant capacity", "TWh": "Terawatt-hour: a billion kilowatt-hours of electricity",
+  "EC JRC": "European Commission Joint Research Centre", "OCHA": "UN Office for the Coordination of Humanitarian Affairs",
+  "HDX": "Humanitarian Data Exchange", "KEMRI": "Kenya Medical Research Institute", "CDC": "US Centers for Disease Control and Prevention",
+  "R10": "Afrobarometer survey Round 10 (2024–25)", "R9": "Afrobarometer survey Round 9 (2021–23)",
+  "M4.5+": "Earthquakes of magnitude 4.5 or stronger", "M6+": "Earthquakes of magnitude 6 or stronger",
+  "km²": "Square kilometre", "int$": "International dollars: US dollars adjusted for local prices",
+  "APOL1": "Apolipoprotein L1: a gene whose G1 and G2 variants raise the risk of kidney failure and also kill the sleeping-sickness parasite",
+  "HbS": "Sickle haemoglobin: causes sickle-cell disease in two copies, protects against malaria in one",
+  "G6PD": "Glucose-6-phosphate dehydrogenase: an enzyme whose African A- variant gives partial malaria protection but makes some drugs and foods unsafe",
+  "FY*O": "Duffy-null: a variant that removes the doorway one malaria parasite uses to enter red blood cells",
+  "F_ST": "A number from 0 to 1 for how differently two populations carry the same variant: 0 means identical, 1 means no overlap at all",
+  "1000 Genomes": "An open reference collection of human genomes from 26 populations worldwide",
+  "AADR": "Allen Ancient DNA Resource: an open collection of ancient and present-day genomes",
+  "H3Africa": "Human Heredity and Health in Africa: an African-led genomics research network",
+  "CKD": "Chronic kidney disease", "ka": "Thousand years ago", "BP": "Before present, counted from 1950",
+  "Hardy-Weinberg": "The standard rule for working out how many people carry two copies of a variant from how common that variant is",
+};
+const GL_RE = new RegExp("(?<![\\w-])(" + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "g");
+// wrap known short forms in already-escaped text with a definition
+const gl = html => String(html).replace(GL_RE, m => `<abbr class="g" title="${esc(t(GLOSSARY[m]))}">${m}</abbr>`);
+const PLAIN_GROUPS = { "Political": "Countries & politics", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
+  "Production": "Energy & industry", "Science": "Learning & science", "Health": "Health", "Epidemics": "Disease outbreaks",
+  "Household surveys (DHS)": "Household surveys (DHS)", "Faith & ethnicity (by region)": "Religion & ethnicity", "Hazards": "Risks & conflict",
+  "Genomes": "Ancestry & genomes" };
+const PLAIN = {
+  political: ["Countries", "Each colour is one country; neighbouring countries always get different colours."],
+  auregion: ["African Union regions", "The AU groups its members into five regions: North, West, Central, East and Southern."],
+  blocs: ["Trade blocs", "Pick a regional trade bloc (REC) to see which countries belong to it."],
+  afcfta: ["Free-trade agreement", "Where each country stands on the AfCFTA: fully joined, ratified, only signed, or not signed."],
+  governance: ["Quality of government", "Ibrahim Index score out of 100. Higher means better security, rights, economic opportunity and human development."],
+  terrain: ["Landscape", "What the land looks like from space: desert, grassland, forest, mountains, lakes and cities."],
+  elev: ["Height above sea level", "Lowlands in green, highlands in brown, peaks in white."],
+  food: ["Farmland", "Share of each tile covered by crops, seen by satellite."],
+  forest: ["Forest cover", "Share of each tile covered by trees, seen by satellite."],
+  density: ["How crowded", "How many people live in each square kilometre. Brighter means more crowded."],
+  youth: ["Young people", "Share of the population under 15 years old."],
+  census: ["Census vs UN count", "How the country's own latest count compares with the UN's 2024 estimate. Red: the country counts fewer people; green: more."],
+  faith: ["Main religion (whole country)", "The largest religion in each country (Pew Research Center, 2020). For a region-by-region view, see Religion & ethnicity."],
+  gold: ["Economy by place", "Estimated value produced in each tile: the country's GDP shared out by where people live."],
+  wealth: ["Average income", "Value produced per person per year, adjusted for local prices (PPP)."],
+  growth: ["Economic growth", "How much the economy grew in the latest year. Green: growing; red: shrinking."],
+  poverty: ["Extreme poverty", "Share of people living on less than $2.15 a day."],
+  electric: ["Electricity access", "Share of people with electricity at home."],
+  power: ["Power plants & mines", "Game-style production score from power stations and major mineral deposits in each tile."],
+  internet: ["Internet use", "Share of people who use the internet."],
+  tertiary: ["University enrolment", "Students in universities and colleges, compared with the number of young adults."],
+  science: ["Research output", "Scientific papers per million people in 2025."],
+  health: ["Life expectancy", "How many years a newborn can expect to live."],
+  clinics: ["Clinics per 100,000 people", "Public health facilities for every 100,000 people (sub-Saharan Africa only)."],
+  hiv: ["HIV", "Share of adults aged 15–49 living with HIV. Regional survey values where available; national figures elsewhere."],
+  pfpr: ["Malaria", "Share of children aged 2–10 carrying the malaria parasite, estimated every 5 km by the Malaria Atlas Project."],
+  malaria_rdt: ["Malaria (child test results)", "Share of children who tested positive for malaria in a household survey."],
+  itn: ["Mosquito nets", "Share of households that own at least one insecticide-treated mosquito net."],
+  cholera: ["Cholera", "Cholera cases reported to the WHO in 2020–2024, per 100,000 people."],
+  mpox: ["Mpox", "Confirmed mpox cases since 2022, per million people."],
+  ebola: ["Ebola", "Number of Ebola outbreaks since 1976. Turn on the Ebola layer to see where they happened."],
+  tb: ["Tuberculosis", "New tuberculosis (TB) cases each year per 100,000 people."],
+  dhs_stunting: ["Child stunting", "Share of young children too short for their age, a sign of long-term malnutrition."],
+  dhs_u5m: ["Child deaths", "Children who die before age five, per 1,000 born."],
+  dhs_vacc: ["Child vaccination", "Share of children who received all basic vaccines."],
+  dhs_water: ["Safe drinking water", "Share of people using a protected water source."],
+  dhs_elec: ["Electricity at home (survey)", "Share of people living in a home with electricity."],
+  dhs_women_sec: ["Women's schooling", "Share of women with at least some secondary schooling."],
+  dhs_mobile_w: ["Women with a phone", "Share of women who own a mobile phone."],
+  dhs_poorest: ["Poorest households", "Share of people in their country's poorest fifth of households."],
+  dhs_tfr: ["Children per woman", "Average number of children a woman has in her lifetime."],
+  rel_major: ["Main religion by region", "The largest religion in each region, from Afrobarometer surveys."],
+  rel_muslim: ["Muslims", "Share of people who are Muslim, by region."],
+  rel_christian: ["Christians", "Share of people who are Christian, by region."],
+  rel_catholic: ["Catholics", "Share of people who are Catholic, by region."],
+  rel_trad: ["Traditional religion", "Share following traditional African religions, by region."],
+  eth_frac: ["Ethnic mix", "How mixed each region is: 0 means everyone shares one ethnic group, close to 1 means many groups."],
+  eth_top: ["Largest group's share", "Share of people in each region who belong to its largest ethnic group."],
+  homeland: ["Ethnic homelands", "Home areas of politically important ethnic groups, coloured by their access to government power."],
+  g_apol1: ["Kidney-risk gene (APOL1)", "How common the APOL1 G1 and G2 variants are. Two copies sharply raise the risk of kidney failure. They survive because a single copy kills the sleeping-sickness parasite."],
+  g_apol1_hr: ["People carrying two kidney-risk copies", "The share expected to carry two APOL1 risk copies, worked out from how common the variants are. An expectation from a frequency, not a count of people tested."],
+  g_hbs: ["Sickle-cell variant", "How common the sickle haemoglobin variant is. One copy protects against malaria; two copies cause sickle-cell disease."],
+  g_duffy: ["Malaria resistance (Duffy-null)", "How common the Duffy-null variant is. It shuts one malaria parasite out of red blood cells, and it has reached 100% almost everywhere in sub-Saharan Africa."],
+  g_g6pd: ["G6PD deficiency", "How common the African G6PD A- variant is. It gives some malaria protection but makes certain drugs and foods dangerous."],
+  g_lct: ["Milk digestion in adults", "How common the East African lactase variant is. It lets adults digest milk, and it is a different mutation from the European one doing the same job."],
+  g_coverage: ["Who is in the reference genome", "Which countries have a population in the 1000 Genomes reference panel. Only four of 55 do, and four of the five African panels are West African."],
+  conflict: ["Deaths in conflict", "People killed in political violence in the last 12 months, per 100,000 residents."],
+  quakes: ["Earthquakes", "Strength of earthquakes recorded since 1975. Brighter means more seismic energy."],
+  inform: ["Crisis risk", "Risk of humanitarian crisis from 0 to 10, combining hazards, vulnerability and coping capacity."],
+};
+
+// ------------------------------------------------------------------ lenses
+function quant(arr, p) { const a = arr.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return a.length ? a[Math.floor(p * (a.length - 1))] : 0; }
+const civ = i => CIVS[HEX.c[i]];
+const reg = i => regById[HEX.a[i]];
+function civNum(key) { return i => { const v = civ(i)[key]; return typeof v === "number" ? v : null; }; }
+
+function buildLenses() {
+  const L = [];
+  const add = o => L.push(o);
+  add({ id: "political", group: "Political", name: "Civilizations", cat: i => polColor[HEX.c[i]], legend: "political", src: "Natural Earth borders; 54 AU/UN states + Western Sahara" });
+  add({ id: "auregion", group: "Political", name: "AU regions", cat: i => REGION_C[civ(i).au_region], legend: { cats: REGION_C }, src: "African Union Commission" });
+  add({ id: "blocs", group: "Political", name: "Trade blocs (RECs)", cat: i => (META.recs[$("#rec").value] || []).includes(civ(i).iso) ? "#d9a441" : "#33424a", legend: "blocs", src: "African Union; REC treaties" });
+  add({ id: "afcfta", group: "Political", name: "AfCFTA status", cat: i => AFCFTA_C[civ(i).afcfta] || NODATA, legend: { cats: AFCFTA_C }, src: "AfCFTA Secretariat deposits (compiled)" });
+  add({ id: "governance", group: "Political", name: "Governance (Ibrahim Index)", val: civNum("iiag"), ramp: R.seq, dom: [25, 75], unit: "/100", src: "Mo Ibrahim Foundation IIAG 2022" });
+  add({ id: "terrain", group: "Land", name: "Terrain", cat: i => terrainColor(i), legend: { cats: TERRAIN_C }, src: "ESA WorldCover 2021 + Terrain Tiles + Natural Earth rivers" });
+  add({ id: "elev", group: "Land", name: "Elevation", val: i => HEX.e[i], ramp: R.elev, dom: [0, 3000], unit: " m", src: "AWS Terrain Tiles (SRTM/GMTED)" });
+  add({ id: "food", group: "Land", name: "Food: cropland", val: i => HEX.crop[i], ramp: R.seq, dom: [0, 60], unit: "% crop", src: "ESA WorldCover 2021" });
+  add({ id: "forest", group: "Land", name: "Forest cover", val: i => HEX.tree[i], ramp: ["#2a2a22", "#3f5a2f", "#3c7a3a", "#68ad55", "#bfe39a"], dom: [0, 100], unit: "%", src: "ESA WorldCover 2021" });
+  add({ id: "density", group: "People", name: "Population density", val: i => HEX.p[i] / 541, log: true, ramp: R.heat, dom: [1, 3000], unit: "/km²", src: "Meta HRSL calibrated to UN WPP 2024" });
+  add({ id: "youth", group: "People", name: "Youth (age 0–14)", val: civNum("pop_0_14"), ramp: R.seq, dom: [15, 50], unit: "%", src: "World Bank WDI" });
+  add({ id: "census", group: "People", name: "Census vs UN estimate", val: civNum("census_gap_pct"), ramp: R.div, dom: [-25, 25], unit: "%", src: "National statistics offices vs UN WPP 2024" });
+  add({ id: "faith", group: "People", name: "Faith (national, Pew)", cat: i => faithColor(civ(i).faith), legend: { cats: { Christian: FAITH_C.christian, Muslim: FAITH_C.muslim, "Mixed (<60%)": "#7d8f86", "Folk & other": FAITH_C.other } }, src: "Pew Research Center 2020" });
+  add({ id: "gold", group: "Economy", name: "Gold: GDP per hex", val: i => HEX.gold[i], log: true, ramp: R.gold, dom: [1, 3000], unit: " US$m", src: "World Bank GDP split by population (modelled)" });
+  add({ id: "wealth", group: "Economy", name: "GDP per capita (PPP)", val: civNum("gdp_pc_ppp"), log: true, ramp: R.gold, dom: [800, 30000], unit: " int$", src: "World Bank WDI" });
+  add({ id: "growth", group: "Economy", name: "Real GDP growth", val: civNum("growth"), ramp: R.div, dom: [-6, 10], unit: "%", src: "World Bank WDI" });
+  add({ id: "poverty", group: "Economy", name: "Extreme poverty", val: civNum("poverty"), ramp: R.heat, dom: [0, 80], unit: "%", src: "World Bank WDI ($2.15/day)" });
+  add({ id: "electric", group: "Production", name: "Electricity access", val: civNum("elec_access"), ramp: R.seq, dom: [0, 100], unit: "%", src: "World Bank WDI" });
+  add({ id: "power", group: "Production", name: "Production: power + mines", val: i => HEX.prod[i] || null, ramp: R.heat, dom: [0, 14], unit: " pts", src: "WRI GPPD; USGS major deposits" });
+  add({ id: "internet", group: "Science", name: "Internet users", val: civNum("internet"), ramp: R.blue, dom: [0, 90], unit: "%", src: "World Bank WDI" });
+  add({ id: "tertiary", group: "Science", name: "Degrees: tertiary enrolment", val: civNum("tertiary_enrol"), ramp: R.blue, dom: [0, 45], unit: "%", src: "World Bank WDI (UNESCO UIS)" });
+  add({ id: "science", group: "Science", name: "Science: papers per million", val: i => { const c = civ(i); return c.works_2025 && c.pop ? c.works_2025 / c.pop * 1e6 : null; }, log: true, ramp: R.blue, dom: [5, 2000], unit: "/m", src: "OpenAlex 2025" });
+  add({ id: "health", group: "Health", name: "Life expectancy", val: civNum("life_exp"), ramp: R.seq, dom: [52, 78], unit: " yrs", src: "World Bank WDI" });
+  add({ id: "clinics", group: "Health", name: "Health facilities /100k", val: i => reg(i)?.health_per_100k ?? null, log: true, ramp: R.seq, dom: [0.5, 60], unit: "", src: "WHO-KEMRI public facilities (SSA only)" });
+  const dhs = k => i => { const v = HEX.dhs[k][i]; return v < 0 ? null : v / 10; };
+  const dhsMeta = Object.fromEntries(META.dhs.map(d => [d.key, d]));
+  add({ id: "hiv", group: "Epidemics", name: "HIV prevalence", val: i => { const w = HEX.dhs.hiv_w[i], m = HEX.dhs.hiv_m[i]; if (w >= 0 && m >= 0) return (w + m) / 20; const c = civ(i).hiv_prev; return typeof c === "number" ? c : null; }, log: true, ramp: R.heat, dom: [0.2, 25], unit: "%", src: "DHS/AIS subnational survey (mean of women & men); WDI national where no survey" });
+  add({ id: "pfpr", group: "Epidemics", name: "Malaria: parasite rate", val: i => HEX.pf[i] < 0 ? null : HEX.pf[i] / 10, ramp: R.heat, dom: [0, 60], unit: "% PfPR", src: "Malaria Atlas Project, P. falciparum 2–10 yr olds, latest year" });
+  add({ id: "malaria_rdt", group: "Epidemics", name: "Malaria: child RDT positivity", val: dhs("malaria_rdt"), ramp: R.heat, dom: [0, 60], unit: "%", src: "DHS / Malaria Indicator Surveys, subnational" });
+  add({ id: "itn", group: "Epidemics", name: "Bed-net coverage", val: dhs("itn"), ramp: R.seq, dom: [10, 95], unit: "%", src: "DHS / MIS: households with an ITN" });
+  add({ id: "cholera", group: "Epidemics", name: "Cholera 2020–24", val: i => { const c = civ(i); return c.cholera_2020_24 && c.pop ? c.cholera_2020_24 / c.pop * 1e5 : (c.cholera ? 0.01 : null); }, log: true, ramp: R.heat, dom: [0.5, 500], unit: "/100k", src: "WHO reported cases via OWID" });
+  add({ id: "mpox", group: "Epidemics", name: "Mpox since 2022", val: i => { const c = civ(i); return c.mpox_cases && c.pop ? c.mpox_cases / c.pop * 1e6 : (c.mpox ? 0.01 : null); }, log: true, ramp: R.heat, dom: [0.1, 1000], unit: "/m", src: "WHO confirmed cases via OWID" });
+  add({ id: "ebola", group: "Epidemics", name: "Ebola outbreaks since 1976", val: i => civ(i).ebola_outbreaks || null, ramp: R.heat, dom: [0, 16], unit: "", src: "WHO/CDC outbreak records (compiled); turn on the Ebola layer for sites" });
+  add({ id: "tb", group: "Epidemics", name: "Tuberculosis incidence", val: civNum("tb_inc"), log: true, ramp: R.heat, dom: [20, 700], unit: "/100k", src: "World Bank WDI (WHO)" });
+  for (const [k, lab, rp, dm] of [["stunting", "Child stunting", R.heat, [5, 55]], ["u5m", "Under-5 mortality", R.heat, [20, 200]], ["vacc", "Children fully vaccinated", R.seq, [10, 95]],
+    ["water", "Improved drinking water", R.blue, [30, 100]], ["elec", "Electricity (households)", R.seq, [0, 100]], ["women_sec", "Women with secondary+ schooling", R.blue, [0, 80]],
+    ["mobile_w", "Women owning a phone", R.blue, [10, 95]], ["poorest", "In national poorest fifth", R.heat, [0, 70]], ["tfr", "Fertility (DHS)", R.heat, [2, 8]]]) {
+    add({ id: "dhs_" + k, group: "Household surveys (DHS)", name: lab, val: dhs(k), ramp: rp, dom: dm, unit: dhsMeta[k].unit === "%" ? "%" : " " + dhsMeta[k].unit, src: `DHS Program, latest survey per country since 2010 (${dhsMeta[k].countries} countries)` });
+  }
+  const abr = i => { const k = HEX.abr[i]; return k >= 0 ? PE.regions[k] : null; };
+  const relv = key => i => { const r = abr(i); if (!r || !r.rel || r.rel[key] == null && key !== "christian") return null;
+    return key === "christian" ? (r.rel.catholic || 0) + (r.rel.protestant || 0) + (r.rel.christian_other || 0) : r.rel[key]; };
+  const FG = "Faith & ethnicity (by region)", ABSRC = "Afrobarometer R10 (2024–25; R9 where absent), weighted shares per survey region";
+  add({ id: "rel_major", group: FG, name: "Religious majority by region", cat: i => { const r = abr(i); if (!r || !r.rel || !Object.keys(r.rel).length) return NODATA;
+      const m = r.rel.muslim || 0, c = (r.rel.catholic || 0) + (r.rel.protestant || 0) + (r.rel.christian_other || 0), t = r.rel.traditional || 0;
+      return m >= 80 ? "#1f7d65" : m >= 60 ? "#3fa98c" : c >= 80 ? "#2f5f9e" : c >= 60 ? "#5b86c4" : t >= 30 ? "#c99550" : "#8a8f6a"; },
+    legend: { cats: { "Muslim ≥80%": "#1f7d65", "Muslim 60–80%": "#3fa98c", "Christian ≥80%": "#2f5f9e", "Christian 60–80%": "#5b86c4", "Traditional ≥30%": "#c99550", "Mixed": "#8a8f6a" } }, src: ABSRC });
+  add({ id: "rel_muslim", group: FG, name: "Muslim share", val: relv("muslim"), ramp: R.seq, dom: [0, 100], unit: "%", src: ABSRC });
+  add({ id: "rel_christian", group: FG, name: "Christian share", val: relv("christian"), ramp: R.blue, dom: [0, 100], unit: "%", src: ABSRC });
+  add({ id: "rel_catholic", group: FG, name: "Catholic share", val: relv("catholic"), ramp: R.blue, dom: [0, 70], unit: "%", src: ABSRC });
+  add({ id: "rel_trad", group: FG, name: "Traditional religion", val: relv("traditional"), ramp: R.gold, dom: [0, 40], unit: "%", src: ABSRC });
+  add({ id: "eth_frac", group: FG, name: "Ethnic diversity", val: i => abr(i)?.eth_frac ?? null, ramp: R.seq, dom: [0, 0.95], unit: " (0–1)", src: ABSRC + "; 1 − Σ share² of self-identified groups" });
+  add({ id: "eth_top", group: FG, name: "Largest group's share", val: i => abr(i)?.eth?.[0]?.[1] ?? null, ramp: R.heat, dom: [20, 100], unit: "%", src: ABSRC });
+  const EPR_C = s => /Monopoly|Dominant/.test(s) ? "#d9a441" : /Partner/.test(s) ? "#4fa89f" : /Powerless|Discriminated/.test(s) ? "#c4574a" : /Self/.test(s) ? "#a96fa0" : "#6d7a80";
+  add({ id: "homeland", group: FG, name: "Ethnic homelands: access to power", cat: i => { const k = HEX.egr[i]; return k >= 0 ? EPR_C(PE.homelands[k].status) : NODATA; },
+    legend: { cats: { "Dominant / monopoly": "#d9a441", "Senior or junior partner": "#4fa89f", "Powerless / discriminated": "#c4574a", "Self-exclusion": "#a96fa0", "Irrelevant / other": "#6d7a80" } }, src: "GeoEPR 2021 settlement areas with EPR power status (ETH Zürich)" });
+  const GG = "Genomes", GSRC = "1000 Genomes phase 3 via Ensembl REST, retrieved 2026-12-05";
+  const gfreq = key => i => { const r = GEN.countries[civ(i).iso]; return r ? r.layers[key] * 100 : null; };
+  add({ id: "g_apol1", group: GG, name: "APOL1 kidney-risk allele", val: gfreq("apol1"), ramp: R.heat, dom: [0, 60], unit: "%", src: GSRC + "; G1 rs73885319 + G2 rs71785313" });
+  add({ id: "g_apol1_hr", group: GG, name: "APOL1: two risk copies (expected)", val: i => { const r = GEN.countries[civ(i).iso]; return r ? r.layers.apol1_hr_pct : null; }, ramp: R.heat, dom: [0, 30], unit: "%", src: "Hardy-Weinberg expectation from the G1+G2 frequency, not a measured genotype count" });
+  add({ id: "g_hbs", group: GG, name: "Sickle allele (HbS)", val: gfreq("hbs"), ramp: R.heat, dom: [0, 20], unit: "%", src: GSRC + "; rs334" });
+  add({ id: "g_duffy", group: GG, name: "Duffy-null (FY*O)", val: gfreq("duffy"), ramp: R.seq, dom: [0, 100], unit: "%", src: GSRC + "; rs2814778" });
+  add({ id: "g_g6pd", group: GG, name: "G6PD A- deficiency", val: gfreq("g6pd"), ramp: R.heat, dom: [0, 25], unit: "%", src: GSRC + "; rs1050828, X-linked" });
+  add({ id: "g_lct", group: GG, name: "Lactase persistence (-14010)", val: gfreq("lct"), ramp: R.gold, dom: [0, 10], unit: "%", src: GSRC + "; rs145946881" });
+  add({ id: "g_coverage", group: GG, name: "Reference-genome coverage", cat: i => GEN.countries[civ(i).iso] ? "#3fa37a" : "#5b3f45",
+    legend: { cats: { "Has a 1000 Genomes panel": "#3fa37a", "Not in the public reference": "#5b3f45" } }, src: "1000 Genomes phase 3 panel locations" });
+  add({ id: "conflict", group: "Hazards", name: "Conflict deaths (12 mo)", val: i => { const r = reg(i); return r && r.conflict_fatal != null && r.pop ? r.conflict_fatal / r.pop * 1e5 : null; }, log: true, ramp: R.heat, dom: [0.1, 100], unit: "/100k", src: "ACLED via HDX, by admin-1" });
+  add({ id: "quakes", group: "Hazards", name: "Disasters: seismic energy", val: i => HEX.qe[i] || null, ramp: R.heat, dom: [0, 3], unit: " log", src: "USGS ComCat M4.5+, 1975–2026" });
+  add({ id: "inform", group: "Hazards", name: "INFORM crisis risk", val: i => civ(i).inform?.risk ?? null, ramp: R.heat, dom: [2, 8], unit: "/10", src: "EC JRC / OCHA INFORM 2025" });
+  return L;
+}
+function terrainColor(i) {
+  const t = META.terrain[HEX.t[i]];
+  let c = hex2rgb(TERRAIN_C[t]);
+  const f = HEX.f[i];
+  if (f & 4) c = c.map(v => v * 0.82);                        // hills
+  const rv = f & 3;
+  if (rv >= 2 && t !== "Lake") c = c.map((v, k) => v * 0.55 + [59, 126, 166][k] * 0.45);
+  else if (rv === 1 && t !== "Lake") c = c.map((v, k) => v * 0.8 + [59, 126, 166][k] * 0.2);
+  return `rgb(${c.map(Math.round).join(",")})`;
+}
+function faithColor(f) {
+  if (!f) return NODATA;
+  const top = Object.entries(f).sort((a, b) => b[1] - a[1])[0];
+  if (top[1] < 60) return "#7d8f86";
+  if (top[0] === "christian") return FAITH_C.christian;
+  if (top[0] === "muslim") return FAITH_C.muslim;
+  return FAITH_C.other;
+}
+let LENSES = [];
+function colorFn(L) {
+  if (L.cat) return L.cat;
+  const r = ramp(L.ramp), [a, b] = L.dom;
+  const la = Math.log10(Math.max(a, 1e-3)), lb = Math.log10(b);
+  return i => {
+    const v = L.val(i);
+    if (v == null || !isFinite(v)) return NODATA;
+    const t = L.log ? (Math.log10(Math.max(v, 1e-3)) - la) / (lb - la) : (v - a) / (b - a);
+    return r(t);
+  };
+}
+
+// ------------------------------------------------------------------ geometry
+function toScreen(x, y) { return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
+function toWorld(px, py) { return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
+function hexAt(x, y) {
+  const r = y / (D * S3 / 2), q = x / D - r / 2;
+  let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
+  const dx = Math.abs(rx - q), dy = Math.abs(ry + q + r), dz = Math.abs(rz - r);
+  if (dx > dy && dx > dz) rx = -ry - rz; else if (!(dy > dz)) rz = -rx - ry;
+  return keyToHex.get(rx * 100000 + rz);
+}
+const CORN = [...Array(6)].map((_, k) => [Math.cos(Math.PI / 180 * (30 + 60 * k)), Math.sin(Math.PI / 180 * (30 + 60 * k))]);
+function hexPath(c, sx, sy, rad) {
+  c.moveTo(sx + rad * CORN[0][0], sy - rad * CORN[0][1]);
+  for (let k = 1; k < 6; k++) c.lineTo(sx + rad * CORN[k][0], sy - rad * CORN[k][1]);
+  c.closePath();
+}
+let BORD = null, ADMB = null;
+function buildBorders() {
+  // neighbour directions (axial) and their angle in degrees
+  const dirs = [[1, 0, 0], [0, 1, 60], [-1, 1, 120]];
+  const cb = [], ab = [], Rr = D / S3;
+  for (let i = 0; i < N; i++) {
+    for (const [dq, dr, ang] of dirs) {
+      const j = keyToHex.get((HEX.q[i] + dq) * 100000 + HEX.r[i] + dr);
+      const a0 = (ang - 30) * Math.PI / 180, a1 = (ang + 30) * Math.PI / 180;
+      const seg = [HX[i] + Rr * Math.cos(a0), HY[i] + Rr * Math.sin(a0), HX[i] + Rr * Math.cos(a1), HY[i] + Rr * Math.sin(a1)];
+      if (j === undefined) { cb.push(...seg); continue; }   // coastline
+      if (HEX.c[j] !== HEX.c[i]) cb.push(...seg);
+      else if (HEX.a[j] !== HEX.a[i]) ab.push(...seg);
+    }
+  }
+  BORD = new Float32Array(cb); ADMB = new Float32Array(ab);
+}
+function politicalColors() {
+  // greedy colouring so neighbouring civs differ
+  const nb = CIVS.map(() => new Set());
+  for (let i = 0; i < N; i++) for (const [dq, dr] of [[1, 0], [0, 1], [-1, 1]]) {
+    const j = keyToHex.get((HEX.q[i] + dq) * 100000 + HEX.r[i] + dr);
+    if (j !== undefined && HEX.c[j] !== HEX.c[i]) { nb[HEX.c[i]].add(HEX.c[j]); nb[HEX.c[j]].add(HEX.c[i]); }
+  }
+  const order = CIVS.map((_, k) => k).sort((a, b) => nb[b].size - nb[a].size);
+  polColor = [];
+  for (const k of order) {
+    const used = new Set([...nb[k]].map(j => polColor[j]).filter(Boolean));
+    polColor[k] = POL.find(c => !used.has(c)) || POL[k % POL.length];
+  }
+}
+
+// ------------------------------------------------------------------ render
+let BB;
+const CACHE_S = 0.3; // px per km in cached bitmap
+function renderCache() {
+  const cf = colorFn(curLens);
+  const w = Math.ceil((BB[2] - BB[0]) * CACHE_S) + 8, h = Math.ceil((BB[3] - BB[1]) * CACHE_S) + 8;
+  const oc = document.createElement("canvas"); oc.width = w; oc.height = h;
+  const c = oc.getContext("2d"), rad = D / S3 * CACHE_S + 0.6;
+  const groups = new Map();
+  for (let i = 0; i < N; i++) { const col = cf(i); if (!groups.has(col)) groups.set(col, []); groups.get(col).push(i); }
+  for (const [col, ids] of groups) {
+    c.fillStyle = col; c.beginPath();
+    for (const i of ids) hexPath(c, (HX[i] - BB[0]) * CACHE_S + 4, (BB[3] - HY[i]) * CACHE_S + 4, rad);
+    c.fill();
+  }
+  cache = oc; cacheLens = curLens.id + $("#rec").value;
+}
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+function paint() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H));
+  g.addColorStop(0, "#113845"); g.addColorStop(1, "#0a1f29");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (layersOn.neighbours) drawNeighbours();
+  if (view.s < 0.55) {
+    if (cacheLens !== curLens.id + $("#rec").value) renderCache();
+    const [x0, y0] = toScreen(BB[0], BB[3]);
+    ctx.imageSmoothingEnabled = view.s < CACHE_S;
+    ctx.drawImage(cache, x0 - 4 * view.s / CACHE_S, y0 - 4 * view.s / CACHE_S, cache.width * view.s / CACHE_S, cache.height * view.s / CACHE_S);
+  } else {
+    const cf = colorFn(curLens), rad = D / S3 * view.s + 0.5;
+    const [wx0, wy1] = toWorld(-40, -40), [wx1, wy0] = toWorld(W + 40, H + 40);
+    for (let i = 0; i < N; i++) {
+      if (HX[i] < wx0 || HX[i] > wx1 || HY[i] < wy0 || HY[i] > wy1) continue;
+      const [sx, sy] = toScreen(HX[i], HY[i]);
+      ctx.fillStyle = cf(i); ctx.beginPath(); hexPath(ctx, sx, sy, rad); ctx.fill();
+      if (view.s > 1.6) { ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+  }
+  if (layersOn.borders) {
+    if (view.s > 0.45) strokeSegs(ADMB, "rgba(255,245,220,.22)", 0.8);
+    strokeSegs(BORD, "rgba(250,240,215,.75)", view.s > 0.5 ? 1.8 : 1.1);
+  }
+  drawLandmarks();
+  if (view.s < 0.5 && META.labels) drawLabels();
+  drawPoints();
+  if (layersOn.water) drawWater();
+  if (layersOn.flags) drawFlags();
+  if (layersOn.cities) drawCities();
+  if (sel != null) {
+    const [sx, sy] = toScreen(HX[sel], HY[sel]);
+    ctx.strokeStyle = "#ffd77a"; ctx.lineWidth = 2.5; ctx.beginPath(); hexPath(ctx, sx, sy, Math.max(6, D / S3 * view.s)); ctx.stroke();
+  }
+}
+function polyline(c, close) {
+  for (let k = 0; k < c.length; k += 2) { const [x, y] = toScreen(c[k], c[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  if (close) ctx.closePath();
+}
+function visible(c) { const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
+let FORSEG = null, HOTSEG = null, forestSet = null;
+function clusterSegs(groups) {
+  const dirs = [[1, 0, 0], [0, 1, 60], [-1, 1, 120], [-1, 0, 180], [0, -1, 240], [1, -1, 300]], Rr = D / S3, out = [];
+  for (const ids of groups) {
+    const set = new Set(ids);
+    for (const i of ids) for (const [dq, dr, ang] of dirs) {
+      const j = keyToHex.get((HEX.q[i] + dq) * 100000 + HEX.r[i] + dr);
+      if (j !== undefined && set.has(j)) continue;
+      const a0 = (ang - 30) * Math.PI / 180, a1 = (ang + 30) * Math.PI / 180;
+      out.push(HX[i] + Rr * Math.cos(a0), HY[i] + Rr * Math.sin(a0), HX[i] + Rr * Math.cos(a1), HY[i] + Rr * Math.sin(a1));
+    }
+  }
+  return new Float32Array(out);
+}
+function drawLandmarks() {
+  ctx.save();
+  if (layersOn.rifts) {
+    for (const r of LM.rifts) {
+      if (r.kind === "valley") {
+        ctx.fillStyle = "rgba(150,60,40,.18)"; ctx.strokeStyle = "rgba(255,140,100,.75)"; ctx.lineWidth = 1.3; ctx.setLineDash([6, 4]);
+        for (const ring of r.rings) { ctx.beginPath(); polyline(ring, true); ctx.fill(); ctx.stroke(); }
+        ctx.setLineDash([]);
+      } else {
+        ctx.strokeStyle = "rgba(255,100,70,.9)"; ctx.lineWidth = 2; ctx.setLineDash([2, 3]); ctx.beginPath(); polyline(r.c); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+  if (layersOn.forests) {
+    strokeSegs(FORSEG, "rgba(150,230,150,.85)", view.s > 0.5 ? 2 : 1.2);
+    if (view.s > 0.55) {
+      ctx.fillStyle = "rgba(10,40,18,.55)";
+      const [wx0, wy1] = toWorld(-20, -20), [wx1, wy0] = toWorld(W + 20, H + 20), t = Math.max(3, D * view.s * 0.18);
+      ctx.beginPath();
+      for (const i of forestSet) {
+        if (HX[i] < wx0 || HX[i] > wx1 || HY[i] < wy0 || HY[i] > wy1) continue;
+        const [sx, sy] = toScreen(HX[i], HY[i]);
+        ctx.moveTo(sx, sy - t); ctx.lineTo(sx + t * .8, sy + t * .7); ctx.lineTo(sx - t * .8, sy + t * .7); ctx.closePath();
+      }
+      ctx.fill();
+    }
+  }
+  if (layersOn.lakes) {
+    for (const l of LM.lakes) {
+      if (!l.great && view.s < 0.12 && l.area_km2 < 3000) continue;
+      ctx.fillStyle = "#2b7aa8"; ctx.strokeStyle = l.great ? "#bfe6ff" : "rgba(190,230,255,.6)"; ctx.lineWidth = l.great ? 1.6 : 0.8;
+      for (const ring of l.rings) { if (!visible(ring)) continue; ctx.beginPath(); polyline(ring, true); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  if (layersOn.rivers) {
+    ctx.strokeStyle = "#5fb0e0"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const r of LM.rivers) {
+      if (r.lake) continue;
+      const maxRank = view.s < 0.12 ? 3 : view.s < 0.3 ? 5 : 7;
+      if (r.rank > maxRank || !visible(r.c)) continue;
+      ctx.lineWidth = r.rank <= 2 ? 2.2 : r.rank <= 4 ? 1.5 : 0.9;
+      ctx.beginPath(); polyline(r.c); ctx.stroke();
+    }
+  }
+  if (layersOn.hotspots) {
+    ctx.shadowColor = "#ff9d4d"; ctx.shadowBlur = 8;
+    strokeSegs(HOTSEG, "rgba(255,170,90,.95)", view.s > 0.5 ? 2.4 : 1.6);
+    ctx.shadowBlur = 0;
+  }
+  // labels
+  ctx.textAlign = "center";
+  if (layersOn.lakes) for (const l of LM.lakes) {
+    if (!(l.great || (view.s > 0.3 && l.area_km2 > 1500))) continue;
+    const [sx, sy] = toScreen(l.x, l.y);
+    ctx.font = `italic 600 ${l.great ? 12 : 10}px Cinzel, Georgia, serif`; ctx.fillStyle = "#d9f1ff"; ctx.fillText(l.name, sx, sy + 4);
+  }
+  if (layersOn.rivers && view.s > 0.14) {
+    const done = new Set();
+    ctx.font = "italic 11px Inter, sans-serif"; ctx.fillStyle = "#9fd6f5";
+    for (const r of [...LM.rivers].sort((a, b) => b.c.length - a.c.length)) {
+      if (r.lake || !r.name || done.has(r.name) || r.rank > (view.s < 0.3 ? 4 : 7) || !visible(r.c)) continue;
+      done.add(r.name);
+      const k = Math.floor(r.c.length / 4) * 2, [sx, sy] = toScreen(r.c[k], r.c[k + 1]);
+      ctx.fillText(r.name, sx, sy - 5);
+    }
+  }
+  if (layersOn.rifts) for (const r of LM.rifts) if (r.kind === "valley") {
+    const [sx, sy] = toScreen(r.x, r.y); ctx.font = "italic 600 11px Cinzel, Georgia, serif"; ctx.fillStyle = "#ffb39a"; ctx.fillText(r.name, sx + 70, sy);
+  }
+  if (layersOn.forests) for (const f of LM.forests.slice(0, view.s < 0.12 ? 4 : 12)) {
+    const [sx, sy] = toScreen(f.x, f.y); ctx.font = "italic 600 11px Cinzel, Georgia, serif"; ctx.fillStyle = "#c8f5c8";
+    ctx.fillText(f.name, sx, sy); ctx.font = "10px JetBrains Mono, monospace"; ctx.fillText(fmt(f.area_km2) + " km²", sx, sy + 12);
+  }
+  if (layersOn.hotspots) for (const h of LM.hotspots.slice(0, view.s < 0.12 ? 10 : 30)) {
+    const [sx, sy] = toScreen(h.x, h.y);
+    const txt = `${h.name} · ${people(h.pop)}`;
+    ctx.font = "600 10px Inter, sans-serif"; const w = ctx.measureText(txt).width + 10;
+    ctx.fillStyle = "rgba(60,25,5,.8)"; roundRect(sx - w / 2, sy + 10, w, 15, 7); ctx.fill();
+    ctx.fillStyle = "#ffc58f"; ctx.fillText(txt, sx, sy + 21);
+  }
+  if (layersOn.homelands) {
+    ctx.strokeStyle = "rgba(255,236,190,.55)"; ctx.lineWidth = 0.9;
+    for (const h of PE.homelands) for (const ring of h.rings) { if (!visible(ring)) continue; ctx.beginPath(); polyline(ring, true); ctx.stroke(); }
+    if (view.s > 0.22) { ctx.font = "italic 10px Inter, sans-serif"; ctx.fillStyle = "#ffe9bf";
+      for (const h of PE.homelands) { if (h.hexes < (view.s > 0.6 ? 1 : 12)) continue; const [sx, sy] = toScreen(h.x, h.y); ctx.fillText(h.name, sx, sy); } }
+  }
+  if (layersOn.ancestry) drawAncestry();
+  if (layersOn.ebola) for (const o of PTS.ebola) {
+    const [sx, sy] = toScreen(o.x, o.y), r = 3 + Math.sqrt(o.cases || 1) / 6;
+    ctx.strokeStyle = "#ff4d6d"; ctx.fillStyle = "rgba(255,77,109,.25)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(sx, sy, Math.min(r, 30), 0, 7); ctx.fill(); ctx.stroke();
+    if (view.s > 0.3) { ctx.font = "10px Inter, sans-serif"; ctx.fillStyle = "#ffb3c1"; ctx.fillText(`${o.year ?? ""} ${o.place !== "country" ? o.place : ""}`, sx, sy - r - 3); }
+  }
+  ctx.restore();
+}
+// ------------------------------------------------------------------ ancient migrations
+// Corridors are anchored to modern cities, falling back to country label points, so no
+// separate projection or geometry file is needed. They are schematic by construction.
+let ancPts = null;
+function cityXY(names) {
+  for (const n of names || []) { const c = CITIES.find(c => c.name === n); if (c) return [c.x, c.y]; }
+  return null;
+}
+function isoXY(isos, w) {
+  const pts = [];
+  (isos || []).forEach((iso, k) => { const m = META.countries.find(m => m.iso === iso); if (m && m.lx != null) pts.push([m.lx, m.ly, (w && w[k]) || 1]); });
+  if (!pts.length) return null;
+  const tw = pts.reduce((s, p) => s + p[2], 0);
+  return [pts.reduce((s, p) => s + p[0] * p[2], 0) / tw, pts.reduce((s, p) => s + p[1] * p[2], 0) / tw];
+}
+function resolveCorridors() {
+  if (!GEN || !GEN.corridors) return;
+  ancPts = GEN.corridors.map(c => Object.assign({}, c, { pts: c.anchors.map(a => cityXY(a.city) || isoXY(a.iso, a.w)).filter(Boolean) }));
+}
+function drawAncestry() {
+  if (!ancPts) return;
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ancPts.forEach((c, idx) => {
+    const S = c.pts.map(p => toScreen(p[0], p[1]));
+    if (!S.length) return;
+    if (S.length === 1) {
+      ctx.fillStyle = c.colour; ctx.strokeStyle = "#0e1418"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(S[0][0], S[0][1], 7, 0, 7); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.strokeStyle = c.colour; ctx.lineWidth = 2.6; ctx.setLineDash([9, 6]);
+      ctx.beginPath(); ctx.moveTo(S[0][0], S[0][1]);
+      for (let k = 1; k < S.length; k++) {
+        const a = S[k - 1], b = S[k];
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        ctx.quadraticCurveTo((a[0] + b[0]) / 2 - dy * 0.12, (a[1] + b[1]) / 2 + dx * 0.12, b[0], b[1]);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      const a = S[S.length - 2], b = S[S.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), r = 10;
+      ctx.fillStyle = c.colour; ctx.beginPath(); ctx.moveTo(b[0], b[1]);
+      ctx.lineTo(b[0] - r * Math.cos(ang - 0.42), b[1] - r * Math.sin(ang - 0.42));
+      ctx.lineTo(b[0] - r * Math.cos(ang + 0.42), b[1] - r * Math.sin(ang + 0.42));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(S[0][0], S[0][1], 4.5, 0, 7); ctx.fill();
+    }
+    if (view.s > 0.07) {
+      const mid = S[Math.floor(S.length / 2)], ly = mid[1] + (idx % 3 - 1) * 18;
+      const nm = t(c.name), er = t(c.era);
+      ctx.textAlign = "center";
+      ctx.font = "600 11px Inter, sans-serif"; const w1 = ctx.measureText(nm).width;
+      ctx.font = "10px JetBrains Mono, monospace"; const w2 = ctx.measureText(er).width;
+      const bw = Math.max(w1, w2) + 16;
+      ctx.fillStyle = "rgba(8,14,18,.88)"; roundRect(mid[0] - bw / 2, ly - 30, bw, 31, 7); ctx.fill();
+      ctx.strokeStyle = c.colour; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#f2ead8"; ctx.font = "600 11px Inter, sans-serif"; ctx.fillText(nm, mid[0], ly - 16);
+      ctx.fillStyle = c.colour; ctx.font = "10px JetBrains Mono, monospace"; ctx.fillText(er, mid[0], ly - 4);
+    }
+  });
+  ctx.restore();
+}
+function strokeSegs(a, col, lw) {
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+  const [wx0, wy1] = toWorld(0, 0), [wx1, wy0] = toWorld(W, H);
+  for (let k = 0; k < a.length; k += 4) {
+    if (a[k] < wx0 - 30 || a[k] > wx1 + 30 || a[k + 1] < wy0 - 30 || a[k + 1] > wy1 + 30) continue;
+    const [x0, y0] = toScreen(a[k], a[k + 1]), [x1, y1] = toScreen(a[k + 2], a[k + 3]);
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+  }
+  ctx.stroke();
+}
+function drawLabels() {
+  ctx.font = "italic 600 12px Cinzel, Georgia, serif"; ctx.textAlign = "center";
+  for (const l of META.labels) {
+    if (l.rank > (view.s < 0.12 ? 2 : 4)) continue;
+    const [sx, sy] = toScreen(l.x, l.y);
+    ctx.fillStyle = "rgba(20,25,28,.45)"; ctx.fillText(l.name.toUpperCase(), sx + 1, sy + 1);
+    ctx.fillStyle = "rgba(255,248,230,.6)"; ctx.fillText(l.name.toUpperCase(), sx, sy);
+  }
+}
+const PT_STYLE = {
+  power: { c: "#f2c14e", sh: "bolt" }, mines: { c: "#c98f5a", sh: "sq" }, airports: { c: "#9ad0f5", sh: "tri" },
+  ports: { c: "#5fb4d9", sh: "anchor" }, quakes: { c: "#e66a4f", sh: "ring" }, institutions: { c: "#b9a3ff", sh: "dot" },
+};
+const WONDER_C = { "Natural Wonder": "#7fd39b", "Cultural Wonder": "#f0c66b", "Great Library": "#b9a3ff", "Great Dam": "#6cc0ea", "Great Peak": "#ffffff", "Great Lake": "#6cc0ea", "Great Mine": "#e0a06a" };
+function drawPoints() {
+  for (const k of Object.keys(PT_STYLE)) {
+    if (!layersOn[k]) continue;
+    const st = PT_STYLE[k];
+    for (const p of PTS[k]) {
+      const [sx, sy] = toScreen(p.x, p.y);
+      if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
+      let r = 3 + Math.min(4, view.s * 3);
+      if (k === "power") r = 2 + Math.sqrt(p.mw) / 9;
+      if (k === "quakes") r = (p.mag - 5) * 3.5;
+      ctx.fillStyle = st.c; ctx.strokeStyle = st.c; ctx.lineWidth = 1.5; ctx.beginPath();
+      if (st.sh === "sq") ctx.rect(sx - r * .7, sy - r * .7, r * 1.4, r * 1.4);
+      else if (st.sh === "tri") { ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r, sy + r * .8); ctx.lineTo(sx - r, sy + r * .8); ctx.closePath(); }
+      else ctx.arc(sx, sy, r, 0, 7);
+      if (st.sh === "ring") ctx.stroke(); else { ctx.globalAlpha = .85; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = .7; ctx.stroke(); }
+    }
+  }
+  if (layersOn.wonders) {
+    for (const w of PTS.wonders) {
+      const [sx, sy] = toScreen(w.x, w.y);
+      if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
+      const r = 4 + Math.min(4, view.s * 4);
+      ctx.fillStyle = WONDER_C[w.kind]; ctx.strokeStyle = "#111"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r, sy); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r, sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (view.s > 0.9) { ctx.font = "11px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#f6efdc"; ctx.fillText(w.name, sx + r + 3, sy + 4); }
+    }
+  }
+}
+function drawCities() {
+  const lim = view.s < 0.09 ? 30 : view.s < 0.14 ? 60 : view.s < 0.25 ? 140 : view.s < 0.5 ? 300 : 500;
+  const occ = [];
+  ctx.textAlign = "left";
+  for (let k = 0; k < Math.min(lim, CITIES.length); k++) {
+    const c = CITIES[k];
+    const [sx, sy] = toScreen(c.x, c.y);
+    if (sx < -60 || sy < -20 || sx > W + 60 || sy > H + 20) continue;
+    const label = c.name, popTxt = people(c.pop);
+    ctx.font = `600 ${c.capital ? 12 : 11}px Inter, sans-serif`;
+    const tw = ctx.measureText(label).width + ctx.measureText(popTxt).width + 30;
+    const box = [sx - 10, sy - 9, sx + tw, sy + 9];
+    if (occ.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) {
+      ctx.fillStyle = "#f6efdc"; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, 7); ctx.fill(); continue;
+    }
+    occ.push(box);
+    // Civ-style banner: civ colour pill with population badge
+    const civC = polColor[CIVS.findIndex(x => x.iso === c.iso)];
+    ctx.fillStyle = "rgba(10,16,20,.82)"; roundRect(sx - 9, sy - 9, tw + 9, 18, 9); ctx.fill();
+    ctx.fillStyle = civC; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 7); ctx.fill();
+    if (c.capital) { ctx.strokeStyle = "#ffd77a"; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = "#10171b"; ctx.font = "700 9px JetBrains Mono, monospace"; ctx.textAlign = "center";
+    ctx.fillText(Object.keys(c.districts).length, sx, sy + 3);
+    ctx.textAlign = "left"; ctx.font = `600 ${c.capital ? 12 : 11}px Inter, sans-serif`; ctx.fillStyle = "#f6efdc";
+    ctx.fillText(label, sx + 12, sy + 4);
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = "#d9a441"; ctx.font = "500 10px JetBrains Mono, monospace";
+    ctx.fillText(popTxt, sx + 18 + lw, sy + 4);
+  }
+}
+function drawNeighbours() {
+  const N2 = LM.neighbours;
+  ctx.save();
+  ctx.fillStyle = "#2e4a52"; ctx.strokeStyle = "rgba(175,205,210,.45)"; ctx.lineWidth = 0.8;
+  for (const c of N2.countries) for (const ring of c.rings) { if (!visible(ring)) continue; ctx.beginPath(); polyline(ring, true); ctx.fill(); ctx.stroke(); }
+  // faint hatching so neighbouring land reads as "not part of this map"
+  ctx.textAlign = "center";
+  if (view.s > 0.08) { ctx.font = "italic 10px Inter, sans-serif"; ctx.fillStyle = "rgba(200,215,215,.45)";
+    for (const c of N2.countries) { if (c.area < (view.s > 0.2 ? 2000 : 60000)) continue; const [sx, sy] = toScreen(c.x, c.y); ctx.fillText(c.name, sx, sy); } }
+  ctx.font = "600 15px Cinzel, Georgia, serif"; ctx.fillStyle = "rgba(210,225,225,.35)";
+  for (const c of N2.continents) { const [sx, sy] = toScreen(c.x, c.y); ctx.fillText(t(c.name), sx, sy); }
+  ctx.restore();
+}
+function drawWater() {
+  ctx.save(); ctx.textAlign = "center";
+  for (const w of LM.water) {
+    const big = w.kind === "ocean";
+    if (!big && view.s < (w.rank <= 1 ? 0.06 : w.rank <= 2 ? 0.1 : w.rank <= 3 ? 0.16 : 0.3)) continue;
+    const [sx, sy] = toScreen(w.x, w.y);
+    if (sx < -100 || sy < -30 || sx > W + 100 || sy > H + 30) continue;
+    ctx.font = big ? "italic 600 18px Cinzel, Georgia, serif" : `italic ${w.rank <= 2 ? 600 : 500} ${w.rank <= 2 ? 13 : 11}px Cinzel, Georgia, serif`;
+    ctx.fillStyle = big ? "rgba(150,205,230,.55)" : "rgba(160,210,235,.7)";
+    const nm = t(w.name);
+    const txt = big ? nm.toUpperCase().split("").join(String.fromCharCode(8202)) : nm;
+    ctx.fillText(txt, sx, sy);
+  }
+  ctx.restore();
+}
+function nearestWater(x, y) {
+  let best = null, bd = Infinity;
+  for (const w of LM.water) { const d = (w.x - x) ** 2 + (w.y - y) ** 2; if (d < bd) { bd = d; best = w; } }
+  return best;
+}
+function showWater(w) {
+  sel = null; $("#inspector").hidden = false;
+  $("#iTabs").innerHTML = "";
+  $("#iTitle").textContent = t(w.name);
+  $("#iSub").textContent = t({ ocean: "Ocean", sea: "Sea", gulf: "Gulf", bay: "Bay", channel: "Channel", strait: "Strait", canal: "Canal" }[w.kind] || "Water body");
+  $("#iBody").innerHTML = `<p style="font-size:15px;line-height:1.55">${gl(esc(t(w.about)))}</p><p class="note">${t("Name and outline: Natural Earth.")}</p>`;
+  draw();
+}
+function drawFlags() {
+  // flag size follows the country's size on screen, clamped so small states stay visible and big ones don't cover the map
+  for (const m of META.countries) {
+    const img = FLAGS[m.iso];
+    if (!img || !img.complete || !img.naturalWidth || m.lx == null) continue;
+    const [sx, sy] = toScreen(m.lx, m.ly);
+    if (sx < -60 || sy < -60 || sx > W + 60 || sy > H + 60) continue;
+    const span = Math.sqrt(m.area) * view.s;            // country's typical width in px
+    const w = Math.max(16, Math.min(56, span * 0.22)), h = w * 0.75;
+    if (span < 10 && view.s < 0.12 && m.area < 30000) continue;   // islands at continent zoom
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 4;
+    ctx.fillStyle = "#000"; ctx.fillRect(sx - w / 2 - 1, sy - h / 2 - 1, w + 2, h + 2);
+    ctx.shadowBlur = 0;
+    ctx.drawImage(img, sx - w / 2, sy - h / 2, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 0.8; ctx.strokeRect(sx - w / 2, sy - h / 2, w, h);
+    if (view.s > 0.09) {
+      ctx.font = "600 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(10,16,20,.75)";
+      const tw = ctx.measureText(m.name).width + 8; roundRect(sx - tw / 2, sy + h / 2 + 2, tw, 13, 6); ctx.fill();
+      ctx.fillStyle = "#f6efdc"; ctx.fillText(m.name, sx, sy + h / 2 + 12);
+    }
+    ctx.restore();
+  }
+}
+const flagImg = (iso, h = 18) => `<img src="flags/${iso}.svg" alt="Flag of ${esc(civByIso[iso]?.name || iso)}" style="height:${h}px;width:${h * 4 / 3}px;vertical-align:-3px;border:1px solid rgba(255,255,255,.35);border-radius:2px;margin-right:6px">`;
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+// ------------------------------------------------------------------ legend
+function renderLegend() {
+  const L = curLens;
+  $("#lgTitle").textContent = L.name;
+  $("#lgSrc").innerHTML = (L.desc ? `<div class="lgdesc">${gl(esc(L.desc))}</div>` : "") + t("Data:") + " " + gl(esc(L.src));
+  let h = "";
+  if (L.legend === "political") h = `<div class="note">${t("Gold rings mark capital cities. The number on a city's badge counts its special districts (ports, universities, airports…).")}</div>`;
+  else if (L.legend === "blocs") h = `<div class="swatches"><div class="sw"><i style="background:#d9a441"></i><span>${t("Member of")} ${esc($("#rec").value)}</span></div><div class="sw"><i style="background:#33424a"></i><span>${t("Not a member")}</span></div></div><div class="note">${esc(META.rec_notes[$("#rec").value] || "")}</div>`;
+  else if (L.legend?.cats) h = `<div class="swatches">${Object.entries(L.legend.cats).map(([k, c]) => `<div class="sw"><i style="background:${c}"></i><span>${esc(t(k))}</span></div>`).join("")}</div>`;
+  else {
+    const stops = L.ramp.map((c, k) => `${c} ${k / (L.ramp.length - 1) * 100}%`).join(",");
+    const [a, b] = L.dom, mid = L.log ? Math.sqrt(a * b) : (a + b) / 2;
+    h = `<div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ramp-l"><span>${fmt(a, 1)}</span><span>${fmt(mid, 1)}</span><span>${fmt(b, 1)}${esc(L.unit)}</span></div>
+      <div class="swatches" style="margin-top:4px"><div class="sw"><i style="background:${NODATA}"></i><span>${t("No data for this place")}</span></div></div>`;
+  }
+  if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
+  $("#lgBody").innerHTML = h;
+}
+function renderLayers() {
+  const groups = {
+    "On the map": { flags: "Country flags", cities: "Cities", borders: "Borders", hotspots: "Crowded areas" },
+    "Nature": { water: "Oceans & seas", neighbours: "Neighbouring lands", rivers: "Rivers", lakes: "Lakes", rifts: "Rift Valley", forests: "Forests" },
+    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Mines", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
+  };
+  const names = Object.assign({}, ...Object.values(groups));
+  $("#layers").innerHTML = Object.entries(groups).map(([g, ks]) => `<span class="lhead">${t(g)}</span>` + Object.keys(ks).map(k => `<label><input type="checkbox" id="ly-${k}" ${layersOn[k] ? "checked" : ""}>${t(ks[k])}</label>`).join("")).join("");
+  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; draw(); };
+}
+
+// ------------------------------------------------------------------ inspector
+let iTab = "hex";
+function select(i, tab) {
+  sel = i;
+  if (i == null) { $("#inspector").hidden = true; draw(); return; }
+  const city = cityByHex.get(i);
+  iTab = tab || (city ? "city" : iTab === "city" ? "hex" : iTab);
+  $("#inspector").hidden = false;
+  if (!$("#almanac").hidden && civ(i).iso !== almIso) openAlmanac(civ(i).iso);
+  renderInspector(); draw();
+}
+function renderInspector() {
+  const i = sel, c = civ(i), r = reg(i), city = cityByHex.get(i);
+  const tabs = [["hex", t("This place")], ...(city ? [["city", t("City")]] : []), ["civ", t("Country")]];
+  $("#iTabs").innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" aria-selected="${k === iTab}" data-t="${k}">${n}</button>`).join("");
+  $("#iTabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { iTab = b.dataset.t; renderInspector(); });
+  if (iTab === "city" && city) return cityView(city, c, r);
+  if (iTab === "civ") return civView(c);
+  const tn = META.terrain[HEX.t[i]], f = HEX.f[i];
+  const place = cityByHex.get(i)?.name || r?.name || c.name;
+  $("#iTitle").textContent = place;
+  $("#iSub").innerHTML = `${r && r.name !== place ? esc(r.name) + ", " : ""}${esc(c.name)}`;
+  const feats = [f & 3 ? ["", "a stream", "a river", "a major river"][f & 3] : null, f & 8 ? "a railway" : null, f & 16 ? "a seaport" : null, f & 32 ? "an airport" : null, f & 64 ? "a major mineral deposit" : null].filter(Boolean).map(t);
+  const land = t(tn) + (f & 4 ? " · " + t("hilly") : "");
+  const dens = HEX.p[i] / 541;
+  const crowd = t(dens >= 1000 ? "very crowded (city)" : dens >= 300 ? "crowded" : dens >= 50 ? "moderately settled" : dens >= 5 ? "thinly settled" : "almost empty");
+  $("#iBody").innerHTML = `
+    <div class="facts">
+      <div class="fact"><b>${people(HEX.p[i])}</b><span>${t("people live in this 25 km tile")}</span></div>
+      <div class="fact"><b>${fmt(dens, dens < 10 ? 1 : 0)}</b><span>${t("people per km²")} · ${crowd}</span></div>
+      <div class="fact"><b>${esc(land)}</b><span>${t("type of land")}</span></div>
+      <div class="fact"><b>${fmt(HEX.e[i])} m</b><span>${t("above sea level")}</span></div>
+      <div class="fact"><b>${HEX.crop[i]}%</b><span>${t("farmland")}</span></div>
+      <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
+    </div>
+    ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
+    ${peopleBlock(i)}
+    ${healthBlock(i)}
+    ${r ? `<div class="sec">${esc(r.name)} · ${t("at a glance")}</div>
+    <dl class="kv">
+      <dt>${t("People")}</dt><dd>${people(r.pop)}</dd><dt>${t("Area")}</dt><dd>${fmt(r.area_km2)} ${gl("km²")}</dd>
+      <dt>${t("Estimated economy")}</dt><dd>${big(r.gdp_musd * 1e6)} ${t("a year")}</dd>
+      <dt>${t("Airports · seaports")}</dt><dd>${r.airports} · ${r.ports}</dd>
+      <dt>${t("Public clinics and hospitals")}</dt><dd>${r.health_fac ? fmt(r.health_fac) : "—"}</dd>
+      <dt>${t("Political violence, last 12 months")}</dt><dd>${r.conflict_events == null ? "—" : fmt(r.conflict_events) + " " + t("events") + ", " + fmt(r.conflict_fatal) + " " + t("deaths")}</dd>
+      <dt>Earthquakes since 1975 (${gl("M4.5+")})</dt><dd>${fmt(r.quakes)}</dd>
+    </dl>` : ""}
+    <details class="more"><summary>${t("Game scores explained")}</summary>
+      <div class="yields" style="margin-top:8px">
+        <div><b>${HEX.food[i]}</b><span>${t("Food")}</span></div><div><b>${HEX.prod[i]}</b><span>${t("Production")}</span></div>
+        <div><b>${HEX.gold[i] >= 100 ? fmt(HEX.gold[i]) : fmt(HEX.gold[i], 1)}</b><span>${t("Gold")}</span></div>
+        <div><b>${HEX.sci[i]}</b><span>${t("Science")}</span></div><div><b>${HEX.cul[i]}</b><span>${t("Culture")}</span></div>
+      </div>
+      <p class="note">${t("Food comes from farmland and rivers, Production from power plants and mines, Gold is the estimated economy in millions of US dollars, Science from universities and research, and Culture from World Heritage sites.")}</p>
+    </details>`;
+}
+const REL_LABEL = { muslim: "Muslim", catholic: "Catholic", protestant: "Protestant & Evangelical", christian_other: "Other / unspecified Christian", traditional: "Traditional", none: "No religion", other: "Other" };
+const REL_C = { muslim: "#3fa98c", catholic: "#2f5f9e", protestant: "#5b86c4", christian_other: "#8fb0de", traditional: "#c99550", none: "#9aa3a8", other: "#a96fa0" };
+function relBars(rel) {
+  return `<div class="bars">${Object.entries(rel).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="barrow"><span>${esc(t(REL_LABEL[k] || k))}</span><div class="track"><div class="fill" style="width:${v}%;background:${REL_C[k]}"></div></div><em>${v.toFixed(0)}%</em></div>`).join("")}</div>`;
+}
+function peopleBlock(i) {
+  const k = HEX.abr[i], g = HEX.egr[i];
+  if (k < 0 && g < 0) return "";
+  let h = `<div class="sec">${t("Religion & ethnic groups here")}</div>`;
+  if (k >= 0) {
+    const r = PE.regions[k], moe = Math.round(100 * 1.96 * Math.sqrt(0.25 / r.n) * 1.4);
+    h += `<div class="note" style="margin:0 0 6px">${tf("From an Afrobarometer survey of {n} people in {r}, so figures can be off by about ±{m} points.", { n: r.n, r: esc(r.region), m: moe })}${r.low_n ? " " + t("A small sample, so treat as a rough guide.") : ""}</div>
+      ${r.rel && Object.keys(r.rel).length ? relBars(r.rel) : ""}
+      ${r.eth.length ? `<div class="note" style="margin:6px 0 2px">${t("Ethnic groups people say they belong to")}</div><ol class="list">${r.eth.slice(0, 5).map(([n, v]) => `<li>${esc(n)} <span class="chip">${v.toFixed(0)}%</span></li>`).join("")}</ol>` : ""}
+      ${r.eth_frac != null ? `<div class="note">${tf("Ethnic mix: a {p}% chance that two people chosen at random belong to different groups.", { p: Math.round(r.eth_frac * 100) })}</div>` : ""}`;
+  }
+  if (g >= 0) { const H2 = PE.homelands[g]; h += `<div class="note" style="margin-top:6px">Traditional home area of the <b>${esc(H2.name)}</b>${H2.status ? `, a group whose access to national power is rated “${esc(H2.status.toLowerCase())}”` : ""} (${gl("GeoEPR")}).</div>`; }
+  return h;
+}
+function healthBlock(i) {
+  const rows = META.dhs.map(d => { const v = HEX.dhs[d.key][i]; return v < 0 ? "" : `<dt>${gl(esc((PLAIN["dhs_" + d.key] || PLAIN[{ hiv_w: "hiv", hiv_m: "hiv", malaria_rdt: "malaria_rdt", itn: "itn" }[d.key]] || [d.label])[0] + (d.key === "hiv_w" ? " (women)" : d.key === "hiv_m" ? " (men)" : "")))}</dt><dd>${(v / 10).toFixed(1)}${d.unit === "%" ? "%" : " " + esc(d.unit)}</dd>`; }).join("");
+  const sv = civ(i).dhs_surveys || {};
+  const yrs = [...new Set(Object.values(sv))].join(", ");
+  const pf = HEX.pf[i] >= 0 ? `<dt>${t("Children carrying malaria")}</dt><dd>${(HEX.pf[i] / 10).toFixed(1)}%</dd>` : "";
+  if (!rows && !pf) return "";
+  return `<div class="sec">${t("Health & living conditions")}</div><dl class="kv">${pf}${rows}</dl>${rows ? `<p class="note">From household surveys (${gl("DHS")}) for the survey region around this tile, ${esc(yrs)}.</p>` : ""}`;
+}
+const DIST_PLAIN = { "Government Plaza": "capital city", "Campus": "universities & research", "Harbor": "seaport", "Aerodrome": "airport",
+  "Industrial Zone": "power stations", "Mine": "mineral deposits", "Theater Square": "historic heritage site", "Commercial Hub": "big market city", "Preserve": "protected nature" };
+const DIST_C = { "Government Plaza": "#ffd77a", "Campus": "#b9a3ff", "Harbor": "#5fb4d9", "Aerodrome": "#9ad0f5", "Industrial Zone": "#f2a44e", "Mine": "#c98f5a", "Theater Square": "#f0c66b", "Commercial Hub": "#d9a441", "Preserve": "#7fd39b" };
+function cityView(ct, c, r) {
+  $("#iTitle").textContent = ct.name;
+  $("#iSub").innerHTML = `${ct.nickname ? `<span class="nick">“${esc(ct.nickname)}”</span> · ` : ""}${esc(c.name)}${ct.capital ? " · " + t("capital city") : ""} · ${t("metro")} ${people(ct.pop)}`;
+  const d = Object.entries(ct.districts);
+  const wf = ct.workforce || {};
+  const bar = (k, v) => `<div class="barrow"><span>${k}</span><div class="track"><div class="fill" style="width:${v || 0}%"></div></div><em>${v == null ? "—" : v.toFixed(0) + "%"}</em></div>`;
+  $("#iBody").innerHTML = `
+    <div class="sec">${t("What this city is known for")} (${d.length})</div>
+    ${d.map(([k, v]) => `<div class="district"><span class="ic" style="background:${DIST_C[k] || "#999"}">${k[0]}</span><div><b>${esc(k)}</b> <span class="sub">· ${t(DIST_PLAIN[k] || "")}</span></div><p>${gl(esc(v))}</p></div>`).join("") || `<p class="note">${t("No special districts for this city.")}</p>`}
+    <div class="sec">${t("How people earn a living in")} ${esc(c.name)}</div>
+    <div class="bars">${bar(t("Agriculture"), wf.emp_agri)}${bar(t("Industry"), wf.emp_ind)}${bar(t("Services"), wf.emp_srv)}</div>
+    <p class="note">${t("National figures from the International Labour Organization; few African cities publish their own.")}</p>
+    ${ct.institutions.length ? `<div class="sec">${t("Universities & research")}</div><ol class="list">${ct.institutions.map(x => `<li>${esc(x.name)} <span class="chip" title="times its research has been cited">${fmt(x.cites)} citations</span></li>`).join("")}</ol>` : ""}
+    ${ct.deposits.length ? `<div class="sec">${t("Minerals within 75 km")}</div><ul class="list">${ct.deposits.map(x => `<li>${esc(x.name)} — ${esc(x.commodity)} <span class="chip">${x.km} km</span></li>`).join("")}</ul>` : ""}
+    ${ct.heritage.length ? `<div class="sec">${t("Wonders nearby")}</div><ul class="list">${ct.heritage.map(x => `<li>${esc(x.name)} <span class="chip">${x.kind}, ${x.km} km</span></li>`).join("")}</ul>` : ""}
+    <div class="sec">${t("The setting")}</div>
+    <dl class="kv">
+      <dt>${t("Land")}</dt><dd>${esc(t(ct.terrain))}</dd><dt>${t("Height above sea level")}</dt><dd>${fmt(ct.elev)} m</dd>
+      <dt>${t("River")}</dt><dd>${esc(ct.river || "—")}</dd>
+      <dt>${t("Power stations within 60 km")}</dt><dd>${fmt(ct.power_mw)} ${gl("MW")}</dd><dt>${t("Airports within 40 km")}</dt><dd>${ct.n_airports}</dd>
+      <dt>${t("Clinics within 20 km")}</dt><dd>${ct.health_20km == null ? "n/a" : fmt(ct.health_20km)}</dd>
+      <dt>${t("Earthquakes within 100 km")}</dt><dd>${ct.quakes_100km}${ct.max_quake ? " (strongest " + ct.max_quake.toFixed(1) + ")" : ""}</dd>
+      <dt>${t("Conflict deaths in the region")}</dt><dd>${r?.conflict_fatal == null ? "—" : fmt(r.conflict_fatal)}</dd>
+    </dl>`;
+}
+function civView(c) {
+  $("#iTitle").innerHTML = flagImg(c.iso, 20) + esc(c.name);
+  $("#iSub").innerHTML = `${t(c.au_region + " Africa")} · ${t("trade blocs")}: ${gl(esc((c.recs || []).join(", ") || t("none")))}`;
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const f = c.faith ? Object.entries(c.faith).sort((a, b) => b[1] - a[1]).filter(x => x[1] >= 1).map(([k, v]) => `${({ unaffiliated: "no religion", other: "other" })[k] || k.charAt(0).toUpperCase() + k.slice(1)} ${v.toFixed(0)}%`).join(", ") : "—";
+  const gr = GEN.countries[c.iso], pc = v => (v * 100).toFixed(1) + "%";
+  const gblock = `<div class="sec">${t("Genomes")}</div>` + (gr
+    ? `<p class="note" style="margin:0 0 6px">${gl(esc(tf("From the 1000 Genomes {p} panel sampled here, {n} chromosomes. One population in one place, not a national average.", { p: gr.panels.join(" and "), n: gr.out_of })))}</p>
+      <dl class="kv">${row(gl(t("APOL1 kidney-risk allele")), pc(gr.layers.apol1))}${row(t("Expected to carry two risk copies"), gr.layers.apol1_hr_pct.toFixed(1) + "%")}${row(gl(t("Sickle allele (HbS)")), pc(gr.layers.hbs))}${row(gl(t("Duffy-null (FY*O)")), pc(gr.layers.duffy))}${row(gl(t("G6PD A- deficiency")), pc(gr.layers.g6pd))}${row(t("Lactase persistence (-14010)"), pc(gr.layers.lct))}</dl>`
+    : `<p class="note">${gl(t("No population from this country is in the 1000 Genomes reference panel, so there are no allele frequencies to show here. Four of 55 African countries are covered."))}</p>`);
+  $("#iBody").innerHTML = `
+    <dl class="kv">
+      ${row(t("People (UN estimate, 2024)"), people(c.pop))}
+      ${row(t("Country's own latest count"), c.census_pop ? people(c.census_pop) + " <span class='chip'>" + esc(c.census_date) + "</span>" : "—")}
+      ${row(t("Own count vs UN"), c.census_gap_pct == null ? "—" : (c.census_gap_pct > 0 ? "+" : "") + c.census_gap_pct + "%")}
+      ${row(gl(t("Economy (GDP)")), big(c.gdp_usd))}${row(t("Average income per person"), c.gdp_pc_ppp ? "$" + fmt(c.gdp_pc_ppp) + " " + gl("(PPP)") : "—")}
+      ${row(t("Economic growth"), c.growth == null ? "—" : c.growth.toFixed(1) + "%")}
+      ${row(t("Homes with electricity"), c.elec_access == null ? "—" : c.elec_access.toFixed(0) + "%")}
+      ${row(t("Life expectancy"), c.life_exp ? c.life_exp.toFixed(1) + " years" : "—")}
+      ${row(t("Quality of government (out of 100)"), c.iiag ?? "—")}${row(gl(t("Free-trade area (AfCFTA)")), esc(c.afcfta || "—"))}
+      ${row(t("Religions"), esc(f))}
+      ${row(t("World Heritage sites mapped"), c.whs)}${row(t("Power station capacity"), fmt(c.power_mw_gppd) + " " + gl("MW"))}
+      ${row(t("Major mineral deposits"), c.mines)}${row(t("Research papers in 2025"), fmt(c.works_2025))}
+      ${row(gl(t("Adults living with HIV")), c.hiv_prev == null ? "—" : c.hiv_prev.toFixed(1) + "%")}
+      ${row(gl(t("New TB cases")), c.tb_inc == null ? "—" : fmt(c.tb_inc) + " per 100,000")}
+      ${row(t("Cholera cases 2020–24"), c.cholera ? fmt(c.cholera_2020_24) : "none reported")}
+      ${row(t("Mpox cases since 2022"), c.mpox ? fmt(c.mpox_cases) : "—")}
+      ${row(t("Ebola outbreaks"), c.ebola_outbreaks ? c.ebola_outbreaks + " (" + fmt(c.ebola_cases) + " cases)" : "none")}
+      ${row(gl(t("Household surveys (DHS)")), Object.keys(c.dhs_surveys || {}).length ? esc([...new Set(Object.values(c.dhs_surveys))].join(", ")) : "none since 2010")}
+    </dl>
+    <p class="note">${gl(esc(c.pop_source || ""))}</p>
+    ${gblock}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAlm">${t("Country facts")}</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
+  $("#toAdv").onclick = () => openAdvisors(c.iso);
+  $("#toAlm").onclick = () => openAlmanac(c.iso);
+  $("#toAnc").onclick = () => openAncestry();
+}
+
+// ------------------------------------------------------------------ modals
+function openModal(html, after) { $("#sheet").innerHTML = `<button class="close" id="mClose" aria-label="Close">×</button>` + html; $("#modal").hidden = false; $("#mClose").onclick = closeModal; after && after(); }
+function closeModal() { $("#modal").hidden = true; }
+$("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+const shortPub = p => String(p).replace(/\s*\(.*?\)/g, "").split(/[,;/]/)[0].trim().slice(0, 40);
+const SRC_NAME = () => Object.fromEntries(SOURCES.map(s => [s.id, s]));
+function openAdvisors(iso) {
+  iso = iso || (sel != null ? civ(sel).iso : "NGA");
+  const opts = CIVS.map(c => `<option value="${c.iso}" ${c.iso === iso ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  const S = SRC_NAME();
+  const c = civByIso[iso];
+  const cards = META.advisors.map(a => `<div class="advisor"><h4>${esc(t(a.title))} <small>${esc(t(a.yield_))}</small></h4>
+     ${(c.briefings[a.key] || []).map(([t, s]) => `<p>${gl(esc(t))}<span class="chip" title="${esc(S[s]?.name || s)}">${gl(esc(shortPub(S[s]?.publisher || s)))}</span></p>`).join("")}</div>`).join("");
+  openModal(`<header><h2>${flagImg(c.iso, 22)}${t("Advisors")}: ${esc(c.name)}</h2><select id="advCiv" aria-label="Choose civ">${opts}</select>
+      <span class="sub">${t("Nine advisors brief you in plain words. The tag after each sentence names where the number comes from.")}</span></header>
+    <div class="content"><div class="council">${cards}</div></div>`, () => { $("#advCiv").onchange = e => openAdvisors(e.target.value); });
+}
+function openWonders() {
+  const kinds = {};
+  for (const w of PTS.wonders) (kinds[w.kind] ||= []).push(w);
+  const rules = META.rules.wonders;
+  openModal(`<header><h2>${t("Wonders of Africa")}</h2><span class="sub">${PTS.wonders.length} ${t("wonders chosen by published rules")}</span></header>
+    <div class="content">${Object.entries(kinds).map(([k, ws]) => `<div class="sec" style="color:${WONDER_C[k]}">${esc(t(k))} · ${ws.length}</div>
+      <p class="note" style="margin-top:0">${esc(rules[k] || "")}</p>
+      <div class="sources">${ws.map(w => `<div class="source" data-x="${w.x}" data-y="${w.y}" data-h="${w.h}" style="cursor:pointer"><b>${esc(w.name)}</b>${esc(civByIso[w.iso]?.name || w.iso)} · ${esc(w.detail)}</div>`).join("")}</div>`).join("")}</div>`,
+    () => document.querySelectorAll("#sheet .source[data-h]").forEach(el => el.onclick = () => { closeModal(); flyTo(+el.dataset.x, +el.dataset.y, 1.2); select(+el.dataset.h, "hex"); }));
+}
+function openLand() {
+  const card = (o, sub) => `<div class="source" data-x="${o.x}" data-y="${o.y}" data-h="${o.h ?? ""}" style="cursor:pointer"><b>${esc(o.name)}</b>${sub}</div>`;
+  const big = LM.lakes.filter(l => l.great).sort((a, b) => b.area_km2 - a.area_km2);
+  const rivers = {}; for (const r of LM.rivers) if (r.name && !r.lake && r.rank <= 3) { const L = r.c.length; if (!rivers[r.name] || rivers[r.name].c.length < L) rivers[r.name] = r; }
+  openModal(`<header><h2>${t("Landscape")}</h2><span class="sub">${t("Where people crowd, where forests stand, and the water and rifts that shape both. Tap any card to fly there.")}</span></header>
+    <div class="content">
+      <div class="sec" style="color:#ffb070">${t("Dense areas · ≥300 people/km², ≥1.5 m people")}</div>
+      <p class="note" style="margin-top:0">${t("Connected tiles with more than 300 people per km².")}</p>
+      <div class="sources">${LM.hotspots.slice(0, 30).map(h => card(h, `${civByIso[h.iso]?.name || h.iso} · ${people(h.pop)} people on ${fmt(h.area_km2)} km² · ${fmt(h.density)}/km²`)).join("")}</div>
+      <div class="sec" style="color:#9be39b">${t("Forest blocks · tree cover ≥50%, ≥65,000 km²")}</div>
+      <p class="note" style="margin-top:0">${t("Connected tiles where satellites see at least half tree cover.")}</p>
+      <div class="sources">${LM.forests.map(f => card(f, `${f.countries.map(c => civByIso[c]?.name || c).join(", ")} · ${fmt(f.area_km2)} km² · ${f.tree_pct}% tree cover`)).join("")}</div>
+      <div class="sec" style="color:#9fd6f5">${t("African Great Lakes")}</div>
+      <div class="sources">${big.map(l => card(l, `${fmt(l.area_km2)} km² on the map`)).join("")}</div>
+      <div class="sec" style="color:#9fd6f5">${t("Great rivers")}</div>
+      <div class="sources">${Object.values(rivers).map(r => { const k = Math.floor(r.c.length / 4) * 2; return card({ name: r.name, x: r.c[k], y: r.c[k + 1] }, `Natural Earth scale rank ${r.rank}`); }).join("")}</div>
+      <div class="sec" style="color:#ffb39a">${t("Rift valleys")}</div>
+      <div class="sources">${LM.rifts.filter(r => r.kind === "valley").map(r => card(r, "Great Rift Valley (Natural Earth); dashed red line = Nubia–Somalia plate boundary (PB2002)")).join("")}</div>
+    </div>`, () => document.querySelectorAll("#sheet .source[data-x]").forEach(el => el.onclick = () => {
+      closeModal(); for (const k of ["hotspots", "forests", "lakes", "rivers", "rifts"]) layersOn[k] = true; renderLayers();
+      flyTo(+el.dataset.x, +el.dataset.y, 0.3); if (el.dataset.h !== "") select(+el.dataset.h, "hex"); }));
+}
+function openAncestry() {
+  const G = GEN, pg = G.panel_gap;
+  const covered = pg.covered.map(i => flagImg(i, 16) + esc(civByIso[i] ? civByIso[i].name : i)).join(" · ");
+  const fst = [...G.fst].sort((a, b) => (b.max_african_fst == null ? -1 : b.max_african_fst) - (a.max_african_fst == null ? -1 : a.max_african_fst));
+  const fold = v => v == null ? "—" : (v >= 10 ? v.toFixed(0) : v.toFixed(1)) + "x";
+  openModal(`<header><h2>${t("Deep history")}</h2>
+      <button class="btn primary" id="ancLayer">${t("Show the migrations on the map")}</button>
+      <span class="sub">${t("How selection and migration shaped the people on this map, and how little of Africa the public reference genome covers.")}</span></header>
+    <div class="content">
+    <div class="sec">${t("Selection, measured")}</div>
+    <p class="note" style="margin-top:0">${gl(esc(tf("Differentiation at six well-studied variants, against a genome-wide within-Africa baseline F_ST of {b}. For scale, the same statistic between Europeans and Yoruba across the whole genome is {c}. Above the baseline means selection pulled African populations apart at that variant.", { b: G.baseline, c: G.baseline_continental })))}</p>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th>Variant</th><th>Gene</th><th>What pressed on it</th><th>F_ST</th><th>vs base</th><th>Highest</th></tr></thead><tbody>
+    ${fst.map(r => `<tr><td>${esc(r.rsid)}</td><td><b>${gl(esc(r.gene))}</b></td><td style="white-space:normal">${esc(t(r.selective_agent))}</td>
+      <td class="n">${r.max_african_fst == null ? "—" : r.max_african_fst.toFixed(4)}</td><td class="n">${fold(r.fold_over_baseline)}</td>
+      <td>${esc(r.concentration.highest)} ${(r.concentration.highest_freq * 100).toFixed(1)}%</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">${t("Duffy-null reads zero because its sweep finished: it is at or near 100% in every African panel, so there is no difference left to measure. Sickle sits below the baseline because malaria pressed on all of these populations about equally. The four variants above the baseline are the ones whose selective agent was local.")}</p>
+    <p class="note">${t("Baseline:")} ${esc(G.baseline_source)}</p>
+    <div class="sec">${t("Who is in the reference genome")}</div>
+    <p style="margin-top:0;font-size:14px">${esc(t(pg.message))}</p>
+    <p class="note">${t("Countries with a panel:")} ${covered}. ${gl(esc(t(pg.fix)))}</p>
+    <div class="sec">${t("The movements")}</div>
+    <p class="note" style="margin-top:0">${t("These lines are schematic. They are anchored to modern cities and country centres rather than excavated sites, and they show direction and sequence, not an exact path. Dates are ranges because the evidence gives ranges.")}</p>
+    <div class="council">${G.corridors.map(c => `<div class="advisor" style="border-left:3px solid ${c.colour}">
+      <h4>${esc(t(c.name))} <small>${esc(t(c.era))}</small></h4>
+      <p>${esc(t(c.driver))}</p>
+      <p class="note"><b>${t("Evidence")}:</b> ${esc(t(c.evidence))}</p>
+      <p class="note"><b>${t("How sure")}:</b> ${esc(t(c.confidence))}</p>
+      <p class="note"><b>${t("Worth knowing")}:</b> ${esc(t(c.caveat))}</p></div>`).join("")}</div>
+    <div class="sec">${t("What drove it")}</div>
+    <dl class="rules">${G.phases.map(p => `<dt>${esc(t(p.title))} <span class="chip" style="margin-left:4px">${esc(t(p.era))}</span></dt><dd>${gl(esc(t(p.text)))}</dd>`).join("")}</dl>
+    <div class="sec">${t("Sources for this panel")}</div>
+    <div class="sources">${G.sources.map(s => `<div class="source"><b>${esc(s.name)}</b>${esc(s.publisher)}
+      <div class="note" style="margin-top:4px">${esc(s.used_for)}</div>
+      ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:var(--brass);font-size:12px">${esc(s.url.replace(/^https?:\/\//, "").slice(0, 60))}</a>` : ""}</div>`).join("")}</div>
+    <p class="note">${gl(esc(tf("Allele frequencies: {s}, retrieved {d}. {n}", { s: G.frequency_set, d: G.retrieved, n: G.note })))}</p>
+    </div>`, () => { $("#ancLayer").onclick = () => { layersOn.ancestry = true; renderLayers(); closeModal(); draw(); }; });
+}
+function openSources() {
+  const groups = { african: "African institutions", international: "International organisations", "open-geo": "Open geodata" };
+  const v = META.verdict;
+  const cnt = k => SOURCES.filter(s => s.kind === k).length;
+  openModal(`<header><h2>${t("About")}</h2><span class="sub">${SOURCES.length} ${t("sources")} · ${META.agents.length} ${t("agents")} · ${esc(META.built)}</span></header>
+    <div class="content">
+    <div class="sec">${t("What makes this map different")}</div>
+    <ul class="list">
+      <li><b>Africa on African terms.</b> The 55 AU members are the units; AU regions, trade blocs, AfCFTA, the Ibrahim Index, Afrobarometer and national statistics offices are primary sources (${cnt("african")} African, ${cnt("international")} international, ${cnt("open-geo")} open geodata).</li>
+      <li><b>One grid, one vintage.</b> Every source lands on the same 25 km equal-area hexes, population is calibrated to UN WPP 2024, and national censuses sit beside it so their gaps are visible.</li>
+      <li><b>Subnational where data exists.</b> DHS by survey region, Afrobarometer by region, malaria at ~5 km, conflict by province.</li>
+      <li><b>Traceable.</b> Every source is in the ledger below, every advisor sentence cites one, no number is generated by a model, and the verifier blocks builds that break its checks.</li>
+      <li><b>Honest about limits.</b> Sample sizes on survey data, labelled contested classifications, and a published list of blind spots.</li>
+    </ul>
+    <div class="sec">${t("Short forms used on this map")}</div>
+    <dl class="rules" style="columns:2 280px;column-gap:24px">${Object.entries(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `<div style="break-inside:avoid"><dt>${esc(k)}</dt><dd>${esc(t(v))}</dd></div>`).join("")}</dl>
+    <div class="sec">How it was built: ${META.agents.length} agents</div>
+    <p class="note" style="margin-top:0">${t("The orchestrator orders agents by what each needs and makes, runs them on a shared blackboard, and publishes only if the verifier passes.")}</p>
+    <div class="tablewrap" style="max-height:none"><table><thead><tr><th>#</th><th>${t("Agent")}</th><th>${t("Job")}</th><th>${t("Produces")}</th><th>${t("Time")}</th></tr></thead><tbody>
+      ${META.agents.map((a, k) => `<tr><td class="n">${k + 1}</td><td><b>${esc(a.name)}</b></td><td style="white-space:normal">${esc(a.role)}</td><td>${esc(a.makes.join(", "))}</td><td class="n">${META.reports[a.name]?.seconds ?? "—"}s</td></tr>`).join("")}
+    </tbody></table></div>
+    ${Object.entries(groups).map(([k, n]) => `<div class="sec">${n}</div><div class="sources">${SOURCES.filter(s => s.kind === k).map(s => `<div class="source"><span class="tag ${s.kind}">${esc(s.id)}</span>
+      <b>${esc(s.name)}</b>${esc(s.publisher)}<div class="note" style="margin-top:4px">${esc(s.used_for)}${s.n_records ? " · " + fmt(s.n_records) + " records" : ""}${s.notes ? " · " + esc(s.notes) : ""}</div>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:var(--brass);font-size:12px">${esc(s.url.replace(/^https?:\/\//, "").slice(0, 60))}</a></div>`).join("")}</div>`).join("")}
+    <div class="sec">${t("Rulebook")}</div>
+    <dl class="rules">
+      <dt>${t("Population")}</dt><dd>${esc(META.rules.population)}</dd>
+      <dt>${t("Terrain")}</dt>${META.rules.terrain.map(r => `<dd>${esc(r)}</dd>`).join("")}
+      <dt>${t("Yields")}</dt>${Object.entries(META.rules.yields).map(([k, r]) => `<dd><b>${k}</b>: ${esc(r)}</dd>`).join("")}
+      <dt>${t("Districts")}</dt>${Object.entries(META.rules.districts).map(([k, r]) => `<dd><b>${k}</b>: ${esc(r)}</dd>`).join("")}
+      <dt>${t("Wonders")}</dt>${Object.entries(META.rules.wonders).map(([k, r]) => `<dd><b>${k}</b>: ${esc(r)}</dd>`).join("")}
+    </dl>
+    <div class="sec">${t("What this map does not know")}</div>
+    <ul class="list">${v.blind_spots.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+    <div class="sec">${t("Verifier warnings")}</div>
+    <ul class="list">${v.soft.map(b => `<li>${esc(b)}</li>`).join("") || "<li>none</li>"}</ul>
+    <p class="note">Continental totals on the grid: ${people(v.population_total)} people, ${big(v.gdp_total)} GDP.</p>
+    </div>`);
+}
+
+// almanac
+let almIso = null;
+const EPR_HELP = { "monopoly": "rules alone", "dominant": "holds most power, with token others", "senior partner": "the bigger partner in a power-sharing government",
+  "junior partner": "the smaller partner in a power-sharing government", "powerless": "not represented in national government", "discriminated": "actively excluded from power",
+  "self-exclusion": "has excluded itself from the central state", "irrelevant": "not politically relevant at national level", "state collapse": "no functioning central government" };
+const STATUS_CLS = s => /EXCLU|DISCRIM|POWERLESS/i.test(s) ? "excl" : /DOMINANT|MONOPOLY/i.test(s) ? "dom" : /PARTNER/i.test(s) ? "part" : "";
+function sparkBars(vals, labels, fmtv, col) {
+  const w = 340, h = 96, pad = 18, max = Math.max(...vals.map(v => Math.abs(v ?? 0)), 1e-9), bw = (w - pad) / vals.length;
+  const zero = vals.some(v => v < 0) ? h / 2 : h - 18;
+  return `<svg class="mini" viewBox="0 0 ${w} ${h}" role="img">${vals.map((v, k) => {
+    if (v == null) return "";
+    const bh = Math.abs(v) / max * (zero - 14), x = pad / 2 + k * bw + 4, y = v >= 0 ? zero - bh : zero;
+    return `<rect x="${x}" y="${y}" width="${bw - 8}" height="${Math.max(1, bh)}" rx="2" fill="${col}"/>
+      <text x="${x + (bw - 8) / 2}" y="${v >= 0 ? y - 3 : y + bh + 10}" text-anchor="middle" font-size="10" fill="#ece5d3" font-family="JetBrains Mono, monospace">${fmtv(v)}</text>
+      <text x="${x + (bw - 8) / 2}" y="${h - 3}" text-anchor="middle" font-size="10" fill="#9fb0b4" font-family="Inter, sans-serif">${labels[k]}</text>`;
+  }).join("")}<line x1="0" x2="${w}" y1="${zero}" y2="${zero}" stroke="#2c3f48"/></svg>`;
+}
+function leaderList(L) {
+  if (!L) return `<p class="note">Wikidata lists no office holders.</p>`;
+  return `<div><b>${esc(L.office)}</b> · <span class="chip" style="margin:0">${L.count} people</span></div>
+    <ol class="leaders">${L.people.map(p => `<li>${esc(p.name)}<span>${esc(p.terms.join(", "))}</span></li>`).join("")}</ol>`;
+}
+function openAlmanac(iso) {
+  iso = iso || almIso || (sel != null ? civ(sel).iso : "NGA");
+  almIso = iso; $("#almanac").hidden = false; $("#almCiv").value = iso;
+  const c = civByIso[iso], A = c.almanac || {}, I = A.independence, P = A.projection, Dsp = A.diaspora, G = A.groups, Lg = A.languages;
+  const sec = (title, small, inner, open) => `<details class="ag" ${open ? "open" : ""}><summary>${t(title)}${small ? `<small>${small}</small>` : ""}</summary><div class="inner">${inner}</div></details>`;
+  const hist = I ? `<dl class="kv">
+      <dt>${t("Independence")}</dt><dd>${esc(I.date)}</dd>
+      <dt>${t("From")}</dt><dd style="white-space:normal">${esc(I.from_power || I.power)}</dd>
+      <dt>${t("Colonial history")}</dt><dd style="white-space:normal">${esc(I.power)}</dd>
+      <dt>${t("Colony known as")}</dt><dd style="white-space:normal">${esc(I.colonial_name)}</dd>
+      <dt>${t("Name at independence")}</dt><dd style="white-space:normal">${esc(I.name_then)}</dd>
+      <dt>${t("Path")}</dt><dd style="white-space:normal">${esc(I.via && I.via !== "–" ? I.via : t("Negotiated transfer"))}</dd>
+      <dt>${t("First head of state")}</dt><dd style="white-space:normal">${esc(I.first_leader)}</dd></dl>
+      ${I.date_text && I.date_text !== I.date ? `<p class="note">Dates in the record: ${esc(I.date_text)}</p>` : ""}
+      ${(I.also || []).map(a => `<p class="note">${t("Also:")} ${esc(a)}</p>`).join("")}`
+    : iso === "ETH" ? `<p>Ethiopia was never colonised. Italy occupied it from 1936 to 1941; it was a founding member of the League of Nations and the UN.</p><p class="note">Not in the decolonisation table; summarised from the standard historical record.</p>`
+    : iso === "SSD" ? `<p>South Sudan became independent from Sudan on 9 July 2011, after a referendum under the 2005 Comprehensive Peace Agreement. Before 1956 it was part of Anglo-Egyptian Sudan.</p>`
+    : iso === "ESH" ? `<p>Spain withdrew in 1976. Sovereignty is disputed between Morocco and the Sahrawi Arab Democratic Republic, an AU member since 1982.</p>`
+    : `<p class="note">No record in the decolonisation table.</p>`;
+  const lead = `${leaderList(A.heads_of_state)}${A.heads_of_government ? `<hr style="border:0;border-top:1px dashed var(--line);margin:4px 0">${leaderList(A.heads_of_government)}` : ""}
+    <p class="note">Every person Wikidata records as holding the office, including acting holders and pre-independence holders where the office existed. Counts are distinct people.</p>`;
+  const peoples = `${G ? `<div><b>${G.count}</b> ethnic groups that matter in national politics (${gl("EPR")}, ${esc(G.period)}). Hover a status to see what it means.</div>
+      <table><thead><tr><th>Group</th><th>Share</th><th>Access to power</th></tr></thead><tbody>${G.list.map(g => `<tr><td style="white-space:normal">${esc(g.name)}</td><td class="n">${g.share == null ? "—" : g.share + "%"}</td><td><span class="status ${STATUS_CLS(g.status)}" title="${esc(EPR_HELP[g.status.toLowerCase()] || "")}">${esc(g.status.toLowerCase())}</span></td></tr>`).join("")}</tbody></table>`
+      : `<p class="note">EPR codes no politically relevant ethnic cleavage here.</p>`}
+    ${Lg ? `<div><b>${fmt(Lg.count)}</b> living languages in ${Lg.families} families (Glottolog)${Lg.top_families.length ? ": " + Lg.top_families.filter(f => f[0] !== "Bookkeeping").map(f => `${esc(f[0])} ${f[1]}`).join(", ") : ""}</div>` : ""}
+    ${(() => { const rs = PE.regions.filter(r => r.iso === iso).sort((a, b) => a.region.localeCompare(b.region)); if (!rs.length) return `<p class="note">No Afrobarometer survey here, so no regional religion or ethnicity breakdown.</p>`;
+      const top = r => { const e = Object.entries(r.rel || {}).sort((a, b) => b[1] - a[1])[0]; return e ? `${REL_LABEL[e[0]] || e[0]} ${e[1].toFixed(0)}%` : "—"; };
+      return `<div><b>By region</b> · Afrobarometer ${esc(rs[0].round)}, ${rs.reduce((s, r) => s + r.n, 0).toLocaleString()} respondents</div>
+      <div class="tablewrap" style="max-height:260px"><table><thead><tr><th>Region</th><th>n</th><th>Largest faith</th><th>Largest group</th></tr></thead><tbody>${rs.map(r => `<tr><td style="white-space:normal">${esc(r.region)}</td><td class="n">${r.n}</td><td>${esc(top(r))}</td><td style="white-space:normal">${r.eth[0] ? esc(r.eth[0][0]) + " " + r.eth[0][1].toFixed(0) + "%" : "—"}</td></tr>`).join("")}</tbody></table></div>`; })()}
+    <p class="note">No dataset counts “tribes” or clans uniformly across Africa. EPR lists groups that matter politically (in Somalia these are clan families); language counts are the closest consistent measure of ethnolinguistic diversity.</p>`;
+  const gen = (A.genocides || []).length ? A.genocides.map(g => `<div class="geno"><b>${esc(g.event)}</b>
+      <span class="note">${esc(g.start)}${g.end && g.end !== g.start ? "–" + esc(g.end) : ""}${g.low || g.high ? ` · estimated deaths ${esc(g.low || "?")}${g.high && g.high !== g.low ? " – " + esc(g.high) : ""}` : ""}
+      ${g.tier === "wikidata" ? " · classified as genocide in Wikidata; not in the main list" : ""}</span></div>`).join("") + `<p class="note">Events located here in Wikipedia's List of genocides, plus events Wikidata classifies as genocide. Recognition by courts, governments and scholars varies by event.</p>`
+    : `<p class="note">No event located here in the List of genocides or classified as genocide in Wikidata. That is not proof none occurred; mass atrocities are often contested or unclassified.</p>`;
+  const yrs = ["2025", "2030", "2040", "2050"];
+  const proj = P ? `<div>${tf("Population {a} → {b} by 2050 ({c})", { a: people(P.pop_2025), b: "<b>" + people(P.pop_2050) + "</b>", c: (P.pop_change_pct > 0 ? "+" : "") + P.pop_change_pct + "%" })}</div>
+      ${sparkBars(yrs.map(y => P["pop_" + y]), yrs, v => people(v).replace(" ", ""), "#d9a441")}
+      <dl class="kv"><dt>${t("Under-15 share")}</dt><dd>${P.young_2025?.toFixed(0)}% → ${P.young_2050?.toFixed(0)}%</dd>
+      <dt>${t("Urban share")}</dt><dd>${P.urban_2025?.toFixed(0)}% → ${P.urban_2050?.toFixed(0)}%</dd></dl>
+      ${["2024", "2025", "2026", "2027", "2028"].some(y => P["growth_" + y] != null) ? `<div>Real GDP growth, actual and forecast (World Bank GEP)</div>${sparkBars(["2024", "2025", "2026", "2027", "2028"].map(y => P["growth_" + y]), ["2024", "2025", "2026f", "2027f", "2028f"], v => v.toFixed(1) + "%", "#3fa37a")}` : `<p class="note">No World Bank growth forecast published.</p>`}
+      <p class="note">Population: World Bank projections (UN WPP-based medium variant). Growth: World Bank Global Economic Prospects.</p>`
+    : `<p class="note">No projection published.</p>`;
+  const dmax = Dsp ? Math.max(...Dsp.top.map(t => t.n), 1) : 1;
+  const dia = Dsp ? `<div><b>${people(Dsp.emigrants_2024)}</b> people born here live abroad (2024), ${Dsp.pct_of_pop ?? "—"}% of the home population · ${Dsp.emigrants_1990 ? (Dsp.emigrants_2024 >= Dsp.emigrants_1990 ? "+" : "") + Math.round(100 * (Dsp.emigrants_2024 / Dsp.emigrants_1990 - 1)) + "% since 1990" : ""}</div>
+      <div>${Dsp.in_africa_pct ?? "—"}% of them live in another African country.</div>
+      <div class="sec" style="margin:4px 0 0">${t("Top destinations")}</div>
+      ${Dsp.top.map(t => `<div class="dest"><span>${esc(t.country)}</span><div class="track"><div class="fill" style="width:${100 * t.n / dmax}%"></div></div><em>${people(t.n)}</em></div>`).join("")}
+      <dl class="kv"><dt>${t("Remittances received")}</dt><dd>${c.remit_usd ? big(c.remit_usd) : "—"}${c.remit_gdp ? " · " + c.remit_gdp.toFixed(1) + "% of GDP" : ""}</dd></dl>
+      <p class="note">UN DESA counts first-generation migrants (foreign-born). Wider “diaspora” figures that include descendants are much larger and are not consistently measured.</p>`
+    : `<p class="note">No migrant-stock estimate.</p>`;
+  $("#almBody").innerHTML = `<div class="hero"><b>${flagImg(iso, 24)}${esc(c.name)}</b><span class="sub">${t(c.au_region + " Africa")}${I ? " · " + tf("independent since {d} from {p}", { d: esc(I.date), p: esc(I.from_power || I.power) }) : ""}</span></div>
+    ${sec("History", I ? I.date.slice(-4) : "", hist, true)}
+    ${sec("Leaders", `${A.heads_of_state?.count ?? 0} ${t("heads of state")}${A.heads_of_government ? " · " + A.heads_of_government.count + " " + t("heads of government") : ""}`, lead, false)}
+    ${sec("Peoples & languages", `${G ? G.count + " " + t("groups") + " · " : ""}${Lg ? Lg.count + " " + t("languages") : ""}`, peoples, false)}
+    ${sec("Genocides", `${(A.genocides || []).length || t("none listed")}`, gen, false)}
+    ${sec("Projections", P ? `${people(P.pop_2050)} ${t("in")} 2050` : "", proj, true)}
+    ${sec("Diaspora", Dsp ? people(Dsp.emigrants_2024) + " " + t("abroad") : "", dia, true)}`;
+}
+// explorer
+const EXP = {
+  civs: { label: "Civs (55)", rows: () => CIVS, name: r => r.name, cols: {
+    pop: "Population", gdp_usd: "GDP (US$)", gdp_pc_ppp: "GDP per capita PPP", growth: "GDP growth %", poverty: "Poverty %",
+    elec_access: "Electricity access %", internet: "Internet %", tertiary_enrol: "Tertiary enrolment %", life_exp: "Life expectancy",
+    u5_mort: "Under-5 mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", fertility: "Fertility", pop_0_14: "Age 0–14 %",
+    urban_pct: "Urban %", agri_gdp: "Agriculture % GDP", manuf_gdp: "Manufacturing % GDP", resource_rents: "Resource rents % GDP",
+    mil_gdp: "Military % GDP", works_2025: "Papers 2025", conflict_fatal: "Conflict deaths (12mo)", census_gap_pct: "Census vs UN %",
+    power_mw_gppd: "Power plants MW", mines: "Major deposits", whs: "World Heritage", crop_pct: "Cropland %", desert_pct: "Desert %",
+    hiv_prev: "HIV prevalence %", tb_inc: "TB /100k", cholera_2020_24: "Cholera cases 2020–24", mpox_cases: "Mpox cases", ebola_outbreaks: "Ebola outbreaks", forest_cover_pct: "Forest cover %",
+    indep_year: "Independence year", leaders_hos: "Heads of state (count)", epr_groups: "Ethnic groups (EPR)", languages: "Languages",
+    pop_2050: "Population 2050", pop_change_2050: "Pop. change to 2050 %", growth_fcst: "GDP growth forecast 2026–28", diaspora: "Diaspora (emigrants)", diaspora_pct: "Diaspora % of pop", remit_usd: "Remittances US$" },
+  },
+  regions: { label: "Regions (859)", rows: () => REGS, name: r => `${r.name}, ${civByIso[r.iso]?.name || r.iso}`, cols: {
+    pop: "Population", density: "Density /km²", area_km2: "Area km²", gdp_musd: "Modelled GDP US$m", elev_m: "Elevation m",
+    crop_pct: "Cropland %", forest_pct: "Forest %", desert_pct: "Desert %", built_pct: "Built-up %", power_mw: "Power MW",
+    mines: "Major deposits", airports: "Airports", health_fac: "Health facilities", health_per_100k: "Facilities /100k",
+    conflict_events: "Conflict events", conflict_fatal: "Conflict deaths", quakes: "Quakes M4.5+", sci_cites: "Research citations",
+    pfpr: "Malaria parasite rate %", dhs_hiv_w: "HIV women % (DHS)", dhs_hiv_m: "HIV men % (DHS)", dhs_malaria_rdt: "Malaria RDT+ % (DHS)", dhs_itn: "Bed nets % (DHS)",
+    dhs_stunting: "Stunting % (DHS)", dhs_u5m: "Under-5 mortality (DHS)", dhs_vacc: "Fully vaccinated % (DHS)", dhs_water: "Improved water % (DHS)",
+    dhs_elec: "Electricity % (DHS)", dhs_women_sec: "Women secondary+ % (DHS)", dhs_mobile_w: "Women own phone % (DHS)", dhs_poorest: "Poorest fifth % (DHS)", dhs_tfr: "Fertility (DHS)",
+    ab_muslim: "Muslim % (Afrobarometer)", ab_christian: "Christian % (Afrobarometer)", ab_traditional: "Traditional religion % (Afrobarometer)", ab_eth_frac: "Ethnic diversity (Afrobarometer)" } },
+};
+let expState = { set: "civs", x: "gdp_pc_ppp", y: "life_exp", sort: "pop", dir: -1 };
+function openExplorer() {
+  const st = expState, E = EXP[st.set];
+  if (!E.cols[st.x]) st.x = Object.keys(E.cols)[1];
+  if (!E.cols[st.y]) st.y = Object.keys(E.cols)[0];
+  if (!E.cols[st.sort]) st.sort = "pop";
+  const opt = sel => Object.entries(E.cols).map(([k, n]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(t(n))}</option>`).join("");
+  openModal(`<header><h2>${t("Compare")}</h2>
+      <select id="exSet" aria-label="Dataset">${Object.entries(EXP).map(([k, e]) => `<option value="${k}" ${k === st.set ? "selected" : ""}>${e.label}</option>`).join("")}</select>
+      <label class="sub">X <select id="exX">${opt(st.x)}</select></label><label class="sub">Y <select id="exY">${opt(st.y)}</select></label>
+      <span class="sub">${t("Click any dot or row to jump to it on the map.")}</span></header>
+    <div class="content"><div class="explorer"><div style="min-width:0"><canvas id="scatter"></canvas><div class="note" id="exNote"></div></div>
+      <div class="tablewrap" style="min-width:0"><table id="exTable"></table></div></div></div>`, () => {
+    $("#exSet").onchange = e => { st.set = e.target.value; openExplorer(); };
+    $("#exX").onchange = e => { st.x = e.target.value; drawScatter(); };
+    $("#exY").onchange = e => { st.y = e.target.value; drawScatter(); };
+    drawScatter(); drawTable();
+  });
+}
+function goRow(r) {
+  closeModal();
+  if (expState.set === "civs") { const k = CIVS.indexOf(r); let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.c[i] === k && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.35); select(best, "civ"); } }
+  else { let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.a[i] === r.id && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.9); select(best, "hex"); } }
+}
+let scatterPts = [];
+function drawScatter() {
+  const st = expState, E = EXP[st.set], cv = $("#scatter");
+  const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * DPR; cv.height = h * DPR;
+  const c = cv.getContext("2d"); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  const rows = E.rows().filter(r => typeof r[st.x] === "number" && typeof r[st.y] === "number");
+  const pos = k => rows.every(r => r[k] > 0);
+  const skew = k => { const v = rows.map(r => r[k]).sort((a, b) => a - b); return pos(k) && v.length > 4 && v[Math.floor(v.length * .9)] > 20 * Math.max(v[Math.floor(v.length * .5)], 1e-9); };
+  const lx = skew(st.x), ly = skew(st.y);
+  const tf = (v, lg) => lg ? Math.log10(v) : v;
+  const xs = rows.map(r => tf(r[st.x], lx)), ys = rows.map(r => tf(r[st.y], ly));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const m = { l: 56, r: 12, t: 12, b: 36 };
+  const X = v => m.l + (v - x0) / ((x1 - x0) || 1) * (w - m.l - m.r), Y = v => h - m.b - (v - y0) / ((y1 - y0) || 1) * (h - m.t - m.b);
+  c.strokeStyle = "rgba(255,255,255,.08)"; c.fillStyle = "#9fb0b4"; c.font = "10px JetBrains Mono, monospace"; c.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const vx = x0 + (x1 - x0) * k / 4, vy = y0 + (y1 - y0) * k / 4;
+    c.beginPath(); c.moveTo(X(vx), m.t); c.lineTo(X(vx), h - m.b); c.moveTo(m.l, Y(vy)); c.lineTo(w - m.r, Y(vy)); c.stroke();
+    c.textAlign = "center"; c.fillText(people(lx ? 10 ** vx : vx).replace(" m", "m"), X(vx), h - m.b + 14);
+    c.textAlign = "right"; c.fillText(people(ly ? 10 ** vy : vy).replace(" m", "m"), m.l - 6, Y(vy) + 3);
+  }
+  c.fillStyle = "#ece5d3"; c.font = "11px Inter, sans-serif"; c.textAlign = "center";
+  c.fillText(E.cols[st.x] + (lx ? " (log)" : ""), (m.l + w - m.r) / 2, h - 6);
+  c.save(); c.translate(12, (m.t + h - m.b) / 2); c.rotate(-Math.PI / 2); c.fillText(E.cols[st.y] + (ly ? " (log)" : ""), 0, 0); c.restore();
+  scatterPts = [];
+  rows.forEach((r, k) => {
+    const px = X(xs[k]), py = Y(ys[k]);
+    const civR = civByIso[r.iso] || r;
+    c.fillStyle = REGION_C[civR.au_region] || "#ccc"; c.globalAlpha = st.set === "civs" ? .9 : .65;
+    c.beginPath(); c.arc(px, py, st.set === "civs" ? 5 : 3, 0, 7); c.fill(); c.globalAlpha = 1;
+    if (st.set === "civs") { c.fillStyle = "#ece5d3"; c.font = "10px Inter, sans-serif"; c.textAlign = "left"; c.fillText(r.iso, px + 6, py + 3); }
+    scatterPts.push([px, py, r]);
+  });
+  // correlation
+  const n = rows.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < n; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; syy += (ys[k] - my) ** 2; }
+  $("#exNote").innerHTML = `${n} ${st.set} with both values · Pearson r = ${(sxy / Math.sqrt(sxx * syy)).toFixed(2)}${lx || ly ? " (on log axes)" : ""} · colours = AU region: ${Object.entries(REGION_C).map(([k, v]) => `<span style="color:${v}">${k}</span>`).join(" ")}`;
+  cv.onmousemove = e => { const b = cv.getBoundingClientRect(), hit = nearestPt(e.clientX - b.left, e.clientY - b.top); const tp = $("#tip"); if (hit) { tp.hidden = false; tp.style.left = e.clientX + 12 + "px"; tp.style.top = e.clientY + 12 + "px"; tp.innerHTML = `<b>${esc(E.name(hit))}</b><br>${esc(E.cols[st.x])}: ${fmt(hit[st.x], 1)}<br>${esc(E.cols[st.y])}: ${fmt(hit[st.y], 1)}`; } else tp.hidden = true; };
+  cv.onmouseleave = () => $("#tip").hidden = true;
+  cv.onclick = e => { const b = cv.getBoundingClientRect(), hit = nearestPt(e.clientX - b.left, e.clientY - b.top); if (hit) { $("#tip").hidden = true; goRow(hit); } };
+}
+function nearestPt(x, y) { let best = null, bd = 100; for (const [px, py, r] of scatterPts) { const d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = r; } } return best; }
+function drawTable() {
+  const st = expState, E = EXP[st.set];
+  const cols = [st.sort, st.x, st.y].filter((v, k, a) => a.indexOf(v) === k);
+  const rows = [...E.rows()].sort((a, b) => ((b[st.sort] ?? -Infinity) - (a[st.sort] ?? -Infinity)) * -st.dir);
+  $("#exTable").innerHTML = `<thead><tr><th>#</th><th>Name</th>${cols.map(k => `<th data-k="${k}">${esc(E.cols[k])}${k === st.sort ? (st.dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(0, 400).map((r, k) => `<tr data-k="${k}"><td class="n">${k + 1}</td><td>${esc(E.name(r))}</td>${cols.map(c => `<td class="n">${fmt(r[c], 1)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("#exTable").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; st.dir = st.sort === k ? -st.dir : -1; st.sort = k; drawTable(); });
+  $("#exTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => goRow(rows[+tr.dataset.k]));
+}
+
+// ------------------------------------------------------------------ interaction
+function flyTo(x, y, s) { view.cx = x; view.cy = y; view.s = Math.max(view.s, s); draw(); }
+function resize() {
+  const bh = document.querySelector(".bar").getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--bar-h", Math.round(bh) + "px");
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR; draw();
+}
+function fit() {
+  const sw = W / (BB[2] - BB[0]), sh = (H - 120) / (BB[3] - BB[1]);
+  view.s = Math.min(sw, sh) * 0.95; view.cx = (BB[0] + BB[2]) / 2 + (W > 900 ? 600 : 0) / view.s * 0.3; view.cy = (BB[1] + BB[3]) / 2 - 20 / view.s;
+}
+const pointers = new Map(); let moved = false, pinch0 = null;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); moved = false; canvas.classList.add("drag"); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; } });
+canvas.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) { hover(e); return; }
+  const p = pointers.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2 && pinch0) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch0.s * d / pinch0.d / view.s); moved = true; return; }
+  if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+  view.cx -= dx / view.s; view.cy += dy / view.s; draw();
+});
+const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
+  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = hexAt(x, y);
+    if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
+canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function zoomAt(px, py, f) {
+  const [wx, wy] = toWorld(px, py);
+  view.s = Math.max(0.03, Math.min(6, view.s * f));
+  view.cx = wx - (px - W / 2) / view.s; view.cy = wy + (py - H / 2) / view.s; draw();
+}
+function hover(e) {
+  const tp = $("#tip");
+  if (e.pointerType !== "mouse") return;
+  const [x, y] = toWorld(e.clientX, e.clientY), i = hexAt(x, y);
+  if (i == null) { tp.hidden = true; return; }
+  const ct = cityByHex.get(i);
+  let v = "";
+  if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
+  tp.innerHTML = `<b>${esc(ct ? ct.name : META.terrain[HEX.t[i]])}</b> · ${esc(civ(i).name)}<br><span style="color:var(--muted)">${esc(reg(i)?.name || "")}</span>${v}`;
+  tp.style.left = e.clientX + 14 + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false;
+}
+canvas.addEventListener("pointerleave", () => $("#tip").hidden = true);
+window.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#modal").hidden) closeModal(); else select(null); } });
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  const get = f => fetch("data/" + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
+  [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json"].map(get));
+  N = HEX.n; D = META.spacing_km;
+  HX = new Float32Array(N); HY = new Float32Array(N); keyToHex = new Map();
+  BB = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < N; i++) {
+    HX[i] = D * (HEX.q[i] + HEX.r[i] / 2); HY[i] = D * S3 / 2 * HEX.r[i];
+    keyToHex.set(HEX.q[i] * 100000 + HEX.r[i], i);
+    BB[0] = Math.min(BB[0], HX[i] - D); BB[1] = Math.min(BB[1], HY[i] - D); BB[2] = Math.max(BB[2], HX[i] + D); BB[3] = Math.max(BB[3], HY[i] + D);
+  }
+  REGS.forEach(r => regById[r.id] = r);
+  CIVS.forEach(c => civByIso[c.iso] = c);
+  CITIES.forEach(c => { if (!cityByHex.has(c.h)) cityByHex.set(c.h, c); });
+  for (const c of CIVS) { const im = new Image(); im.onload = draw; im.src = `flags/${c.iso}.svg`; FLAGS[c.iso] = im; }
+  politicalColors(); buildBorders(); resolveCorridors();
+  FORSEG = clusterSegs(LM.forests.map(f => f.ids)); HOTSEG = clusterSegs(LM.hotspots.map(h => h.ids));
+  forestSet = LM.forests.flatMap(f => f.ids);
+  LENSES = buildLenses();
+  for (const L of LENSES) { L.name0 = L.name; L.group0 = L.group; }
+  window.fillLensSelect = () => {
+    const groups = [...new Set(LENSES.map(l => l.group))];
+    $("#lens").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${LENSES.filter(l => l.group === g).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join("")}</optgroup>`).join("");
+    if (curLens) $("#lens").value = curLens.id;
+  };
+  fillLensSelect();
+  $("#rec").innerHTML = Object.keys(META.recs).map(k => `<option>${k}</option>`).join("");
+  let start = "terrain";
+  try { start = localStorage.getItem("afciv-lens") || start; } catch (e) { /* storage unavailable */ }
+  if (!LENSES.find(l => l.id === start)) start = "terrain";
+  $("#lens").value = start; curLens = LENSES.find(l => l.id === start);
+  $("#lens").onchange = e => { curLens = LENSES.find(l => l.id === e.target.value); $("#recCtl").hidden = curLens.id !== "blocs"; renderLegend(); draw(); try { localStorage.setItem("afciv-lens", curLens.id); } catch (er) { /* ignore */ } };
+  $("#recCtl").hidden = curLens.id !== "blocs";
+  $("#rec").onchange = () => { renderLegend(); draw(); };
+  $("#places").innerHTML = [...CIVS.map(c => c.name), ...CITIES.map(c => c.name + ", " + civByIso[c.iso].name)].map(s => `<option value="${esc(s)}">`).join("");
+  $("#search").onchange = e => {
+    const v = e.target.value.toLowerCase();
+    const ct = CITIES.find(c => (c.name + ", " + civByIso[c.iso].name).toLowerCase() === v) || CITIES.find(c => c.name.toLowerCase() === v);
+    if (ct) { flyTo(ct.x, ct.y, 0.8); select(ct.h, "city"); return; }
+    const cv = CIVS.find(c => c.name.toLowerCase() === v);
+    if (cv) { expState.set = "civs"; goRow(cv); }
+  };
+  $("#openAdvisors").onclick = () => openAdvisors();
+  $("#openWonders").onclick = openWonders;
+  $("#openAncestry").onclick = () => openAncestry();
+  $("#openLand").onclick = openLand;
+  $("#almCiv").innerHTML = [...CIVS].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.iso}">${esc(c.name)}</option>`).join("");
+  $("#openAlmanac").onclick = () => $("#almanac").hidden ? openAlmanac() : ($("#almanac").hidden = true);
+  $("#closeAlmanac").onclick = () => $("#almanac").hidden = true;
+  $("#almCiv").onchange = e => { openAlmanac(e.target.value); expState.set = "civs"; const k = CIVS.findIndex(c => c.iso === e.target.value); let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.c[i] === k && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.18); sel = best; draw(); } };
+  $("#openExplorer").onclick = openExplorer;
+  $("#openSources").onclick = openSources;
+  const showWelcome = () => { $("#welcome").hidden = false; };
+  $("#openHelp").onclick = showWelcome;
+  $("#wClose").onclick = () => { $("#welcome").hidden = true; try { localStorage.setItem("afciv-welcomed", "1"); } catch (e) { /* storage unavailable */ } };
+  let seen = false; try { seen = localStorage.getItem("afciv-welcomed") === "1"; } catch (e) { /* storage unavailable */ }
+  if (!seen) showWelcome();
+  // tap a short form to read its meaning (hover shows it on desktop)
+  document.addEventListener("click", e => { const a = e.target.closest("abbr.g"); if (!a) return; const tp = $("#tip"); const b = a.getBoundingClientRect();
+    tp.innerHTML = `<b>${esc(a.textContent)}</b>: ${esc(a.title)}`; tp.style.left = Math.min(b.left, window.innerWidth - 280) + "px"; tp.style.top = (b.bottom + 6) + "px"; tp.hidden = false;
+    clearTimeout(window.__tipT); window.__tipT = setTimeout(() => { tp.hidden = true; }, 4000); });
+  $("#closeInspector").onclick = () => select(null);
+  $("#legendToggle").onclick = () => $("#legend").classList.toggle("collapsed");
+  if (window.innerWidth < 760) $("#legend").classList.add("collapsed");
+  $("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+  let startLang = "en";
+  try { startLang = localStorage.getItem("afciv-lang") || (navigator.language || "en").slice(0, 2); } catch (e) { /* storage unavailable */ }
+  if (!LANGS.some(([c]) => c === startLang)) startLang = "en";
+  $("#lang").value = startLang;
+  $("#lang").onchange = e => setLang(e.target.value);
+  renderLegend(); renderLayers();
+  if (startLang !== "en") setLang(startLang); else applyLanguage();
+  W = window.innerWidth; H = window.innerHeight; fit(); resize();
+  window.addEventListener("resize", resize);
+  // open on Lagos so the first frame shows a working city view
+  const lagos = CITIES.find(c => c.name === "Lagos");
+  if (lagos && window.innerWidth > 760) select(lagos.h, "city");
+  $("#loading").hidden = true;
+}
+boot().catch(err => { $("#loading").textContent = "Could not load map data: " + err.message; });
+</script>
+
+</body></html>
