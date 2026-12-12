@@ -1,5 +1,37 @@
 # Ubuntu Atlas
 
+Explore six World Bank time series across the 55 African Union members. Choose an indicator, move the year slider and select two countries. The searchable table includes small island states and missing observations. CSV exports contain every country and year for the selected indicator, including blank cells where no value was reported.
+
+## Run the site and app
+
+Use Node 24, npm and Python 3. From a fresh checkout run:
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:browser
+python3 -m http.server 8000 --directory dist
+```
+
+Open http://localhost:8000/. For the installable app, use localhost or HTTPS and choose **Install**. Wait for the first complete visit before going offline. The installed app uses the same explorer. It does not bundle the original hex map for offline use. The explorer is in English. The original viewer retains the existing languages.
+
+## Refresh data
+
+The committed snapshots build without contacting publishers. To refresh, run `npm run refresh` with Python 3 and curl. This fetches World Bank WDI and Natural Earth, joins to the existing ISO roster and writes `data/series.json`, `data/outlines.json` and new records in `data/sources.json`. Check retrieved dates, source digests, missing observations, licences and diffs before deliberately updating the baseline with `npm run hash`. Rerun all checks. Never hand-edit observations.
+
+To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
+
+## Delivery
+
+The Atlas workflow validates and tests every PR, and uploads the static site and screenshots. A same-repository PR can deploy a preview after the owner connects a Cloudflare Pages Direct Upload project whose production branch is `main`. Configure repository variables `CLOUDFLARE_PAGES_PROJECT` and `CLOUDFLARE_ACCOUNT_ID`, plus the restricted `CLOUDFLARE_API_TOKEN` in the GitHub environments. Protect the production environment with manual reviewers. Do not commit credentials.
+
+The deployment checks the uploaded page and data and reports Lighthouse scores without a budget. Only after explicit production approval, dispatch the workflow on main with **publish** selected. Merging alone does not deploy.
+
+## Original hex atlas
+
+The original site is preserved at `hex-map.html`. The original download returned HTTP 404 on 12 December 2026. Its 25 km grid remains unavailable. Do not substitute the national figures for hex data. Below is the original reference description, including its historical Live link.
+
 **Africa in real data: all 55 countries on a 25 km equal-area hex grid.**
 
 ~50 data layers spanning population, land, economy, energy, health, epidemics, religion, ethnicity, governance, genomes and ancient migrations — every number traceable to a named source, in 11 languages.
@@ -14,7 +46,7 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 - **Traceable.** Every layer names its source in the legend; every advisor sentence cites one. No number is model-generated.
 - **Honest about limits.** Sample sizes on survey data, contested classifications labelled as such, and a published list of what the map does not know.
 
-## Running it
+## Running the original viewer after grid recovery
 
 A static site with no build step and no dependencies. It needs `data/hexes.json`, which is not in git (see below).
 
@@ -23,7 +55,7 @@ A static site with no build step and no dependencies. It needs `data/hexes.json`
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. It must be served over HTTP, not opened as a `file://` URL, because the page fetches its data files.
+Then open http://localhost:8000/hex-map.html. It must be served over HTTP, not opened as a `file://` URL, because the page fetches its data files.
 
 ### The one missing file
 
@@ -32,7 +64,7 @@ Then open http://localhost:8000. It must be served over HTTP, not opened as a `f
 ## Layout
 
 ```
-index.html          the whole application: markup, styles and canvas renderer
+hex-map.html        the original application: markup, styles and canvas renderer
 data/meta.json      grid spacing, terrain classes, lens rules, agent ledger, verifier output
 data/countries.json the 55 countries: indicators, almanac, advisor briefings
 data/regions.json   859 admin-1 regions

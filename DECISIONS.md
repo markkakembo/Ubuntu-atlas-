@@ -1,0 +1,21 @@
+# Decisions · Country explorer
+
+## What opens at the root
+
+The original boot awaits all ten data requests together. A missing grid therefore makes even country data inaccessible. The new default is an English country explorer. The original renderer and translations stay at `hex-map.html` with a route back on failure. National data and Natural Earth geometry describe countries, never individual hexes. Reconsider the default after recovery and parity tests.
+
+## Sources and units
+
+Use [World Development Indicators](https://data.worldbank.org/) for annual percentages with a common 0–100 scale. The six indicators share the WDI source family. They are separate from the legacy point-in-time values, whose vintages can differ. The import retains each available observation and no placeholder for missing years. CSV keeps numeric precision, the UI rounds to one decimal, and gaps use unrounded values before rounding the result. The opening pair is Uganda and Kenya. Every pair is selectable.
+
+Use [Natural Earth](https://www.naturalearthdata.com/) country shapes at 1:50m for the overview. Coordinates are longitude and latitude in a simple equirectangular display. Do not infer areas from this projection. Join by ISO, group the separate Somaliland feature with Somalia, and keep Western Sahara separate to match the atlas roster. This is a display convention, not a recognition claim. Revisit if the AU roster or boundary policy changes.
+
+## Web and app
+
+A static progressive web app serves browsers and can be installed from supporting browsers over HTTPS. An app store build would introduce signing, store reviews and distribution accounts without a demonstrated need for native APIs. Revisit if users need background downloads or store distribution. Cache only the explorer shell, its data and flags. The production worker gets a content-derived cache version. Old tabs keep the prior worker until closed.
+
+## Hosting choice
+
+Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
+
+Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) for the exact tested artifact. No production job runs automatically on merge. No AI-vendor host is used.
