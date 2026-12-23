@@ -25,9 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm test
-      - run: npm run test:agents
+      - run: npm test -- --reporter=default --reporter=json --outputFile.json=test-results/unit.json
+      - run: npm run test:agents -- -v 2>&1 | tee test-results/agents.txt
+        shell: bash
       - run: npm run test:browser
+      - run: npm run checks
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-site
@@ -37,6 +39,40 @@ jobs:
           name: browser-captures
           path: test-results/
         if: always()
+
+  pages:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: atlas-site
+          path: dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: publish
+        uses: actions/deploy-pages@v5
+      - name: Compare the live files with the tested ones
+        env:
+          URL: ${{ steps.publish.outputs.page_url }}
+        run: |
+          for file in index.html hex-map.html sw.js checks.json data/series.json data/hexes.json; do
+            for try in 1 2 3 4 5 6; do
+              if curl -fsSL "${URL%/}/$file?run=$GITHUB_RUN_ID" -o live && cmp live "dist/$file"; then break; fi
+              if [ "$try" = 6 ]; then echo "$file does not match"; exit 1; fi
+              sleep 20
+            done
+          done
 
   deploy:
     needs: check

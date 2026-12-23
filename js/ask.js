@@ -89,7 +89,7 @@ function renderAskIntro() {
   const c = focus && civByIso[focus.iso], ideas = focus?.city ? [`What is ${focus.city.name} known for?`, `How crowded is the area around ${focus.city.name}?`, `Compare ${focus.city.name} with ${c.name} as a whole`]
     : c ? [`Which regions of ${c.name} have the most malaria?`, `How has ${c.name}'s economy done lately?`, `Where in ${c.name} are children best vaccinated?`, `Find newer figures for ${c.name}`]
     : ["Which countries are growing fastest?", "Show me malaria in Uganda", "Where is electricity access lowest?", "What is Kisumu known for?"];
-  $("#askLog").innerHTML = askState === "off" ? `<p class="note" style="font-size:14px">${t("Chat works when you open the atlas on claude.ai and are signed in. The map and all its data work without it.")}</p>`
+  $("#askLog").innerHTML = askState === "off" ? `<p class="note" style="font-size:14px">${t("Chat works when you open the atlas on claude.ai and are signed in. The map and all its data work without it.")} <a href="https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1" target="_blank" rel="noopener">Open it on claude.ai</a></p>`
     : `<div class="chips">${ideas.map(s => `<button type="button">${esc(s)}</button>`).join("")}</div>`;
   $("#askLog").querySelectorAll(".chips button").forEach(b => b.onclick = () => ask(b.textContent));
 }

@@ -1,18 +1,25 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import binary from '@sparticuz/chromium'
 import { chromium } from 'playwright'
 import { read } from '../scripts/hash-data.mjs'
 import { format } from '../logic.js'
 
 const data=read('data/series.json')
-const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1','--directory',process.env.SITE || 'dist'],{stdio:['ignore','pipe','ignore']})
+// GitHub Pages serves the site from a subfolder, so the tests do too.
+const root=mkdtempSync(join(tmpdir(),'atlas-'))
+symlinkSync(resolve(process.env.SITE || 'dist'),join(root,'Ubuntu-atlas-'))
+const passed=[]
+const note=(...words)=>{ console.log(...words); passed.push(words.join(' ')) }
+const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1','--directory',root],{stdio:['ignore','pipe','ignore']})
 let browser
 try {
   const [output]=await once(server.stdout,'data')
-  const base='http://127.0.0.1:'+output.toString().match(/port (\d+)/)[1]+'/'
+  const base='http://127.0.0.1:'+output.toString().match(/port (\d+)/)[1]+'/Ubuntu-atlas-/'
   // The bundled Chromium is Linux only. Elsewhere, use the installed Chrome.
   browser=await chromium.launch(process.platform==='linux'
     ? {args:binary.args,executablePath:await binary.executablePath()} : {channel:'chrome'})
@@ -40,7 +47,7 @@ try {
     const first=await shot()
     const repeat=await page.screenshot({fullPage:false,path:'test-results/'+width+'.png',animations:'disabled'})
     assert(first.equals(repeat),'Screenshot mismatch at '+width)
-    console.log(width,height,'identical screenshots')
+    note('Layout fits and draws the same twice at '+width+' × '+height)
   }
   for (const [key,s] of Object.entries(data)) {
     await page.selectOption('#indicator',key)
@@ -80,20 +87,20 @@ try {
   await page.click('#mapTab')
   assert.equal(await page.locator('#land path').count(),55)
   assert(await page.evaluate(async()=>{await Promise.all([...document.images].map(im=>im.decode())); return true}))
-  console.log('Map, table, six layers, missing values, CSV, sharing, offline reload passed')
+  note('Map, table, six layers, missing values, CSV, sharing, offline reload passed')
   await context.setOffline(false)
   await page.route('**/data/hexes.json',r=>r.fulfill({status:404}))
   await page.goto(base+'hex-map.html')
   await page.click('#loading a')
   await page.waitForSelector('#globe')
-  console.log('Full map 404 recovery passed')
+  note('Full map 404 recovery passed')
   await page.unroute('**/data/hexes.json')
   // Drawing 55,279 hexes takes about 2 s on a laptop, but far longer on CI without a GPU.
   page.setDefaultTimeout(60000)
   const start=Date.now()
   await page.click('#fullMap')
   await page.waitForSelector('#loading',{state:'hidden'})
-  console.log('Full map opened in',Date.now()-start,'ms')
+  note('Full map opened in '+((Date.now()-start)/1000).toFixed(1)+' s on a machine with no graphics card')
   assert(page.url().endsWith('/hex-map.html'))
   for (const [layer,start] of [['g_coverage','Missing genome'],['g_apol1_hr','Kidney-risk'],['dhs_vacc','Child vacc'],['census','Census vs']]) {
     await page.goto(base)
@@ -103,12 +110,12 @@ try {
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
-  console.log('Four Start here links open their layers')
+  note('Four Start here links open their layers')
   await page.click('#openAsk')
   assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
   assert((await page.textContent('#askLog')).includes('claude.ai'))
   await page.screenshot({path:'test-results/hex-map.png'})
-  console.log('Full map link, grid and signed-out chat passed')
+  note('Full map link, grid and signed-out chat passed')
   await page.goto('about:blank')
   await page.goto(base+'#uganda')
   await page.waitForSelector('#loading',{state:'hidden'})
@@ -116,7 +123,7 @@ try {
   assert((await page.textContent('#crumb')).includes('Uganda'))
   await page.click('a.brand')
   await page.waitForSelector('#globe')
-  console.log('Old place links and the way back passed')
+  note('Old place links and the way back passed')
   const framed=await context.newPage()
   framed.on('pageerror',err=>errors.push(err.message))
   await framed.addInitScript(()=>{ window.saved=[]; window.claude={use:async n=>n==='downloads'?{save:async f=>{window.saved.push(f.filename)}}:null} })
@@ -125,9 +132,16 @@ try {
   await framed.click('#csv')
   assert.deepEqual(await framed.evaluate(()=>window.saved),['ubuntu-atlas-electricity.csv'])
   assert(await framed.isHidden('#install') && await framed.isHidden('#share'))
-  console.log('claude.ai version hides what its frame blocks')
+  note('claude.ai version hides what its frame blocks')
+  await page.goto(base)
+  await page.click('.about a')
+  await page.waitForSelector('#results:not(:empty)')
+  assert.equal(new URL(page.url()).pathname,'/Ubuntu-atlas-/checks.html')
+  note('Test results page opens')
   assert.deepEqual(errors,[])
+  writeFileSync('test-results/browser.json',JSON.stringify(passed))
 } finally {
   await browser?.close()
   server.kill()
+  rmSync(root,{recursive:true})
 }

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:agents": "python3 agents/test_update.py",
     "build": "npm run validate && node scripts/build.mjs",
+    "checks": "node scripts/checks.mjs",
     "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
