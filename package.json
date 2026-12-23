@@ -13,6 +13,7 @@
     "test:agents": "python3 agents/test_update.py",
     "build": "npm run validate && node scripts/build.mjs",
     "checks": "node scripts/checks.mjs",
+    "guide:prompt": "node tests/browser.mjs --update-guide",
     "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
@@ -21,5 +22,8 @@
     "playwright": "1.66.0",
     "vitest": "5.1.2",
     "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
   }
 }

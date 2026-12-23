@@ -32,3 +32,7 @@ Prepared the claude.ai page. In that frame the explorer hides Install and Copy l
 # Public site · 2026-12-23
 
 Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, which shows the results of the run that published it, a row of links under the explorer, and a link to claude.ai where the chat is off. Local run: 14 unit, 8 agent and 11 browser checks passed, with the browser tests now served from the same subfolder as Pages. Not checked: the live site, which needs the Pages setting and a publish run.
+
+Published by [run 51387127322](https://github.com/markkakembo/Ubuntu-atlas-/actions/runs/51387127322), which compared six live files with the tested ones.
+
+Added the guide server in `guide/`, switched off. Tested in Cloudflare's local runtime with a stand-in for the Claude API: streaming, tool calls, refused origins, malformed and oversized requests, an overloaded API and the per-minute limit. Not tested: real Claude, a deployed server, or real costs.
