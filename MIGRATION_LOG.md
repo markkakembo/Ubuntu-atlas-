@@ -1,0 +1,28 @@
+# Migration log · 2026-12-12
+
+## Reference
+
+Read the supplied instructions and the repository README. Checked out 1328bea. Added the supplied AGENTS.md first on a work branch. The unmodified `./fetch-hexes.sh` exited 22 with HTTP 404. No grid installed, no checksum success, no durable release. Original Gates 0–3 remain incomplete.
+
+## Country explorer
+
+After scope expanded, split the entry point from the original map. The viewer at `hex-map.html` differs from the original in its load-error handling. The new country explorer works without the grid. There was no data substitution, Astro migration, production deployment, Live-link update, or change to main.
+
+- Imported 8,016 non-null observations covering 2000–2025 where available. Electricity 1,334, internet 1,297, water 1,313, clean cooking 1,350, urban population 1,404 and sanitation 1,318. Stored 55 country geometries. Ledger grew from 38 to 45 entries.
+- Checked 21 canonical JSON hashes, 55 ISO codes, 2,293 advisor citations and the new layer/legend sources. Seven tertiary-source warnings remain. Tests deliberately substituted a missing source ID and removed an ISO in memory. Both threw as expected. The clean data passed.
+- Clean `npm ci`, build of 87 files, 12 passing unit tests. Playwright ran Chromium over HTTP. The initial 390 px full-page capture varied during compositing. After waiting for fonts and images and warming the compositor, paired fixed-viewport captures matched byte for byte at 390×844, 1280×800 and 1920×1080. Repeated on a fresh install. This is same-build repeatability only.
+- Exercised country selection, six indicators, chart gaps, search, export, copied link, offline reload, all flag decodes and simulated 404 recovery. Also opened a self-contained HTML export offline and verified 55 table rows, flag decoding, indicator changes and state on reload.
+- Local mobile Lighthouse 13.8.0 measured performance 87, accessibility 100, best practices 100 and SEO 100. Local transfer was 529 KiB. These are not hosted measurements.
+- [GitHub Actions run 49007936620](https://github.com/markkakembo/Ubuntu-atlas-/actions/runs/49007936620) passed the build, unit and browser steps and uploaded the site and screenshots. The deployment job was skipped. No configured host preview or live install test. The original map's pixel and numeric parity, legacy free-text source mapping, required PR checks and branch protection remain unverified.
+
+# Combined build · 2026-12-23
+
+Merged the country explorer (0f244a5) with the local focus, chat and update-crew work. The country explorer opens first; the updated map is `hex-map.html`. One conflict, in the map's start-up code, was resolved by keeping the explorer's recovery link and loading the new scripts first.
+
+- 12 unit tests and 8 agent tests passed. Browser tests passed in Chrome on macOS with the grid installed, and without it, as in a fresh checkout.
+- Data hash baseline regenerated for the corrected country, region, translation and ledger files, plus `data/live.json`. Rerun `npm run hash` after each reviewed agent run.
+- Unverified: the chat and web check while signed in to claude.ai, GitHub Actions, and any hosted deployment.
+
+The first GitHub Actions run (51364782395) failed: an agent test reads `data/hexes.json`, which was not in git. The owner approved adding the grid (SHA-256 037af88e..., 55,279 hexes). The explorer header now links to the full map.
+
+Added a "Start here" row that opens four map layers by link (`hex-map.html?layer=<id>`), and visible notes on the genetics and GDP tile layers saying what they do not measure. The notes are in English only. Corrected the README's malaria wording: the survey is a consistency check, not independent proof.

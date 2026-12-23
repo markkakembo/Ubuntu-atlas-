@@ -1,0 +1,96 @@
+name: Atlas
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Deploy approved main to production
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:agents
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-site
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-captures
+          path: test-results/
+        if: always()
+
+  deploy:
+    needs: check
+    if: >-
+      vars.CLOUDFLARE_PAGES_PROJECT != '' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: atlas-site
+          path: dist
+      - id: upload
+        name: Upload the tested artifact
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          BRANCH: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'main' }}
+          WRANGLER_SEND_METRICS: 'false'
+        shell: bash
+        run: |
+          set -eo pipefail
+          npx --no-install wrangler pages deploy dist --project-name "$PROJECT" --branch "$BRANCH" | tee "$RUNNER_TEMP/upload.log"
+          url=$(grep -Eo 'https://[a-z0-9-]+\.[a-z0-9-]+\.pages\.dev' "$RUNNER_TEMP/upload.log" | head -1)
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployment: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check deployed data
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          curl -fsSL --retry 4 "$URL/" | cmp - dist/index.html
+          curl -fsSL --retry 4 "$URL/data/series.json" | cmp - dist/data/series.json
+      - name: Lighthouse mobile report
+        continue-on-error: true
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          npx --no-install lighthouse "$URL/" --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse.json
+          node -e 'for(const c of Object.values(require("./lighthouse.json").categories)) console.log(c.title, Math.round(100*c.score),"/ 100  ")' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse.json
+          if-no-files-found: ignore

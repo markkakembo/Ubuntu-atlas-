@@ -1,5 +1,37 @@
 # Ubuntu Atlas
 
+Explore six World Bank time series across the 55 African Union members. Choose an indicator, move the year slider and select two countries. The searchable table includes small island states and missing observations. CSV exports contain every country and year for the selected indicator, including blank cells where no value was reported.
+
+## Run the site and app
+
+Use Node 24, npm and Python 3. From a fresh checkout run:
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:browser
+python3 -m http.server 8000 --directory dist
+```
+
+Open http://localhost:8000/. For the installable app, use localhost or HTTPS and choose **Install**. Wait for the first complete visit before going offline. The installed app uses the same explorer. It does not bundle the original hex map for offline use. The explorer is in English. The original viewer retains the existing languages.
+
+## Refresh data
+
+The committed snapshots build without contacting publishers. To refresh, run `npm run refresh` with Python 3 and curl. This fetches World Bank WDI and Natural Earth, joins to the existing ISO roster and writes `data/series.json`, `data/outlines.json` and new records in `data/sources.json`. Check retrieved dates, source digests, missing observations, licences and diffs before deliberately updating the baseline with `npm run hash`. Rerun all checks. Never hand-edit observations.
+
+To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
+
+## Delivery
+
+The Atlas workflow validates and tests every PR, and uploads the static site and screenshots. A same-repository PR can deploy a preview after the owner connects a Cloudflare Pages Direct Upload project whose production branch is `main`. Configure repository variables `CLOUDFLARE_PAGES_PROJECT` and `CLOUDFLARE_ACCOUNT_ID`, plus the restricted `CLOUDFLARE_API_TOKEN` in the GitHub environments. Protect the production environment with manual reviewers. Do not commit credentials.
+
+The deployment checks the uploaded page and data and reports Lighthouse scores without a budget. Only after explicit production approval, dispatch the workflow on main with **publish** selected. Merging alone does not deploy.
+
+## Original hex atlas
+
+The original site is preserved at `hex-map.html`. Its 25 km grid, `data/hexes.json`, is now in git, so a fresh checkout opens both. Do not substitute the national figures for hex data. Below is the original reference description, including its historical Live link.
+
 **Africa in real data: all 55 countries on a 25 km equal-area hex grid.**
 
 ~50 data layers spanning population, land, economy, energy, health, epidemics, religion, ethnicity, governance, genomes and ancient migrations — every number traceable to a named source, in 11 languages.
@@ -14,24 +46,14 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 - **Traceable.** Every layer names its source in the legend; every advisor sentence cites one. No number in the build is model-generated.
 - **Honest about limits.** Sample sizes on survey data, contested classifications labelled as such, and a published list of what the map does not know.
 
-## Running it
+## The grid file
 
-A static site with no build step and no dependencies.
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000. It must be served over HTTP, not opened as a `file://` URL, because the page fetches its data files.
-
-### The hex grid
-
-`data/hexes.json` (5.9 MB, 55,279 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile.
+`data/hexes.json` (5.9 MB, 55,279 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile. `npm run validate` checks its SHA-256. The data keeps its sources' own terms, some of which are non-commercial or academic only.
 
 ## Layout
 
 ```
-index.html          the whole application: markup, styles and canvas renderer
+hex-map.html        the original application: markup, styles and canvas renderer
 data/meta.json      grid spacing, terrain classes, lens rules, agent ledger, verifier output
 data/countries.json the 55 countries: indicators, almanac, advisor briefings
 data/regions.json   859 admin-1 regions
@@ -65,7 +87,7 @@ On claude.ai, signed-in viewers can also ask questions (**Ask**) and run a web c
 
 ## Corrections, 23 December 2026
 
-- **Malaria** was 2 to 4 times too high (tile mean 40.5%, now 20.5%): the first build misread the raster. Rebuilt; it now averages 25.2% where independent DHS blood tests average 24.4%.
+- **Malaria** was about twice too high on average (tile mean 40.5%, now 20.5%): the first build misread the raster. Across 492 regions in 25 countries with DHS blood tests, the mean gap from the survey fell from 19.1 to 10.0 percentage points. This is a consistency check, not independent proof: the malaria model may draw on the same surveys, and ages and years differ.
 - **Under-five deaths** held the infant (under one) series for all 54 countries. Now the under-five series; the infant figures are kept as their own column.
 - **Extreme poverty** was labelled $2.15 a day; the figures are for the $3.00 line.
 
