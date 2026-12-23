@@ -16,18 +16,17 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 
 ## Running it
 
-A static site with no build step and no dependencies. It needs `data/hexes.json`, which is not in git (see below).
+A static site with no build step and no dependencies.
 
 ```sh
-./fetch-hexes.sh          # one-time: downloads the 5.9 MB hex grid
 python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. It must be served over HTTP, not opened as a `file://` URL, because the page fetches its data files.
 
-### The one missing file
+### The hex grid
 
-`data/hexes.json` (5.9 MB, ~47,000 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile. `fetch-hexes.sh` downloads it from the published build and checks it against a known SHA-256. Everything else is committed here.
+`data/hexes.json` (5.9 MB, 55,279 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile.
 
 ## Layout
 
