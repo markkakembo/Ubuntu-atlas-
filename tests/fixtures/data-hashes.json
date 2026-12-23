@@ -2,6 +2,7 @@
   "data/cities.json": "993e75349c15403b749a1cfc8c7b02bcbde7d97807d4d2a6c0583669b36b717d",
   "data/countries.json": "847f279bf78c4a2e67e50cdf8cb83c10954b0a516ac4ef33bde254073bf778cf",
   "data/genomics.json": "566053fc581b13edc02be6dbaea40b40599c78898f163f9eab74f11ab74ab138",
+  "data/hexes.json": "1947ea66fd6f9d2c182a9ece8f5236d8234697b47e449bd8f2bc0d6f05296cc8",
   "data/landmarks.json": "6490c6648b095ed50a64f750fb27a9c802e8eff6407b135f334190eb5dc012e8",
   "data/live.json": "c5ab96815d3ae7e8ed0522e9dd4222dcafe372f137823abf46d2097b8acd98ad",
   "data/meta.json": "bc3a57e09ede0c88955fbd62d6f50fa2b48e6e837f81118e1e3abb31ece17761",

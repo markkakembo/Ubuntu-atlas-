@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, existsSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { hashes, read, baseline } from './hash-data.mjs'
@@ -77,11 +77,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = load()
   console.warn('Review tertiary sources:', validate(data).join(', '))
   const current = hashes()
-  if (existsSync('data/hexes.json')) {
-    assert.equal(createHash('sha256').update(readFileSync('data/hexes.json')).digest('hex'),
+  assert.equal(createHash('sha256').update(readFileSync('data/hexes.json')).digest('hex'),
       '037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17')
-    if (!read(baseline)['data/hexes.json']) delete current['data/hexes.json']
-  }
   assert.deepEqual(current, read(baseline), 'Unexpected changes to data or translations')
   console.log(data.countries.length, 'countries,', data.sources.length, 'sources,', Object.keys(current).length, 'hashes')
 }

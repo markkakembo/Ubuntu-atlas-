@@ -19,6 +19,7 @@ nav button{padding:6px 24px}
 nav [aria-pressed=true],#share{background:var(--gold);color:#17282a;font-weight:600}
 #share:hover,nav [aria-pressed=true]:hover{color:#000;background:#ffde9b}
 .actions{gap:6px}
+#fullMap{padding:9px 14px;color:var(--gold);font-weight:600}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,31vw,500px);min-height:calc(100svh - 75px);max-width:2000px;margin:auto}
 .world{position:relative;display:flex;flex-direction:column;min-width:0;background:radial-gradient(ellipse at 48% 42%,#143943,transparent 74%)}
 .heading{padding:24px 3vw 0;justify-content:space-between;gap:8px}
@@ -84,7 +85,7 @@ dialog input{width:100%}
   h1 img{width:34px;height:34px}
   nav button{padding:6px 12px}
   .actions{width:100%;justify-content:space-between}
-  .actions button{padding:7px 12px;font-size:14px}
+  .actions button,#fullMap{padding:7px 12px;font-size:14px}
   .heading{padding:16px 4vw 4px}
   #indicator{font-size:clamp(20px,5.7vw,30px)}
   #csv{font-size:14px;padding:8px}
@@ -104,4 +105,4 @@ dialog input{width:100%}
   tbody{font-size:13px}
   #chart{max-height:250px}
 }
-@media(max-width:370px){nav button{padding:5px 7px}h1{font-size:21px}.country select{font-size:14px}}
+@media(max-width:370px){.actions button,#fullMap{padding:7px 8px}nav button{padding:5px 7px}h1{font-size:21px}.country select{font-size:14px}}

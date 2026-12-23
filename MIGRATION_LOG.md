@@ -21,4 +21,6 @@ Merged the country explorer (0f244a5) with the local focus, chat and update-crew
 
 - 12 unit tests and 8 agent tests passed. Browser tests passed in Chrome on macOS with the grid installed, and without it, as in a fresh checkout.
 - Data hash baseline regenerated for the corrected country, region, translation and ledger files, plus `data/live.json`. Rerun `npm run hash` after each reviewed agent run.
-- Unverified: the chat and web check while signed in to claude.ai, GitHub Actions, and any hosted deployment. The grid download still needs a durable home.
+- Unverified: the chat and web check while signed in to claude.ai, GitHub Actions, and any hosted deployment.
+
+The first GitHub Actions run (51364782395) failed: an agent test reads `data/hexes.json`, which was not in git. The owner approved adding the grid (SHA-256 037af88e..., 55,279 hexes). The explorer header now links to the full map.

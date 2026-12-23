@@ -82,24 +82,20 @@ try {
   assert(await page.evaluate(async()=>{await Promise.all([...document.images].map(im=>im.decode())); return true}))
   console.log('Map, table, six layers, missing values, CSV, sharing, offline reload passed')
   await context.setOffline(false)
-  if (!read('tests/fixtures/data-hashes.json')['data/hexes.json']) {
-    await page.route('**/data/hexes.json',r=>r.fulfill({status:404}))
-    await page.goto(base+'hex-map.html')
-    await page.click('#loading a')
-    await page.waitForSelector('#globe')
-    console.log('Original map 404 recovery passed')
-  }
-  await page.unrouteAll({behavior:'wait'})
-  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
-  if ((await page.request.get(base+'data/hexes.json')).ok()) {
-    await page.goto(base+'hex-map.html')
-    await page.waitForSelector('#loading',{state:'hidden'})
-    await page.click('#openAsk')
-    assert(await page.isDisabled('#askText')) // chat needs claude.ai, and says so elsewhere
-    assert((await page.textContent('#askLog')).includes('claude.ai'))
-    await page.screenshot({path:'test-results/hex-map.png'})
-    console.log('Hex map, agent overlay and signed-out chat passed')
-  } else console.log('SKIPPED hex map: data/hexes.json is not installed')
+  await page.route('**/data/hexes.json',r=>r.fulfill({status:404}))
+  await page.goto(base+'hex-map.html')
+  await page.click('#loading a')
+  await page.waitForSelector('#globe')
+  console.log('Full map 404 recovery passed')
+  await page.unroute('**/data/hexes.json')
+  await page.click('#fullMap')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  assert(page.url().endsWith('/hex-map.html'))
+  await page.click('#openAsk')
+  assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
+  assert((await page.textContent('#askLog')).includes('claude.ai'))
+  await page.screenshot({path:'test-results/hex-map.png'})
+  console.log('Full map link, grid and signed-out chat passed')
   assert.deepEqual(errors,[])
 } finally {
   await browser?.close()

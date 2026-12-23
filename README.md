@@ -30,7 +30,7 @@ The deployment checks the uploaded page and data and reports Lighthouse scores w
 
 ## Original hex atlas
 
-The original site is preserved at `hex-map.html`. The original download returned HTTP 404 on 12 December 2026. The grid file is still not in git, so a fresh checkout shows the country explorer only. Do not substitute the national figures for hex data. Below is the original reference description, including its historical Live link.
+The original site is preserved at `hex-map.html`. Its 25 km grid, `data/hexes.json`, is now in git, so a fresh checkout opens both. Do not substitute the national figures for hex data. Below is the original reference description, including its historical Live link.
 
 **Africa in real data: all 55 countries on a 25 km equal-area hex grid.**
 
@@ -46,20 +46,11 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 - **Traceable.** Every layer names its source in the legend; every advisor sentence cites one. No number in the build is model-generated.
 - **Honest about limits.** Sample sizes on survey data, contested classifications labelled as such, and a published list of what the map does not know.
 
-## Running the original viewer after grid recovery
+## The grid file
 
-A static site with no build step and no dependencies. It needs `data/hexes.json`, which is not in git (see below).
+`data/hexes.json` (5.9 MB, 55,279 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile. `npm run validate` checks its SHA-256. The data keeps its sources' own terms, some of which are non-commercial or academic only.
 
-```sh
-./fetch-hexes.sh          # one-time: downloads the 5.9 MB hex grid
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000/hex-map.html. It must be served over HTTP, not opened as a `file://` URL, because the page fetches its data files.
-
-### The one missing file
-
-`data/hexes.json` (5.9 MB, ~47,000 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile. `fetch-hexes.sh` downloads it from the published build and checks it against a known SHA-256. Everything else is committed here.
+`fetch-hexes.sh` is no longer needed. Its URL returns HTTP 404.
 
 ## Layout
 

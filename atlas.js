@@ -209,7 +209,7 @@ async function init() {
       return `<h3>${escape(s.publisher)}</h3><p><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.name)}</a><br>${escape(s.license)} · Retrieved ${escape(s.retrieved)}</p><p>${escape(s.notes)}</p>`
     }
     modal('Sources & limits',section(layer.source)+section(outlines.source)+section('au')+section('flags')+
-      '<p><a href="data/sources.json">Full source ledger</a></p><h3>Original hex atlas</h3><p>The 25 km grid opens only where its data file is installed. Its GDP tiles are national totals shared out by population, not local measurements. Country figures do not describe individual locations. <a href="hex-map.html">Open hex map</a></p>')
+      '<p><a href="data/sources.json">Full source ledger</a></p><h3>Full map</h3><p>The full map uses a 25 km grid. Its GDP tiles are national totals shared out by population, not local measurements. Country figures do not describe individual locations. <a href="hex-map.html">Open full map</a></p>')
   }
   $('#status').hidden=true
   $('main').hidden=false
