@@ -44,3 +44,12 @@ Added `bench/` and `scripts/data/bench_reference.py`: 250 questions, expected an
 - 1,658 of 1,668 figures the guide can look up agree with the publishers.
 - With a scripted stand-in for the model, a run that reads the tools correctly scored 100 of 100 on accuracy, and one that returns nothing scored 0 of 100. These test the scorer and say nothing about the guide.
 - Unverified: the guide's own scores, latency and cost. No API key was available.
+
+# Guide benchmark, baseline v1 · 2026-12-23
+
+Reworked the scoring, accounting and reports in `bench/` before any model was asked. The questions and reference figures are unchanged; `spec.json` gained a unit for each indicator.
+
+- Fixed: a refused answer was counted both in the rates and as not scored, and a run with one refusal could never be complete. Each of the 330 planned responses now has one of seven statuses.
+- Added: unit and citation checks, a frozen setup, a record of every request, a 12-question pilot with a cost estimate, a report with ranked failures, and a review file with 24 successes drawn by seed.
+- Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
+- Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
