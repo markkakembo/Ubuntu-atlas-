@@ -27,6 +27,12 @@ The first GitHub Actions run (51364782395) failed: an agent test reads `data/hex
 
 Added a "Start here" row that opens four map layers by link (`hex-map.html?layer=<id>`), and visible notes on the genetics and GDP tile layers saying what they do not measure. The notes are in English only. Corrected the README's malaria wording: the survey is a consistency check, not independent proof.
 
+Prepared the claude.ai page. In that frame the explorer hides Install and Copy link, skips the service worker and saves CSV through the host. The full map links back to the explorer, and older place links (`#uganda`) still open the full map. Checked in a private copy: the explorer loads, a Start here link opens its layer, and the chat is switched on. Not checked: a chat answer, a CSV save, and the public page.
+
+# Public site · 2026-12-23
+
+Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, which shows the results of the run that published it, a row of links under the explorer, and a link to claude.ai where the chat is off. Local run: 14 unit, 8 agent and 11 browser checks passed, with the browser tests now served from the same subfolder as Pages. Not checked: the live site, which needs the Pages setting and a publish run.
+
 # Guide benchmark · 2026-12-23
 
 Added `bench/` and `scripts/data/bench_reference.py`: 250 questions, expected answers from the World Bank and WHO, a runner that drives the shipped page, and rule-based scoring.

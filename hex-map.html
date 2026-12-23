@@ -33,6 +33,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
   padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: linear-gradient(var(--panel), color-mix(in srgb, var(--panel) 88%, transparent)); border-bottom: 1px solid var(--line); }
+a.brand { text-decoration: none; }
 .brand { font: 700 18px/1 var(--f-display); letter-spacing: .08em; color: var(--brass); white-space: nowrap; }
 .brand small { display: block; font: 500 10px/1.4 var(--f-body); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
 .ctl { display: flex; align-items: center; gap: 6px; }
@@ -265,7 +266,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 </div>
 
 <div class="bar">
-  <div class="brand">UBUNTU ATLAS<small data-i18n="Africa, in real data · all 55 countries">Africa, in real data · all 55 countries</small></div>
+  <a class="brand" href="index.html" title="Back to the country explorer">UBUNTU ATLAS<small data-i18n="Africa, in real data · all 55 countries">Africa, in real data · all 55 countries</small></a>
   <div class="find"><input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Find a city or country" data-i18n-ph="Find a city or country"><div class="hits" id="hits" role="listbox" hidden></div></div>
   <div class="ctl lens"><label for="lens" data-i18n="Show me">Show me</label><select id="lens" aria-label="Show me"></select></div>
   <div class="ctl" id="recCtl" hidden><label for="rec" data-i18n="Bloc">Bloc</label><select id="rec"></select></div>
@@ -273,6 +274,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   <button class="btn primary" id="openAsk" data-i18n="Ask">Ask</button>
   <div class="menuwrap"><button class="btn" id="openMenu" aria-haspopup="true" aria-expanded="false" data-i18n="More">More</button>
     <nav class="menu" id="menu" hidden aria-label="Panels">
+      <button id="openStart">Country explorer</button>
       <button id="openAlmanac" data-i18n="Country facts">Country facts</button>
       <button id="openExplorer" data-i18n="Compare">Compare</button>
       <button id="openAdvisors" data-i18n="Advisors">Advisors</button>
@@ -1653,6 +1655,7 @@ async function boot() {
   $("#openSources").onclick = openSources;
   const showWelcome = () => { $("#welcome").hidden = false; };
   $("#openHelp").onclick = showWelcome;
+  $("#openStart").onclick = () => { location.href = "index.html"; };
   $("#wClose").onclick = () => { $("#welcome").hidden = true; };
   // tap a short form to read its meaning (hover shows it on desktop)
   document.addEventListener("click", e => { const a = e.target.closest("abbr.g"); if (!a) return; const tp = $("#tip"); const b = a.getBoundingClientRect();
