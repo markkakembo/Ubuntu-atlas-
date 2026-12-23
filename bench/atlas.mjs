@@ -5,6 +5,10 @@ import { once } from 'node:events'
 import { chromium } from 'playwright'
 import binary from '@sparticuz/chromium'
 
+/** The API request for one turn. The guide's rules are the same for every question in a language, so they are cached. */
+export const requestOf = ({ model, effort, max_tokens }, { messages: [rules, ...rest], tools }) => ({ model, max_tokens, output_config: { effort }, tools,
+  messages: [{ role: 'user', content: [{ type: 'text', text: rules.content, cache_control: { type: 'ephemeral' } }] }, ...rest] })
+
 /** @param call ({messages, tools}) => {content, stop_reason}; one model request */
 export async function openAtlas(call) {
   const server = spawn('python3', ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1'], { stdio: ['ignore', 'pipe', 'ignore'] })
@@ -58,8 +62,15 @@ export async function openAtlas(call) {
     await page.waitForFunction(() => askState === 'on')
     return {
       close,
-      rules: () => page.evaluate(() => askRules()),
-      tools: () => page.evaluate(() => TOOLS.map(({ run, ...d }) => d)),
+      /** What the guide is told and given: its instructions in each language, the tool list and the tools' code. */
+      setup: langs => page.evaluate(async langs => {
+        clearFocus()
+        setLens('terrain')
+        const rules = {}
+        for (const lang of langs) { await setLang(lang); rules[lang] = askRules() }
+        await setLang('en')
+        return { rules, tools: TOOLS.map(({ run, ...d }) => d), code: TOOLS.map(t => String(t.run)) }
+      }, langs),
       tool: (name, input) => page.evaluate(([name, input]) => TOOLS.find(t => t.name === name).run(input), [name, input]),
       /** One question in a fresh conversation, with the map back at its starting view. */
       ask: (q, lang) => page.evaluate(async ([q, lang]) => {

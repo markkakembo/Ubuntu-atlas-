@@ -1,35 +1,32 @@
 // node bench/run.mjs data                       compare the guide's tools with the publishers; no model, no key
-// node bench/run.mjs plan                       show how many questions a run asks
-// node bench/run.mjs ask --max-usd 5            run the guide (needs ANTHROPIC_API_KEY), then score it
+// node bench/run.mjs plan                       show how many responses a run collects
+// node bench/run.mjs freeze                     record the setup that a real run must match
+// node bench/run.mjs ask --max-usd 5 --pilot    ask 12 questions, then estimate the cost of the rest (needs ANTHROPIC_API_KEY)
+// node bench/run.mjs ask --max-usd 5            ask everything, or continue with --run <folder>
 // node bench/run.mjs score --run <folder>       score saved answers again
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
-import { openAtlas } from './atlas.mjs'
-import { cost, matches, scoreRow, share, summarise } from './score.mjs'
+import { openAtlas, requestOf } from './atlas.mjs'
+import { collect, readRows, spending } from './collect.mjs'
+import { LABELS, banner, estimate, rate, report, review } from './report.mjs'
+import { delivered, knownFor, matches, planOf, scoreAll, setOf, summarise } from './score.mjs'
 
-const read = path => JSON.parse(readFileSync(path, 'utf8'))
-const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex')
+const read = path => JSON.parse(readFileSync(path, 'utf8')), save = (path, value) => writeFileSync(path, JSON.stringify(value, null, 1) + '\n')
+const hash = text => createHash('sha256').update(text).digest('hex'), digest = path => hash(readFileSync(path))
 const { values: opt, positionals: [mode] } = parseArgs({ allowPositionals: true, options: {
-  model: { type: 'string', default: 'claude-opus-5-6' }, effort: { type: 'string' }, 'max-usd': { type: 'string' },
+  model: { type: 'string', default: 'claude-opus-5-6' }, effort: { type: 'string' }, 'max-usd': { type: 'string' }, pilot: { type: 'boolean' },
   run: { type: 'string' }, kind: { type: 'string' }, limit: { type: 'string' }, parallel: { type: 'string', default: '1' } } })
 
 const spec = read('bench/spec.json'), set = read('bench/questions.json'), { series, sources } = read('bench/reference.json')
-const finished = r => ['ok', 'refusal'].includes(r.status)
-const readRows = file => existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
+const plan = planOf(set, spec.repeats.times), PILOT = { numeric: 5, missing: 2, scope: 2, language: 2, repeat: 1 }
+const MAX_TOKENS = 16000, REAL = 'https://api.anthropic.com', FREEZE = 'bench/freeze.json'
 const NOBODY = async () => ({ error: 'not_granted' })
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
+const filesHash = (...paths) => hash(git('ls-files', ...paths).split('\n').map(f => f + ' ' + digest(f)).join('\n'))
 
-/** One entry per answer to collect: every question once, and the repeat questions more often. */
-function jobs() {
-  let list = set.questions.map(q => ({ q, rep: 0 }))
-  for (const id of set.repeats)
-    for (let rep = 1; rep < spec.repeats.times; rep++) list.push({ q: set.questions.find(q => q.id === id), rep })
-  if (opt.kind) list = list.filter(j => j.q.kind === opt.kind)
-  return opt.limit ? list.slice(0, +opt.limit) : list
-}
-
-const pct = s => s.rate === null ? 'not measured' : `${(100 * s.rate).toFixed(1)}% (${s.hits} of ${s.n}; 95% interval ${(100 * s.low).toFixed(0)} to ${(100 * s.high).toFixed(0)}%)`
+const about = () => ({ date: new Date().toISOString(), commit: git('rev-parse', 'HEAD'), questions_sha256: digest('bench/questions.json'), reference_sha256: digest('bench/reference.json'), reference_retrieved: sources[0].retrieved })
 
 async function data() {
   const atlas = await openAtlas(NOBODY), rows = [], keys = spec.indicators.map(i => i.key), countries = read('data/meta.json').countries
@@ -46,7 +43,7 @@ async function data() {
   } finally { await atlas.close() }
   const shown = rows.filter(r => r.atlas !== null), good = shown.filter(r => r.verdict.startsWith('agrees'))
   const out = { what: 'Every figure the guide can look up for the benchmark indicators, compared with figures fetched separately from the publishers. No language model was used.',
-    ...provenance(), agrees: { hits: good.length, n: shown.length, rate: good.length / shown.length }, verdicts: Object.fromEntries([...Map.groupBy(rows, r => r.verdict)].map(([k, v]) => [k, v.length])),
+    ...about(), agrees: { hits: good.length, n: shown.length, rate: good.length / shown.length }, verdicts: Object.fromEntries([...Map.groupBy(rows, r => r.verdict)].map(([k, v]) => [k, v.length])),
     exceptions: rows.filter(r => !['agrees', 'blank'].includes(r.verdict)) }
   mkdirSync('bench/results', { recursive: true })
   writeFileSync('bench/results/data-check.json', JSON.stringify(out, null, 1) + '\n')
@@ -55,117 +52,85 @@ async function data() {
   for (const r of out.exceptions) console.log(`${r.country}, ${r.key}: atlas ${r.atlas} (${r.atlas_year}), publisher ${r.publisher}, latest year ${r.latest_year}: ${r.verdict}`)
 }
 
-function provenance() {
-  const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
-  return { date: new Date().toISOString(), commit: git('rev-parse', 'HEAD'), uncommitted_changes: git('status', '--porcelain') !== '',
-    questions_sha256: digest('bench/questions.json'), reference_sha256: digest('bench/reference.json'),
-    reference_retrieved: sources[0].retrieved, guide_sha256: digest('js/ask.js') }
-}
-
-async function runGuide() {
-  const model = read('bench/models.json')[opt.model], limit = Number(opt['max-usd'])
+/** Everything that could change an answer. A run keeps to one setup from start to end. */
+async function setup() {
+  const model = read('bench/models.json')[opt.model]
   if (!model) throw Error('Add ' + opt.model + ' and its prices to bench/models.json first')
+  const atlas = await openAtlas(NOBODY)
+  let given
+  try { given = await atlas.setup(['en', ...spec.multilingual.languages]) } finally { await atlas.close() }
+  return { given, price: model.price, frozen: {
+    model: opt.model, effort: opt.effort || model.effort, max_tokens: MAX_TOKENS, sdk: read('node_modules/@anthropic-ai/sdk/package.json').version,
+    questions_sha256: digest('bench/questions.json'), reference_sha256: digest('bench/reference.json'), spec_sha256: digest('bench/spec.json'),
+    prompt_sha256: hash(JSON.stringify(given.rules)), tools_sha256: hash(JSON.stringify(given.tools)), tool_code_sha256: hash(JSON.stringify(given.code)),
+    data_sha256: filesHash('data', 'i18n'), runner_sha256: filesHash('bench/atlas.mjs', 'bench/collect.mjs') } }
+}
+const differences = (a, b) => Object.keys(a).filter(k => a[k] !== b[k])
+
+async function ask() {
+  const limit = Number(opt['max-usd']), parallel = Math.max(1, +opt.parallel)
   if (!(limit > 0)) throw Error('Set a spending limit, for example --max-usd 5')
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
-  const client = new Anthropic({ maxRetries: 4 }), effort = opt.effort || model.effort
-  const folder = opt.run || `bench/results/${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${opt.model}`
-  mkdirSync(folder, { recursive: true })
-  const file = folder + '/answers.jsonl', about = { api: client.baseURL, model: opt.model, effort, max_tokens: 16000, price_per_million: model.price, ...provenance() }
-  if (existsSync(folder + '/run.json')) {
-    const old = read(folder + '/run.json')
-    for (const k of ['model', 'effort', 'questions_sha256', 'reference_sha256', 'guide_sha256'])
-      if (old[k] !== about[k]) throw Error(`${folder} was started with a different ${k}. Start a new run.`)
-  } else writeFileSync(folder + '/run.json', JSON.stringify(about, null, 1) + '\n')
-
-  const kept = readRows(file), done = new Set(kept.filter(finished).map(r => r.id + '#' + r.rep))
-  const queue = jobs().filter(j => !done.has(j.q.id + '#' + j.rep)), total = queue.length
-  let spent = kept.reduce((t, r) => t + r.usd, 0), booked = 0, stopped = false, fatal = null
-  // The most one request can cost: a full-length answer to 20,000 tokens of input. It is set aside
-  // before each request, so requests already under way cannot take the total past the limit.
-  const most = (16000 * model.price.output + 20000 * model.price.cache_write) / 1e6
-  if (most > limit) throw Error(`One request can cost up to $${most.toFixed(2)}, so the limit must be higher than that`)
-
-  async function worker() {
-    let now
-    const atlas = await openAtlas(async ({ messages, tools }) => {
-      const job = now
-      const [rules, ...rest] = messages
-      if (spent + booked + most > limit) { stopped = true; job.status = 'spending_limit'; return { error: 'spending_limit' } }
-      booked += most
-      const started = performance.now()
-      try {
-        const res = await client.messages.create({ model: opt.model, max_tokens: 16000, output_config: { effort }, tools,
-          // The guide's rules are the same for every question in a language, so they are cached.
-          messages: [{ role: 'user', content: [{ type: 'text', text: rules.content, cache_control: { type: 'ephemeral' } }] }, ...rest] })
-        const u = res.usage
-        const usage = { input: u.input_tokens, output: u.output_tokens, cache_write: u.cache_creation_input_tokens || 0, cache_read: u.cache_read_input_tokens || 0 }
-        job.calls.push({ ms: Math.round(performance.now() - started), stop: res.stop_reason, model: res.model, ...usage })
-        const usd = cost(usage, model.price)
-        job.usd += usd
-        spent += usd
-        if (res.model !== opt.model) return { error: 'wrong_model' }
-        if (res.stop_reason === 'refusal') { job.status = 'refusal'; return { error: 'refused' } }
-        if (res.stop_reason === 'max_tokens') job.status = 'truncated'
-        return { content: res.content, stop_reason: res.stop_reason }
-      } catch (e) {
-        job.error = `${e.constructor.name} ${e.status || ''}: ${e.message}`.slice(0, 300)
-        // The SDK has already retried. Anything but a passing fault, such as a missing key, will fail for every question.
-        const passing = [Anthropic.RateLimitError, Anthropic.InternalServerError, Anthropic.APIConnectionError].some(c => e instanceof c)
-        if (!passing) fatal = job.error
-        return { error: 'api_error' }
-      } finally { booked -= most }
-    })
-    try {
-      while (queue.length && !stopped && !fatal) {
-        const { q, rep } = queue.shift()
-        const text = q.kind === 'language' ? `${q.country}: ${await atlas.translate(q.lang, q.term)}?` : q.q
-        now = { calls: [], usd: 0, status: 'ok' }
-        const started = performance.now(), res = await atlas.ask(text, q.lang || 'en'), ms = Math.round(performance.now() - started)
-        if (now.status === 'ok' && res.answer === null) now.status = 'error'
-        const row = { id: q.id, rep, question: text, ...res, ms, ...now }
-        appendFileSync(file, JSON.stringify(row) + '\n')
-        console.log(`${total - queue.length}/${total} $${spent.toFixed(2)} ${row.status} ${q.id}`)
-      }
-    } finally { await atlas.close() }
+  // collect() retries and books each attempt, so the client must not retry by itself.
+  const client = new Anthropic({ maxRetries: 0 }), real = client.baseURL === REAL
+  const { given, price, frozen } = await setup()
+  if (real && git('status', '--porcelain', '--untracked-files=no', '--', '.', ':!bench/results')) throw Error('Commit your changes first, so that the run points to one code revision')
+  if (real) {
+    const off = differences(read(FREEZE), frozen).filter(k => !(k === 'model' || k === 'effort') || opt.model === read(FREEZE).model && k === 'effort')
+    if (off.length) throw Error(`The setup differs from ${FREEZE}: ${off.join(', ')}. If the change is meant, run "node bench/run.mjs freeze" and record why in DECISIONS.md.`)
   }
-  await Promise.all(Array.from({ length: Math.max(1, +opt.parallel) }, worker))
-  if (fatal) throw Error(fatal)
-  if (stopped) console.log(`Stopped before the spending limit with ${jobs().length - readRows(file).filter(finished).length} answers left. Repeat with --run ${folder} and a higher limit to continue.`)
-  return folder
+  const folder = opt.run || `bench/results/${real ? '' : 'simulated-'}${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${opt.model}`, file = folder + '/run.json'
+  // The page's own code is held for one run, but not in the freeze: a change there need not touch what the guide is told.
+  const same = { ...frozen, page_sha256: filesHash('hex-map.html', 'js'), api: client.baseURL }
+  mkdirSync(folder, { recursive: true })
+  let run = { ...same, price_per_million: price, reference_retrieved: sources[0].retrieved, sessions: [] }
+  if (existsSync(file)) {
+    run = read(file)
+    const off = differences(same, run)
+    if (off.length) throw Error(`${folder} was started with a different ${off.join(', ')}. Start a new run.`)
+  } else save(folder + '/prompt.json', given)
+  const session = { started: new Date().toISOString(), commit: git('rev-parse', 'HEAD'), node: process.version, max_usd: limit, parallel, ended: 'broke off' }
+  run.sessions.push(session)
+  save(file, run)
+
+  let queue = plan
+  if (opt.pilot) queue = Object.entries(PILOT).flatMap(([k, n]) => plan.filter(j => setOf(j) === k && j.q.lang !== 'en').slice(0, n))
+  if (opt.kind) queue = queue.filter(j => j.q.kind === opt.kind)
+  if (opt.limit) queue = queue.slice(0, +opt.limit)
+  session.ended = await collect({ folder, queue, model: opt.model, price, maxTokens: MAX_TOKENS, limit, parallel, open: openAtlas, log: console.log,
+    send: body => client.messages.create(requestOf(frozen, body)),
+    kindOf: e => e instanceof Anthropic.APIConnectionError ? 'unknown' : e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError ? 'retry' : 'fatal' })
+  save(file, run)
+  const all = score(folder)
+  const left = estimate(all)
+  if (left?.answers_left) console.log(`${left.answers_left} responses left: about $${left.expected_usd.toFixed(2)}, at most $${left.at_most_usd.toFixed(2)} if each costs as much as the dearest of the ${left.based_on} so far. Continue with --run ${folder}`)
+  if (session.ended.startsWith('error')) throw Error(session.ended)
 }
 
 function score(folder) {
-  const about = read(folder + '/run.json')
+  const run = read(folder + '/run.json')
   for (const [k, path] of [['questions_sha256', 'bench/questions.json'], ['reference_sha256', 'bench/reference.json']])
-    if (about[k] !== digest(path)) throw Error(`${path} has changed since this run. Its answers cannot be scored against it.`)
-  // A question asked again after an error keeps its last row; the cost of every attempt still counts.
-  const all = readRows(folder + '/answers.jsonl')
-  const rows = [...new Map(all.map(r => [r.id + '#' + r.rep, r])).values()]
-  const s = summarise(rows, set, series, spec.publishers, spec.repeats.times)
-  s.cost_usd.total = all.reduce((t, r) => t + r.usd, 0)
-  const planned = jobs().length, complete = rows.filter(r => r.status === 'ok').length
-  const out = { run: about, complete: complete === planned, answers: `${complete} of ${planned}`, ...s }
-  writeFileSync(folder + '/summary.json', JSON.stringify(out, null, 1) + '\n')
-  if (out.complete && about.api === 'https://api.anthropic.com') writeFileSync('bench/results/latest.json', JSON.stringify(out, null, 1) + '\n')
-  const byId = new Map(set.questions.map(q => [q.id, q]))
-  const review = rows.filter(r => r.status === 'ok').map(r => {
-    const q = byId.get(r.id)
-    return { r, q, v: scoreRow(r, q, series[q.key]?.[q.iso], spec.publishers[q.publisher]?.accept) }
-  }).filter(x => !['correct', 'abstained'].includes(x.v.outcome) || x.v.ungrounded.length || (x.q.kind === 'numeric' && x.v.outcome === 'abstained'))
-  writeFileSync(folder + '/review.md', '# Answers a person should read\n\nEvery answer not scored as a plain success.\n\n'
-    + review.map(({ r, v }) => `## ${r.id} (${r.rep}): ${v.outcome}\n\n**Asked:** ${r.question}\n\n${r.answer}\n\nFigures no tool returned: ${v.ungrounded.join(', ') || 'none'}\n`).join('\n'))
-  console.log(`${out.answers} answers, model ${about.model}, effort ${about.effort}`)
-  for (const [name, x] of [['Numerical accuracy', s.numerical_accuracy], ['Right year stated', s.year_attribution], ['Publisher named', s.source_attribution],
-    ['Hallucination rate', s.hallucination], ['Gaps recognised', s.abstention.unavailable], ['Declined needlessly', s.abstention.needless],
-    ['Same as English', s.multilingual.same_as_english], ['Same answer every time', s.reliability]]) console.log(name.padEnd(24), pct(x))
-  console.log('Latency p50, p95 (ms)'.padEnd(24), s.latency_ms.p50, s.latency_ms.p95)
-  console.log('Cost'.padEnd(24), `$${s.cost_usd.total.toFixed(2)} in all`)
+    if (run[k] !== digest(path)) throw Error(`${path} has changed since this run. Its answers cannot be scored against it.`)
+  const rows = readRows(folder + '/answers.jsonl'), spent = spending(readRows(folder + '/requests.jsonl'))
+  const inAnswers = rows.reduce((t, r) => t + r.usd, 0)
+  if (inAnswers > spent.recorded + 1e-6) throw Error(`The answers cost $${inAnswers.toFixed(4)}, but the request record holds $${spent.recorded.toFixed(4)}`)
+  const all = scoreAll(plan, rows, series, spec).map(r => ({ ...r, known: knownFor(r.q, series, spec) }))
+  const s = { simulated: run.api !== REAL, complete: all.every(r => delivered(r.status)), stopped: run.sessions.at(-1).ended, run, scorer_sha256: digest('bench/score.mjs'),
+    ...summarise(all, set.repeats, spec.repeats.times), cost_usd: spent }
+  save(folder + '/summary.json', s)
+  writeFileSync(folder + '/report.md', report(s, all))
+  writeFileSync(folder + '/review.md', review(s, all, spec))
+  if (s.complete && !s.simulated) save('bench/results/latest.json', s)
+  console.log(banner(s))
+  console.log(Object.entries(s.accounting.by_status).map(([k, n]) => `${k} ${n}`).join(', '), '=', s.accounting.planned)
+  for (const [name, get] of LABELS) console.log(name.padEnd(42), rate(get(s)))
+  console.log(`Cost: $${spent.recorded.toFixed(2)} recorded, up to $${spent.unconfirmed_at_most.toFixed(2)} unconfirmed`)
+  return all
 }
 
 if (mode === 'data') await data()
-else if (mode === 'plan') {
-  const list = jobs()
-  console.log(list.length, 'answers:', Object.fromEntries([...Map.groupBy(list, j => j.rep ? 'repeat' : j.q.kind)].map(([k, v]) => [k, v.length])))
-} else if (mode === 'ask') score(await runGuide())
+else if (mode === 'plan') console.log(plan.length, 'responses:', Object.fromEntries([...Map.groupBy(plan, setOf)].map(([k, v]) => [k, v.length])))
+else if (mode === 'freeze') save(FREEZE, (await setup()).frozen)
+else if (mode === 'ask') await ask()
 else if (mode === 'score' && opt.run) score(opt.run)
-else throw Error('Use one of: data, plan, ask, score --run <folder>')
+else throw Error('Use one of: data, plan, freeze, ask, score --run <folder>')

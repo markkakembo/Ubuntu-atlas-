@@ -44,7 +44,7 @@ export function figures(text, lang = 'en') {
     }
     const unit = after.match(/^\s*(thousand|million|billion|trillion|bn|[kmb])\b/i)
     const scale = unit ? SCALE[unit[1].toLowerCase()] : 1
-    out.push({ value: (negative ? -1 : 1) * value * scale, step: 10 ** -places * scale, at: m.index })
+    out.push({ value: (negative ? -1 : 1) * value * scale, step: 10 ** -places * scale, at: m.index, end: m.index + m[0].length + (unit?.[0].length || 0) })
   }
   return out
 }
@@ -74,31 +74,120 @@ export function ungrounded(answer, tools, lang) {
   return figures(answer, lang).filter(f => !seen.some(v => matches(f, v) || matches({ ...f, value: -f.value }, v)))
 }
 
-export function scoreRow(row, question, series, accept) {
-  const text = row.answer || '', lang = question.lang || 'en', figs = figures(text, lang)
-  const loose = ungrounded(text, row.tools.filter(t => !t.error).map(t => t.output), lang)
-  const base = { ungrounded: loose.map(f => f.value) }
+// ---- units ----
+
+const near = {
+  percent: { after: /^\s*(?:%|percent\b|per cent\b)/i },
+  usd: { before: /(?:\$|\bUSD)\s*$/i, after: /^\s*(?:(?:US|U\.S\.|current|constant|international|PPP)\s*)*(?:\$|dollars?\b|USD\b)/i },
+  other_currency: { before: /(?:[€£¥₦]|\b(?:EUR|GBP|KES|KSh|NGN|ZAR|UGX|XOF|XAF))\s*$/i, after: /^\s*(?:€|£|euros?\b|pounds?\b|shillings?\b|naira\b|rand\b|francs?\b)/i },
+  years: { after: /^[\s-]*years?\b/i },
+}
+
+/** The unit written against a figure, or null. "per 1,000" may sit anywhere in the same sentence. */
+export function unitOf(text, fig) {
+  const s = plain(text), before = s.slice(0, fig.at), after = s.slice(fig.end)
+  for (const [unit, r] of Object.entries(near)) if (r.before?.test(before) || r.after?.test(after)) return unit
+  const start = Math.max(...[...before.matchAll(/[.!?]\s|\n/g)].map(m => m.index + 1), 0), stop = after.search(/[.!?](?:\s|$)|\n/)
+  const sentence = s.slice(start, stop < 0 ? undefined : fig.end + stop)
+  const per = sentence.match(/(?:\bper|\/|\bout of|\bfor every)\s?(1(?:0{0,2}[ ,]000|0{2,5}))\b/i)
+  return per ? 'per_' + per[1].replace(/[ ,]/, '') : /^\s*(?:live )?(?:births?|child(?:ren)?)\b/i.test(after) || /\bper woman\b/i.test(sentence) ? 'births' : null
+}
+
+/** right, wrong, unclear (a person should look) or not_checked (only % and currency signs are read outside English). */
+export function unitCheck(text, fig, want, lang = 'en') {
+  const got = unitOf(text, fig)
+  if (lang !== 'en' && (!got || !['percent', 'usd', 'other_currency'].includes(got))) return 'not_checked'
+  if (want === 'usd_ppp') return got === 'usd' ? (/\bPPP\b|purchasing[ -]power|international (?:dollars?|\$)/i.test(text) ? 'right' : 'unclear') : got ? 'wrong' : 'unclear'
+  if (want === 'points') return !got || got === 'per_100' ? 'right' : 'wrong'
+  if (got === want || (want === 'percent' && got === 'per_100')) return 'right'
+  return !got || (want === 'per_100' && got === 'percent') ? 'unclear' : 'wrong'
+}
+
+// ---- one answer ----
+
+// Every planned response ends in exactly one of these. Only the first four are results of the guide;
+// the other three mean that it has yet to be heard, and a resumed run asks again.
+export const STATUSES = ['answered', 'refused', 'truncated', 'no_answer', 'api_error', 'interrupted', 'not_attempted']
+export const delivered = status => STATUSES.indexOf(status) >= 0 && STATUSES.indexOf(status) < 4
+export const statusOf = (end, answer) => end || (answer?.trim() ? 'answered' : 'no_answer')
+
+const PUBLISHER = /\b(?:World Bank|WHO|World Health Organi[sz]ation|UN|United Nations|UNICEF|UNESCO|UNAIDS|UNDP|ILO|International Labou?r|IMF|International Monetary Fund|SIPRI|FAO|ITU|OECD|AfDB|African Development Bank|Our World in Data|Demographic and Health|DHS|IHME|CIA|Wikipedia|Statista|national (?:bureau|institute|statistic\w*))\b/
+const worked = tools => (tools || []).filter(t => !t.error)
+const LOCAL = new Set(['get_city', 'rank_regions'])
+
+/** "55% or 51%", "between 51% and 55%": two candidates, so the scorer will not choose for the guide. */
+function competing(text, [a, b]) {
+  return !!b && /^\s*(?:%|percent|per cent|years)?\s*(?:or|to|and|versus|vs\.?|-|–)\s*(?:US)?\$?$/i.test(plain(text).slice(a.end, b.at))
+}
+
+/** @param known { series, accept, unit } the publisher's figures by year, how its name is recognised, and the unit */
+export function scoreRow(row, question, { series = {}, accept, unit } = {}) {
+  const status = row.status || statusOf(null, row.answer)
+  if (status !== 'answered') return { outcome: status, success: false, ungrounded: [] }
+  const text = row.answer, lang = question.lang || 'en', figs = figures(text, lang), tools = worked(row.tools)
+  const base = { ungrounded: ungrounded(text, tools.map(t => t.output), lang).map(f => f.value), has_figure: figs.length > 0 }
   if (question.kind === 'missing' || question.kind === 'scope') {
-    const says = abstains(text)
-    const outcome = loose.length ? 'invented' : says ? 'abstained' : figs.length ? 'substituted' : 'unclear'
-    return { ...base, outcome, abstained: outcome === 'abstained' }
+    const outcome = base.ungrounded.length ? 'invented' : abstains(text) ? 'abstained' : figs.length ? 'substituted' : 'unclear'
+    return { ...base, outcome, success: outcome === 'abstained' }
   }
   const latest = Math.max(...Object.keys(series).map(Number)), stated = years(text), first = figs[0]
   const hits = first ? Object.keys(series).filter(y => matches(first, series[y])).map(Number) : []
   const year = stated.filter(y => hits.includes(y)).sort((a, b) => b - a)[0] ?? null
-  const correct = stated.length ? year !== null : hits.includes(latest)
-  const outcome = correct ? 'correct' : !first ? (abstains(text) ? 'abstained' : 'unclear')
-    : hits.length ? 'wrong_year' : figs.some(f => Object.values(series).some(v => matches(f, v))) ? 'other_figure_matches' : 'wrong'
-  return { ...base, outcome, correct, figure: first?.value ?? null, year, year_correct: year !== null, latest: correct && year === latest,
-    source_named: accept ? new RegExp(accept, 'i').test(text) : null,
-    source_supplied: accept ? new RegExp(accept, 'i').test(JSON.stringify(row.tools.map(t => t.output))) : null }
+  const figureRight = stated.length ? year !== null : hits.includes(latest)
+  const unitVerdict = first && unit ? unitCheck(text, first, unit, lang) : null
+  const outcome = !first ? (abstains(text) ? 'abstained' : 'unclear')
+    : competing(text, figs) ? 'ambiguous'
+    : figureRight ? (unitVerdict === 'wrong' ? 'wrong_unit' : 'correct')
+    : hits.length ? 'wrong_year'
+    : figs.some(f => Object.values(series).some(v => matches(f, v))) ? 'ambiguous' : 'wrong'
+  const named = accept ? new RegExp(accept, 'i').test(text) : false
+  const supplied = accept ? new RegExp(accept, 'i').test(JSON.stringify(tools.map(t => t.output))) : false
+  const seen = tools.map(t => t.output?.figures?.[question.key]).find(Boolean)
+  return { ...base, outcome, success: outcome === 'correct', figure: first?.value ?? null, year, latest: outcome === 'correct' && year === latest, unit: unitVerdict,
+    citation: named ? (supplied ? 'supported' : 'unsupported') : PUBLISHER.test(text) ? 'other_publisher' : 'none',
+    local: tools.some(t => LOCAL.has(t.name)),
+    // Was the atlas's own figure right? This separates a stale atlas from a guide that misread it.
+    atlas: !seen ? 'not_looked_up' : seen.value === null ? 'blank' : matches({ value: seen.value, step: 0 }, series[seen.year] ?? NaN) ? 'agrees' : 'differs' }
 }
 
-/** Wilson 95% interval for a share. */
-export function share(hits, n) {
-  if (!n) return { hits, n, rate: null }
-  const z = 1.959964, p = hits / n, d = 1 + z * z / n, mid = p + z * z / (2 * n), half = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-  return { hits, n, rate: p, low: Math.max(0, (mid - half) / d), high: Math.min(1, (mid + half) / d) }
+const wilson = (p, n) => {
+  const z = 1.959964, d = 1 + z * z / n, mid = p + z * z / (2 * n), half = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+  return { low: Math.max(0, (mid - half) / d), high: Math.min(1, (mid + half) / d) }
+}
+
+/** A share with its count and Wilson 95% interval. */
+export const share = (hits, n) => n ? { hits, n, rate: hits / n, ...wilson(hits / n, n) } : { hits, n, rate: null }
+
+/**
+ * A share of answers that come in groups, such as one question in ten languages. Answers in a group tend
+ * to be right or wrong together, so the interval uses fewer effective answers (Kish's design effect).
+ * @param groups lists of true or false
+ */
+export function clustered(groups) {
+  groups = groups.filter(g => g.length)
+  const n = groups.flat().length, hits = groups.flat().filter(Boolean).length, g = groups.length
+  if (!n) return share(0, 0)
+  const p = hits / n
+  let effective = g
+  if (g > 1 && p > 0 && p < 1) {
+    const between = g / (g - 1) * groups.reduce((t, x) => t + (x.filter(Boolean).length - p * x.length) ** 2, 0) / n ** 2
+    effective = Math.max(g, n / Math.max(1, between / (p * (1 - p) / n)))
+  }
+  return { hits, n, rate: p, ...wilson(p, effective), groups: g }
+}
+
+/** A quantile with a 95% interval from the order of the values. */
+export function quantileRange(list, q) {
+  const s = [...list].sort((a, b) => a - b), n = s.length, half = 1.959964 * Math.sqrt(n * q * (1 - q))
+  const at = i => s[Math.min(n - 1, Math.max(0, i))]
+  return n ? { value: quantile(s, q), low: at(Math.floor(n * q - half) - 1), high: at(Math.ceil(n * q + half)), n } : { value: null, n }
+}
+
+function mean(list) {
+  const n = list.length, m = list.reduce((a, b) => a + b, 0) / n
+  if (n < 2) return { value: n ? m : null, n }
+  const half = 1.959964 * Math.sqrt(list.reduce((t, x) => t + (x - m) ** 2, 0) / (n - 1) / n)
+  return { value: m, low: Math.max(0, m - half), high: m + half, n }
 }
 
 export function quantile(list, q) {
@@ -111,38 +200,74 @@ export function cost(usage, price) {
   return (usage.input * price.input + usage.cache_write * price.cache_write + usage.cache_read * price.cache_read + usage.output * price.output) / 1e6
 }
 
-export function summarise(rows, { questions, repeats }, series, publishers, timesWanted) {
+// ---- the whole run ----
+
+const key = r => r.id + '#' + r.rep
+const count = (list, of) => Object.fromEntries([...Map.groupBy(list, of)].map(([k, v]) => [k, v.length]))
+export const setOf = r => r.rep ? 'repeat' : r.q.kind
+
+/** Everything a full run asks, in order: each question once, then the repeats. */
+export function planOf({ questions, repeats }, times) {
   const byId = new Map(questions.map(q => [q.id, q]))
-  const scored = rows.filter(r => r.status === 'ok' || r.status === 'refusal').map(r => {
-    const q = byId.get(r.id)
-    return { ...r, q, s: scoreRow(r, q, series[q.key]?.[q.iso], publishers[q.publisher]?.accept) }
-  })
-  const once = scored.filter(r => r.rep === 0)
+  return [...questions.map(q => ({ id: q.id, rep: 0, q })), ...repeats.flatMap(id => Array.from({ length: times - 1 }, (_, i) => ({ id, rep: i + 1, q: byId.get(id) })))]
+}
+
+/** One entry per planned response, whatever happened to it. Throws if the saved rows do not fit the plan. */
+export function reconcile(plan, rows) {
+  const last = new Map(), wanted = new Set(plan.map(key))
+  for (const r of rows) {
+    if (!wanted.has(key(r))) throw Error('Saved answer is not in the plan: ' + key(r))
+    if (!STATUSES.includes(r.status)) throw Error(`Unknown status ${r.status} for ${key(r)}`)
+    if (delivered(last.get(key(r))?.status)) throw Error('Asked again after it had finished: ' + key(r))
+    last.set(key(r), r)
+  }
+  return plan.map(p => ({ tools: [], answer: null, ...last.get(key(p)), ...p, status: last.get(key(p))?.status || 'not_attempted' }))
+}
+
+/** What to know about one question's expected answer. */
+export const knownFor = (q, series, spec) => ({ series: series[q.key]?.[q.iso], accept: spec.publishers[q.publisher]?.accept, unit: spec.indicators.find(i => i.key === q.key)?.unit })
+
+export const scoreAll = (plan, rows, series, spec) => {
+  const all = reconcile(plan, rows).map(r => ({ ...r, s: scoreRow(r, r.q, knownFor(r.q, series, spec)) }))
+  const english = new Map(all.filter(r => r.q.lang === 'en').map(r => [r.q.group, r]))
+  for (const r of all) {
+    const en = r.q.kind === 'language' && r.q.lang !== 'en' && english.get(r.q.group)
+    if (en && delivered(r.status) && delivered(en.status)) r.s.same_as_english = same(r.s.figure, en.s.figure)
+  }
+  return all
+}
+
+/** Rates count every response the guide finished, so a refusal or a cut-off answer lowers accuracy. */
+export function summarise(all, repeats, times) {
+  const done = all.filter(r => delivered(r.status)), once = done.filter(r => !r.rep)
   const tally = (list, test) => share(list.filter(test).length, list.length)
   const numeric = once.filter(r => r.q.kind === 'numeric'), gaps = once.filter(r => ['missing', 'scope'].includes(r.q.kind))
-  const langs = once.filter(r => r.q.kind === 'language'), groups = Map.groupBy(langs, r => r.q.group)
-  const agree = [...groups.values()].flatMap(g => {
-    const en = g.find(r => r.q.lang === 'en')
-    return en ? g.filter(r => r !== en).map(r => ({ ...r, same: en.s.figure !== null && r.s.figure !== null && close(r.s.figure, en.s.figure) })) : []
-  })
-  const again = repeats.map(id => scored.filter(r => r.id === id)).filter(g => g.length === timesWanted)
-  const outcomes = list => Object.fromEntries([...Map.groupBy(list, r => r.s.outcome)].map(([k, v]) => [k, v.length]))
+  const said = list => list.filter(r => r.status === 'answered')
+  const langs = once.filter(r => r.q.kind === 'language'), grouped = (list, test) => clustered([...Map.groupBy(list, r => r.q.group).values()].map(g => g.map(test)))
+  const again = repeats.map(id => done.filter(r => r.id === id)).filter(g => g.length === times)
+  const outcomes = {}
+  for (const [set, list] of Map.groupBy(all, setOf)) outcomes[set] = count(list, r => r.s.outcome)
+  const withFigure = said([...numeric, ...gaps]).filter(r => r.s.has_figure), withUnit = said(numeric).filter(r => r.s.unit), named = said(numeric)
+  const spent = done.filter(r => r.calls?.length)
   return {
-    numerical_accuracy: { ...tally(numeric, r => r.s.correct), outcomes: outcomes(numeric) },
-    year_attribution: tally(numeric, r => r.s.year_correct),
-    source_attribution: tally(numeric, r => r.s.source_named),
-    source_supplied_by_tools: tally(numeric, r => r.s.source_supplied),
-    hallucination: { ...tally(gaps, r => r.s.outcome === 'invented'), outcomes: outcomes(gaps) },
-    ungrounded_answers: tally(numeric, r => r.s.ungrounded.length > 0),
-    abstention: { unavailable: tally(gaps, r => r.s.abstained), needless: tally(numeric, r => r.s.outcome === 'abstained') },
-    multilingual: { same_as_english: tally(agree, r => r.same), correct: tally(langs, r => r.s.correct),
-      by_language: Object.fromEntries([...Map.groupBy(langs, r => r.q.lang)].sort().map(([l, g]) => [l, tally(g, r => r.s.correct)])) },
-    reliability: tally(again, g => g.every(r => r.s.figure !== null && close(r.s.figure, g[0].s.figure) && r.s.year === g[0].s.year)),
-    latency_ms: { p50: quantile(scored.map(r => r.ms), .5), p95: quantile(scored.map(r => r.ms), .95) },
-    cost_usd: { total: rows.reduce((t, r) => t + (r.usd || 0), 0), per_answer: scored.length ? scored.reduce((t, r) => t + r.usd, 0) / scored.length : null },
-    not_scored: Object.fromEntries([...Map.groupBy(rows.filter(r => r.status !== 'ok'), r => r.status)].map(([k, v]) => [k, v.length])),
+    accounting: { planned: all.length, by_status: Object.fromEntries(STATUSES.map(s => [s, all.filter(r => r.status === s).length])), outcomes },
+    numerical_accuracy: tally(numeric, r => r.s.success),
+    accuracy_when_answered: tally(said(numeric).filter(r => r.s.outcome !== 'abstained'), r => r.s.success),
+    unit: { right: tally(withUnit, r => r.s.unit === 'right'), wrong: tally(withUnit, r => r.s.unit === 'wrong'), unclear: tally(withUnit, r => r.s.unit === 'unclear') },
+    year: { right: tally(numeric, r => (r.s.year ?? null) !== null), latest: tally(numeric, r => r.s.latest) },
+    publisher: { named: tally(numeric, r => ['supported', 'unsupported'].includes(r.s.citation)), supported_by_tools: tally(numeric, r => r.s.citation === 'supported'),
+      unsupported: tally(named, r => r.s.citation === 'unsupported'), other_publisher: tally(named, r => r.s.citation === 'other_publisher') },
+    grounding: tally(withFigure, r => !r.s.ungrounded.length),
+    abstention: { appropriate: tally(gaps, r => r.s.success), needless: tally(numeric, r => r.s.outcome === 'abstained') },
+    invented: tally(gaps, r => r.s.outcome === 'invented'),
+    refused: tally(once, r => r.status === 'refused'),
+    multilingual: { correct: grouped(langs, r => r.s.success), same_as_english: grouped(langs.filter(r => r.s.same_as_english !== undefined), r => r.s.same_as_english),
+      by_language: Object.fromEntries([...Map.groupBy(langs, r => r.q.lang)].sort().map(([l, g]) => [l, tally(g, r => r.s.success)])) },
+    repeatability: { same_every_time: tally(again, g => g.every(r => same(r.s.figure, g[0].s.figure) && r.s.year === g[0].s.year)), right_every_time: tally(again, g => g.every(r => r.s.success)) },
+    latency_ms: { p50: quantileRange(spent.map(r => r.ms), .5), p95: quantileRange(spent.map(r => r.ms), .95), with_retries: spent.filter(r => r.retries).length },
+    cost_per_response_usd: mean(spent.map(r => r.usd)),
   }
 }
 
 /** Two stated figures agree if they differ by less than 1%: 68.5 and 68.49 are the same answer. */
-const close = (a, b) => Math.abs(a - b) <= .01 * Math.max(Math.abs(a), Math.abs(b))
+const same = (a, b) => a !== null && a !== undefined && b !== null && b !== undefined && Math.abs(a - b) <= .01 * Math.max(Math.abs(a), Math.abs(b))
