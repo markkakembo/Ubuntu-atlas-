@@ -47,12 +47,12 @@ Shares come with 95% Wilson intervals. Errors and cut-off answers are counted un
 npm ci
 npm run bench:data                      # check the guide's data; no key needed
 export ANTHROPIC_API_KEY=...            # never commit it
-npm run bench -- --max-usd 20           # ask and score everything
+npm run bench -- --max-usd 5            # ask and score everything
 ```
 
 On GitHub, save the key as the repository secret `ANTHROPIC_API_KEY`, then start the **Guide benchmark** workflow. It runs only when started by hand and uploads the results.
 
-Set `CHROMIUM` to a browser path if the bundled one does not start. A run stops at the spending limit and continues with `--run <folder>`. `--model`, `--effort`, `--parallel`, `--kind` and `--limit` change what runs. Answers taken in parallel can be slower, so use one at a time when latency matters.
+Set `CHROMIUM` to a browser path if the bundled one does not start. A run sets aside the most the next request could cost, so it stops just short of the limit instead of passing it. Continue it with `--run <folder>` and a higher limit, which covers both parts; finished answers are not paid for twice. On GitHub, enter the stopped run's number under `resume_run`. Questions are asked in the order of the table above, so a run that stops early loses the repeats first, then the languages. `--model`, `--effort`, `--parallel`, `--kind` and `--limit` change what runs. Answers taken in parallel can be slower, so use one at a time when latency matters.
 
 `npm run bench:reference` fetches the expected answers again. That changes the benchmark: earlier runs cannot be scored against new answers, and the runner refuses to try.
 

@@ -1,6 +1,6 @@
 // node bench/run.mjs data                       compare the guide's tools with the publishers; no model, no key
 // node bench/run.mjs plan                       show how many questions a run asks
-// node bench/run.mjs ask --max-usd 20           run the guide (needs ANTHROPIC_API_KEY), then score it
+// node bench/run.mjs ask --max-usd 5            run the guide (needs ANTHROPIC_API_KEY), then score it
 // node bench/run.mjs score --run <folder>       score saved answers again
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -16,6 +16,8 @@ const { values: opt, positionals: [mode] } = parseArgs({ allowPositionals: true,
   run: { type: 'string' }, kind: { type: 'string' }, limit: { type: 'string' }, parallel: { type: 'string', default: '1' } } })
 
 const spec = read('bench/spec.json'), set = read('bench/questions.json'), { series, sources } = read('bench/reference.json')
+const finished = r => ['ok', 'refusal'].includes(r.status)
+const readRows = file => existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
 const NOBODY = async () => ({ error: 'not_granted' })
 
 /** One entry per answer to collect: every question once, and the repeat questions more often. */
@@ -63,7 +65,7 @@ function provenance() {
 async function runGuide() {
   const model = read('bench/models.json')[opt.model], limit = Number(opt['max-usd'])
   if (!model) throw Error('Add ' + opt.model + ' and its prices to bench/models.json first')
-  if (!(limit > 0)) throw Error('Set a spending limit, for example --max-usd 20')
+  if (!(limit > 0)) throw Error('Set a spending limit, for example --max-usd 5')
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
   const client = new Anthropic({ maxRetries: 4 }), effort = opt.effort || model.effort
   const folder = opt.run || `bench/results/${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${opt.model}`
@@ -75,16 +77,21 @@ async function runGuide() {
       if (old[k] !== about[k]) throw Error(`${folder} was started with a different ${k}. Start a new run.`)
   } else writeFileSync(folder + '/run.json', JSON.stringify(about, null, 1) + '\n')
 
-  const kept = existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : []
-  const done = new Set(kept.filter(r => ['ok', 'refusal'].includes(r.status)).map(r => r.id + '#' + r.rep))
+  const kept = readRows(file), done = new Set(kept.filter(finished).map(r => r.id + '#' + r.rep))
   const queue = jobs().filter(j => !done.has(j.q.id + '#' + j.rep)), total = queue.length
-  let spent = kept.reduce((t, r) => t + r.usd, 0), fatal = null
+  let spent = kept.reduce((t, r) => t + r.usd, 0), booked = 0, stopped = false, fatal = null
+  // The most one request can cost: a full-length answer to 20,000 tokens of input. It is set aside
+  // before each request, so requests already under way cannot take the total past the limit.
+  const most = (16000 * model.price.output + 20000 * model.price.cache_write) / 1e6
+  if (most > limit) throw Error(`One request can cost up to $${most.toFixed(2)}, so the limit must be higher than that`)
 
   async function worker() {
     let now
     const atlas = await openAtlas(async ({ messages, tools }) => {
       const job = now
       const [rules, ...rest] = messages
+      if (spent + booked + most > limit) { stopped = true; job.status = 'spending_limit'; return { error: 'spending_limit' } }
+      booked += most
       const started = performance.now()
       try {
         const res = await client.messages.create({ model: opt.model, max_tokens: 16000, output_config: { effort }, tools,
@@ -106,10 +113,10 @@ async function runGuide() {
         const passing = [Anthropic.RateLimitError, Anthropic.InternalServerError, Anthropic.APIConnectionError].some(c => e instanceof c)
         if (!passing) fatal = job.error
         return { error: 'api_error' }
-      }
+      } finally { booked -= most }
     })
     try {
-      while (queue.length && spent < limit && !fatal) {
+      while (queue.length && !stopped && !fatal) {
         const { q, rep } = queue.shift()
         const text = q.kind === 'language' ? `${q.country}: ${await atlas.translate(q.lang, q.term)}?` : q.q
         now = { calls: [], usd: 0, status: 'ok' }
@@ -123,7 +130,7 @@ async function runGuide() {
   }
   await Promise.all(Array.from({ length: Math.max(1, +opt.parallel) }, worker))
   if (fatal) throw Error(fatal)
-  if (queue.length) console.log(`Stopped at the spending limit with ${queue.length} questions left. Repeat with --run ${folder} and a higher limit to continue.`)
+  if (stopped) console.log(`Stopped before the spending limit with ${jobs().length - readRows(file).filter(finished).length} answers left. Repeat with --run ${folder} and a higher limit to continue.`)
   return folder
 }
 
@@ -132,7 +139,7 @@ function score(folder) {
   for (const [k, path] of [['questions_sha256', 'bench/questions.json'], ['reference_sha256', 'bench/reference.json']])
     if (about[k] !== digest(path)) throw Error(`${path} has changed since this run. Its answers cannot be scored against it.`)
   // A question asked again after an error keeps its last row; the cost of every attempt still counts.
-  const all = readFileSync(folder + '/answers.jsonl', 'utf8').trim().split('\n').map(JSON.parse)
+  const all = readRows(folder + '/answers.jsonl')
   const rows = [...new Map(all.map(r => [r.id + '#' + r.rep, r])).values()]
   const s = summarise(rows, set, series, spec.publishers, spec.repeats.times)
   s.cost_usd.total = all.reduce((t, r) => t + r.usd, 0)
