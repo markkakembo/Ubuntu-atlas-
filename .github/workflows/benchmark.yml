@@ -6,6 +6,10 @@ on:
       max_usd:
         description: Spending limit in US dollars
         default: '5'
+      pilot:
+        description: Ask 12 questions only, then estimate the cost of the rest
+        type: boolean
+        default: true
       resume_run:
         description: To continue a stopped run, the number in that run's web address
         default: ''
@@ -45,11 +49,14 @@ jobs:
           for run in earlier/*/run.json; do
             if [ -f "$run" ]; then folder=bench/results/$(basename "$(dirname "$run")"); cp -r "$(dirname "$run")" "$folder"; fi
           done
-          npm run bench -- --max-usd "$MAX_USD" --model "$MODEL" ${folder:+--run "$folder"}
+          npm run bench -- --max-usd "$MAX_USD" --model "$MODEL" ${PILOT:+--pilot} ${folder:+--run "$folder"}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MAX_USD: ${{ inputs.max_usd }}
           MODEL: ${{ inputs.model }}
+          PILOT: ${{ inputs.pilot && '1' || '' }}
+      - if: always()
+        run: cat bench/results/*/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
