@@ -10,6 +10,7 @@
     "hash": "node scripts/hash-data.mjs",
     "validate": "node scripts/validate.mjs",
     "test": "vitest run",
+    "test:agents": "python3 agents/test_update.py",
     "build": "npm run validate && node scripts/build.mjs",
     "test:browser": "node tests/browser.mjs"
   },

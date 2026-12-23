@@ -4,10 +4,10 @@ import { createHash } from 'node:crypto'
 // Use an allowlist. Never deploy a checkout, its .git directory, or a partial download.
 const files = ['index.html','hex-map.html','atlas.css','atlas.js','logic.js','icon.svg',
   'icon-192.png','icon-512.png','manifest.webmanifest','LICENSE']
-for (const folder of ['data','i18n','flags']) {
+for (const folder of ['data','i18n','flags','js']) {
   mkdirSync('dist/'+folder,{recursive:true})
   for (const name of readdirSync(folder).sort()) {
-    if (name.endsWith(folder==='flags'?'.svg':'.json')) files.push(folder+'/'+name)
+    if (name.endsWith({flags:'.svg',js:'.js'}[folder]||'.json')) files.push(folder+'/'+name)
   }
 }
 if (existsSync('dist/data/hexes.json') && !files.includes('data/hexes.json'))

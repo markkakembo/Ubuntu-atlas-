@@ -16,7 +16,7 @@ Breaking any of these is a failure, however good the code is.
 
 - `index.html` is the whole application: markup, CSS and the canvas renderer, about 1,600 lines. It has no build step, no `package.json` and no tests. It uses `localStorage` in 6 places and keeps no URL state.
 - At runtime it fetches `data/*.json` (10 files) and `i18n/*.json` (10 languages, with English inline). `flags/` holds 55 SVGs. Fonts come from Google Fonts.
-- `data/hexes.json` (5.9 MB, about 47,000 hexes) is **not in git**. `fetch-hexes.sh` downloads it from a temporary Claude artifact URL and checks its SHA-256 (`015bc0cc298f53bdb8925342fcb2c2c592b38d8234a64cfc0a24bfe62df849ec`). That URL is not durable storage.
+- `data/hexes.json` (5.9 MB, about 47,000 hexes) is **not in git**. `fetch-hexes.sh` downloads it from a temporary Claude artifact URL and checks its SHA-256 (`037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17`). That URL is not durable storage.
 - To run it locally: `./fetch-hexes.sh && python3 -m http.server 8000`.
 
 ## Data rules

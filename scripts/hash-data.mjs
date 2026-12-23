@@ -19,5 +19,7 @@ export function hashes() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync(baseline, JSON.stringify(hashes(), null, 2) + '\n')
+  const current = hashes()
+  delete current['data/hexes.json'] // not in git; validate.mjs checks its digest
+  writeFileSync(baseline, JSON.stringify(current, null, 2) + '\n')
 }

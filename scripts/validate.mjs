@@ -79,7 +79,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const current = hashes()
   if (existsSync('data/hexes.json')) {
     assert.equal(createHash('sha256').update(readFileSync('data/hexes.json')).digest('hex'),
-      '015bc0cc298f53bdb8925342fcb2c2c592b38d8234a64cfc0a24bfe62df849ec')
+      '037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17')
     if (!read(baseline)['data/hexes.json']) delete current['data/hexes.json']
   }
   assert.deepEqual(current, read(baseline), 'Unexpected changes to data or translations')

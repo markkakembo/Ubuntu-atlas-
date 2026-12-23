@@ -14,3 +14,11 @@ After scope expanded, split the entry point from the original map. The viewer at
 - Exercised country selection, six indicators, chart gaps, search, export, copied link, offline reload, all flag decodes and simulated 404 recovery. Also opened a self-contained HTML export offline and verified 55 table rows, flag decoding, indicator changes and state on reload.
 - Local mobile Lighthouse 13.8.0 measured performance 87, accessibility 100, best practices 100 and SEO 100. Local transfer was 529 KiB. These are not hosted measurements.
 - [GitHub Actions run 49007936620](https://github.com/markkakembo/Ubuntu-atlas-/actions/runs/49007936620) passed the build, unit and browser steps and uploaded the site and screenshots. The deployment job was skipped. No configured host preview or live install test. The original map's pixel and numeric parity, legacy free-text source mapping, required PR checks and branch protection remain unverified.
+
+# Combined build · 2026-12-23
+
+Merged the country explorer (0f244a5) with the local focus, chat and update-crew work. The country explorer opens first; the updated map is `hex-map.html`. One conflict, in the map's start-up code, was resolved by keeping the explorer's recovery link and loading the new scripts first.
+
+- 12 unit tests and 8 agent tests passed. Browser tests passed in Chrome on macOS with the grid installed, and without it, as in a fresh checkout.
+- Data hash baseline regenerated for the corrected country, region, translation and ledger files, plus `data/live.json`. Rerun `npm run hash` after each reviewed agent run.
+- Unverified: the chat and web check while signed in to claude.ai, GitHub Actions, and any hosted deployment. The grid download still needs a durable home.

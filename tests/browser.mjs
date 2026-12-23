@@ -13,7 +13,9 @@ let browser
 try {
   const [output]=await once(server.stdout,'data')
   const base='http://127.0.0.1:'+output.toString().match(/port (\d+)/)[1]+'/'
-  browser=await chromium.launch({args:binary.args,executablePath:await binary.executablePath()})
+  // The bundled Chromium is Linux only. Elsewhere, use the installed Chrome.
+  browser=await chromium.launch(process.platform==='linux'
+    ? {args:binary.args,executablePath:await binary.executablePath()} : {channel:'chrome'})
   const context=await browser.newContext({permissions:['clipboard-read','clipboard-write']})
   const page=await context.newPage()
   page.setDefaultTimeout(12000)
@@ -87,6 +89,17 @@ try {
     await page.waitForSelector('#globe')
     console.log('Original map 404 recovery passed')
   }
+  await page.unrouteAll({behavior:'wait'})
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+  if ((await page.request.get(base+'data/hexes.json')).ok()) {
+    await page.goto(base+'hex-map.html')
+    await page.waitForSelector('#loading',{state:'hidden'})
+    await page.click('#openAsk')
+    assert(await page.isDisabled('#askText')) // chat needs claude.ai, and says so elsewhere
+    assert((await page.textContent('#askLog')).includes('claude.ai'))
+    await page.screenshot({path:'test-results/hex-map.png'})
+    console.log('Hex map, agent overlay and signed-out chat passed')
+  } else console.log('SKIPPED hex map: data/hexes.json is not installed')
   assert.deepEqual(errors,[])
 } finally {
   await browser?.close()
