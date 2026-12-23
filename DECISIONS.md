@@ -10,6 +10,10 @@ Use [World Development Indicators](https://data.worldbank.org/) for annual perce
 
 Use [Natural Earth](https://www.naturalearthdata.com/) country shapes at 1:50m for the overview. Coordinates are longitude and latitude in a simple equirectangular display. Do not infer areas from this projection. Join by ISO, group the separate Somaliland feature with Somalia, and keep Western Sahara separate to match the atlas roster. This is a display convention, not a recognition claim. Revisit if the AU roster or boundary policy changes.
 
+## Working in Antigravity as well as Claude · 23 December 2026
+
+Antigravity reads `AGENTS.md` and `.agents/skills/`, so the rules stay in the one `AGENTS.md` that any agent can read. There is no `GEMINI.md`, because Antigravity would load both and the copies could drift apart. Repeatable steps are skills, because Google has deprecated Antigravity workflows. No MCP server is configured, because the work needs only git, Node and Python. Permission rules are personal settings that Google does not document as shareable through a repo, so `docs/antigravity.md` lists them instead. Revisit if either tool changes what it reads.
+
 ## Web and app
 
 A static progressive web app serves browsers and can be installed from supporting browsers over HTTPS. An app store build would introduce signing, store reviews and distribution accounts without a demonstrated need for native APIs. Revisit if users need background downloads or store distribution. Cache only the explorer shell, its data and flags. The production worker gets a content-derived cache version. Old tabs keep the prior worker until closed.
@@ -19,10 +23,6 @@ A static progressive web app serves browsers and can be installed from supportin
 The public site opens without an account, so it cannot depend on claude.ai. GitHub Pages needs no new account or stored credential, and the site is static, so it replaces Cloudflare Pages as the main host. The Cloudflare job stays off until its variables are set. The cost is no preview address for each pull request. The chat needs a server that holds an API key, which Pages cannot run. Revisit the host if that server and the site should share an address.
 
 Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
-
-## Working in Antigravity as well as Claude · 23 December 2026
-
-Antigravity reads `AGENTS.md` and `.agents/skills/`, so the rules stay in the one `AGENTS.md` that any agent can read. There is no `GEMINI.md`, because Antigravity would load both and the copies could drift apart. Repeatable steps are skills, because Google has deprecated Antigravity workflows. No MCP server is configured, because the work needs only git, Node and Python. Permission rules are personal settings that Google does not document as shareable through a repo, so `docs/antigravity.md` lists them instead. Revisit if either tool changes what it reads.
 
 ## Earlier hosting choice
 
