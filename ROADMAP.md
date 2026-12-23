@@ -2,6 +2,8 @@
 
 Ranked by expected impact relative to effort. This is a proposal.
 
+The grid file has since been recovered and is in git, so the recovery part of item 1 is done and item 6 can be measured. The reference views in item 1 have not been captured.
+
 1. **Recover the reference and protect it.** The original grid request returned HTTP 404 and blocked all ten boot dependencies. Check any recovered bytes against the known SHA-256. Prepare an approved data-v1 release and capture reference views twice with 20 fixed hexes and 10 country probes. No recreated cells.
 2. **Expand accessible comparisons.** The new table, annual values and CSV serve six national indicators. The canvas still has no equivalent text view. Add a keyboard-selectable country and region summary with citations, coverage and sample sizes, then test with screen readers.
 3. **Extend URL state.** The explorer already round-trips layer, year, both countries and view. The original map has no shared view state. Add versioned parameters for lens, overlays, centre, zoom and selection, with explicit bounds and safe defaults. Keep preferences in local storage.

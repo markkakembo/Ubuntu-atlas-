@@ -20,6 +20,10 @@ The public site opens without an account, so it cannot depend on claude.ai. GitH
 
 Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
 
+## Working in Antigravity as well as Claude · 23 December 2026
+
+Antigravity reads `AGENTS.md` and `.agents/skills/`, so the rules stay in the one `AGENTS.md` that any agent can read. There is no `GEMINI.md`, because Antigravity would load both and the copies could drift apart. Repeatable steps are skills, because Google has deprecated Antigravity workflows. No MCP server is configured, because the work needs only git, Node and Python. Permission rules are personal settings that Google does not document as shareable through a repo, so `docs/antigravity.md` lists them instead. Revisit if either tool changes what it reads.
+
 ## Earlier hosting choice
 
 Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
