@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, exis
 import { createHash } from 'node:crypto'
 
 // Use an allowlist. Never deploy a checkout, its .git directory, or a partial download.
-const files = ['index.html','hex-map.html','atlas.css','atlas.js','logic.js','icon.svg',
+const files = ['index.html','hex-map.html','checks.html','checks.js','atlas.css','atlas.js','logic.js','icon.svg',
   'icon-192.png','icon-512.png','manifest.webmanifest','LICENSE']
 for (const folder of ['data','i18n','flags','js']) {
   mkdirSync('dist/'+folder,{recursive:true})

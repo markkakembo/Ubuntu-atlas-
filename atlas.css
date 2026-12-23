@@ -74,6 +74,12 @@ td,th{border-bottom:1px solid var(--line);padding:10px 6px}
 td:last-child,th:last-child{text-align:right}
 td img{margin-right:10px;width:22px}
 tr.selected{background:#ffffff0c}
+nav.about{display:flex;flex-wrap:wrap;gap:8px 22px;padding:14px 3vw;border:0;border-top:1px solid var(--line);border-radius:0;font-size:13px;color:var(--dim)}
+nav.about span{margin-left:auto}
+.checks{max-width:760px;margin:auto;padding:28px 4vw}
+.checks li{margin:7px 0}
+.checks h2{margin:30px 0 8px}
+.checks .total{font:36px Georgia,serif;color:var(--gold);margin:8px 0}
 dialog{max-width:min(510px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:26px;color:var(--text)}
 dialog::backdrop{background:#0009}
 dialog form{float:right}
@@ -102,6 +108,8 @@ dialog input{width:100%}
   #scale i{width:13px}
   footer,.timeline{margin:10px 4vw;gap:6px}
   footer{font-size:11px}
+  nav.about{padding:14px 4vw}
+  nav.about span{margin:0}
   aside{border:0;border-top:1px solid var(--line);padding:22px 5vw}
   #cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .country{min-width:0;grid-template-columns:24px 1fr;gap:4px}

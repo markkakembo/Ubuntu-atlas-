@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a2229">
+  <title>Ubuntu Atlas · Test results</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="atlas.css">
+  <script type="module" src="checks.js"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icon.svg" width="42" height="42" alt="">Ubuntu Atlas</h1>
+    <div class="actions"><a href="index.html">Country explorer</a><a href="hex-map.html" id="fullMap">Full map</a></div>
+  </header>
+  <div class="checks">
+    <h2>Test results</h2>
+    <p>These checks run on the exact files published here. If any check fails, the site is not updated, so this page only ever shows a passing run. <a href="https://github.com/markkakembo/Ubuntu-atlas-/actions/workflows/atlas.yml">All runs, including failures</a></p>
+    <div id="results" aria-live="polite"></div>
+    <h2>What they do not show</h2>
+    <p>They check that data files are intact, that sources are named and that the pages work. They do not prove that a publisher's figure is right, and they do not test the chat's answers. Known gaps are listed in the <a href="https://github.com/markkakembo/Ubuntu-atlas-/blob/main/FOLLOWUPS.md">follow-ups</a>.</p>
+  </div>
+</body>
+</html>

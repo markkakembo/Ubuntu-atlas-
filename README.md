@@ -1,5 +1,7 @@
 # Ubuntu Atlas
 
+**[Open the public site](https://markkakembo.github.io/Ubuntu-atlas-/)**, no account needed. It has the country explorer, the full hex map, the sources and the [test results](https://markkakembo.github.io/Ubuntu-atlas-/checks.html) for the published version. The chat works on [claude.ai](https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1) for signed-in visitors.
+
 Explore six World Bank time series across the 55 African Union members. Choose an indicator, move the year slider and select two countries. The searchable table includes small island states and missing observations. CSV exports contain every country and year for the selected indicator, including blank cells where no value was reported.
 
 ## Run the site and app
@@ -23,6 +25,10 @@ The committed snapshots build without contacting publishers. To refresh, run `np
 To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
 
 ## Delivery
+
+The public site is on GitHub Pages. In the repository settings, under Pages, the source must be **GitHub Actions**. To publish, run the Atlas workflow on `main` with **publish** selected. It publishes the same files it tested, with their results at `checks.html`, then compares the live files with the tested ones. Merging alone does not publish. Keep the site non-commercial: some data, including Afrobarometer, is licensed only for that.
+
+Cloudflare Pages is a second, optional host.
 
 The Atlas workflow validates and tests every PR, and uploads the static site and screenshots. A same-repository PR can deploy a preview after the owner connects a Cloudflare Pages Direct Upload project whose production branch is `main`. Configure repository variables `CLOUDFLARE_PAGES_PROJECT` and `CLOUDFLARE_ACCOUNT_ID`, plus the restricted `CLOUDFLARE_API_TOKEN` in the GitHub environments. Protect the production environment with manual reviewers. Do not commit credentials.
 

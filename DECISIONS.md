@@ -14,7 +14,13 @@ Use [Natural Earth](https://www.naturalearthdata.com/) country shapes at 1:50m f
 
 A static progressive web app serves browsers and can be installed from supporting browsers over HTTPS. An app store build would introduce signing, store reviews and distribution accounts without a demonstrated need for native APIs. Revisit if users need background downloads or store distribution. Cache only the explorer shell, its data and flags. The production worker gets a content-derived cache version. Old tabs keep the prior worker until closed.
 
-## Hosting choice
+## Public site on GitHub Pages · 23 December 2026
+
+The public site opens without an account, so it cannot depend on claude.ai. GitHub Pages needs no new account or stored credential, and the site is static, so it replaces Cloudflare Pages as the main host. The Cloudflare job stays off until its variables are set. The cost is no preview address for each pull request. The chat needs a server that holds an API key, which Pages cannot run. Revisit the host if that server and the site should share an address.
+
+Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
+
+## Earlier hosting choice
 
 Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
 
