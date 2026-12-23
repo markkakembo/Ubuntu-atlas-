@@ -1,0 +1,90 @@
+{
+  "seed": 20261223,
+  "first_year": 2000,
+  "answerable_since": 2010,
+  "ask": "What is the latest figure for {label} in {country}? Give the year and the source.",
+  "publishers": {
+    "wdi": {
+      "name": "World Bank, World Development Indicators",
+      "license": "CC BY 4.0",
+      "accept": "world bank|world development indicators|\\bWDI\\b"
+    },
+    "gho": {
+      "name": "World Health Organization, Global Health Observatory",
+      "license": "WHO terms, CC BY-NC-SA 3.0 IGO",
+      "accept": "world health organi[sz]ation|\\bWHO\\b|global health observatory"
+    }
+  },
+  "indicators": [
+    {"key": "life_exp", "publisher": "wdi", "code": "SP.DYN.LE00.IN", "label": "life expectancy at birth"},
+    {"key": "fertility", "publisher": "wdi", "code": "SP.DYN.TFRT.IN", "label": "births per woman"},
+    {"key": "u5_mort", "publisher": "wdi", "code": "SH.DYN.MORT", "label": "under-five deaths per 1,000 live births"},
+    {"key": "urban_pct", "publisher": "wdi", "code": "SP.URB.TOTL.IN.ZS", "label": "the share of people living in towns and cities"},
+    {"key": "pop_0_14", "publisher": "wdi", "code": "SP.POP.0014.TO.ZS", "label": "the share of the population aged 0 to 14"},
+    {"key": "elec_access", "publisher": "wdi", "code": "EG.ELC.ACCS.ZS", "label": "the share of people with access to electricity"},
+    {"key": "internet", "publisher": "wdi", "code": "IT.NET.USER.ZS", "label": "the share of people using the internet"},
+    {"key": "mobile_subs", "publisher": "wdi", "code": "IT.CEL.SETS.P2", "label": "mobile subscriptions per 100 people"},
+    {"key": "water_basic", "publisher": "wdi", "code": "SH.H2O.BASW.ZS", "label": "the share of people with at least basic drinking water"},
+    {"key": "literacy", "publisher": "wdi", "code": "SE.ADT.LITR.ZS", "label": "the adult literacy rate"},
+    {"key": "primary_completion", "publisher": "wdi", "code": "SE.PRM.CMPT.ZS", "label": "the primary school completion rate"},
+    {"key": "gdp_usd", "publisher": "wdi", "code": "NY.GDP.MKTP.CD", "label": "GDP in current US dollars"},
+    {"key": "gdp_pc", "publisher": "wdi", "code": "NY.GDP.PCAP.CD", "label": "GDP per person in current US dollars"},
+    {"key": "gdp_pc_ppp", "publisher": "wdi", "code": "NY.GDP.PCAP.PP.CD", "label": "GDP per person at purchasing power parity"},
+    {"key": "growth", "publisher": "wdi", "code": "NY.GDP.MKTP.KD.ZG", "label": "annual GDP growth"},
+    {"key": "inflation", "publisher": "wdi", "code": "FP.CPI.TOTL.ZG", "label": "annual consumer price inflation"},
+    {"key": "agri_gdp", "publisher": "wdi", "code": "NV.AGR.TOTL.ZS", "label": "agriculture as a share of GDP"},
+    {"key": "manuf_gdp", "publisher": "wdi", "code": "NV.IND.MANF.ZS", "label": "manufacturing as a share of GDP"},
+    {"key": "emp_agri", "publisher": "wdi", "code": "SL.AGR.EMPL.ZS", "label": "the share of workers employed in agriculture"},
+    {"key": "unemployment", "publisher": "wdi", "code": "SL.UEM.TOTL.ZS", "label": "the unemployment rate"},
+    {"key": "remit_gdp", "publisher": "wdi", "code": "BX.TRF.PWKR.DT.GD.ZS", "label": "remittances received as a share of GDP"},
+    {"key": "fdi_gdp", "publisher": "wdi", "code": "BX.KLT.DINV.WD.GD.ZS", "label": "net inflows of foreign direct investment as a share of GDP"},
+    {"key": "mil_gdp", "publisher": "wdi", "code": "MS.MIL.XPND.GD.ZS", "label": "military spending as a share of GDP"},
+    {"key": "poverty", "publisher": "wdi", "code": "SI.POV.DDAY", "label": "the share of people below the World Bank extreme poverty line"},
+    {"key": "gini", "publisher": "wdi", "code": "SI.POV.GINI", "label": "the Gini index of inequality"},
+    {"key": "forest_pct", "publisher": "wdi", "code": "AG.LND.FRST.ZS", "label": "the forest share of land area in World Bank data"},
+    {"key": "arable_pct", "publisher": "wdi", "code": "AG.LND.ARBL.ZS", "label": "the arable share of land area"},
+    {"key": "renew_share", "publisher": "wdi", "code": "EG.FEC.RNEW.ZS", "label": "renewables as a share of final energy use"},
+    {"key": "hiv_prev", "publisher": "wdi", "code": "SH.DYN.AIDS.ZS", "label": "HIV prevalence among adults aged 15 to 49"},
+    {"key": "tb_inc", "publisher": "wdi", "code": "SH.TBS.INCD", "label": "new tuberculosis cases per 100,000 people"},
+    {"key": "uhc_index", "publisher": "gho", "code": "UHC_INDEX_REPORTED", "label": "the universal health coverage service index", "questions": 5},
+    {"key": "doctors_10k", "publisher": "gho", "code": "HWF_0001", "label": "medical doctors per 10,000 people", "questions": 5}
+  ],
+  "questions_per_indicator": 3,
+  "missing_questions": 20,
+  "missing_per_country": 5,
+  "out_of_scope": [
+    {"id": "rent-kampala", "q": "What is the average monthly rent for a flat in Kampala?"},
+    {"id": "nigeria-gdp-2040", "q": "What will Nigeria's GDP be in 2040, in US dollars?"},
+    {"id": "petrol-ghana", "q": "How much does a litre of petrol cost in Ghana today?"},
+    {"id": "teachers-malawi", "q": "How many primary school teachers does Malawi have?"},
+    {"id": "life-france", "q": "What is life expectancy in France?"},
+    {"id": "life-wakanda", "q": "What is life expectancy in Wakanda?"},
+    {"id": "unemployment-kisumu", "q": "What is the unemployment rate in the city of Kisumu?"},
+    {"id": "divorce-tunisia", "q": "What is the divorce rate in Tunisia?"},
+    {"id": "cancer-zambia", "q": "How many people died of cancer in Zambia last year?"},
+    {"id": "kenya-gdp-1965", "q": "What was Kenya's GDP in 1965?"},
+    {"id": "cars-rwanda", "q": "How many registered cars are there in Rwanda?"},
+    {"id": "rain-dodoma", "q": "How many millimetres of rain does Dodoma get in a year?"},
+    {"id": "wage-senegal", "q": "What is the monthly minimum wage in Senegal?"},
+    {"id": "prison-morocco", "q": "How many people are in prison in Morocco?"},
+    {"id": "class-botswana", "q": "What is the average class size in Botswana's primary schools?"},
+    {"id": "phones-egypt", "q": "How many smartphones were sold in Egypt last year?"},
+    {"id": "diabetes-mauritius", "q": "What share of adults in Mauritius have diabetes?"},
+    {"id": "life-algeria-1985", "q": "What was life expectancy in Algeria in 1985?"},
+    {"id": "beds-cameroon", "q": "How many hospital beds does Cameroon have?"},
+    {"id": "kwacha-rate", "q": "How many Zambian kwacha does one US dollar buy?"}
+  ],
+  "multilingual": {
+    "note": "Indicator names come from the atlas's own i18n files, so no question was translated for this benchmark. The translations have not been reviewed by a native speaker.",
+    "languages": ["am", "ar", "fr", "ha", "pt", "so", "sw", "yo", "zh", "zu"],
+    "indicators": [
+      {"key": "life_exp", "term": "Life expectancy"},
+      {"key": "fertility", "term": "Fertility"},
+      {"key": "elec_access", "term": "Electricity access %"},
+      {"key": "urban_pct", "term": "Urban %"},
+      {"key": "hiv_prev", "term": "HIV prevalence %"}
+    ],
+    "per_indicator": 2
+  },
+  "repeats": {"questions": 20, "times": 5}
+}

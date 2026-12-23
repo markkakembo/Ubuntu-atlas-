@@ -22,6 +22,10 @@ The committed snapshots build without contacting publishers. To refresh, run `np
 
 To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
 
+## AI guide benchmark
+
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank and WHO. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+
 ## Delivery
 
 The Atlas workflow validates and tests every PR, and uploads the static site and screenshots. A same-repository PR can deploy a preview after the owner connects a Cloudflare Pages Direct Upload project whose production branch is `main`. Configure repository variables `CLOUDFLARE_PAGES_PROJECT` and `CLOUDFLARE_ACCOUNT_ID`, plus the restricted `CLOUDFLARE_API_TOKEN` in the GitHub environments. Protect the production environment with manual reviewers. Do not commit credentials.

@@ -26,3 +26,11 @@ Merged the country explorer (0f244a5) with the local focus, chat and update-crew
 The first GitHub Actions run (51364782395) failed: an agent test reads `data/hexes.json`, which was not in git. The owner approved adding the grid (SHA-256 037af88e..., 55,279 hexes). The explorer header now links to the full map.
 
 Added a "Start here" row that opens four map layers by link (`hex-map.html?layer=<id>`), and visible notes on the genetics and GDP tile layers saying what they do not measure. The notes are in English only. Corrected the README's malaria wording: the survey is a consistency check, not independent proof.
+
+# Guide benchmark · 2026-12-23
+
+Added `bench/` and `scripts/data/bench_reference.py`: 250 questions, expected answers from the World Bank and WHO, a runner that drives the shipped page, and rule-based scoring.
+
+- 1,658 of 1,668 figures the guide can look up agree with the publishers.
+- With a scripted stand-in for the model, a run that reads the tools correctly scored 100 of 100 on accuracy, and one that returns nothing scored 0 of 100. These test the scorer and say nothing about the guide.
+- Unverified: the guide's own scores, latency and cost. No API key was available.

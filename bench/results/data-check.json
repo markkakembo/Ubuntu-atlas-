@@ -1,0 +1,144 @@
+{
+ "what": "Every figure the guide can look up for the benchmark indicators, compared with figures fetched separately from the publishers. No language model was used.",
+ "date": "2026-12-23T16:51:26.721Z",
+ "commit": "299d5e6cc66c102b226863488ddb24565a5e4157",
+ "uncommitted_changes": true,
+ "questions_sha256": "d9c1c0a6768658049137b6806e253a3b6a319b3b34642992fd369d40c884cc82",
+ "reference_sha256": "8264ee12d184ca73bf0aa548b79cc063c691449b50185971ba4db8cfa8a9de88",
+ "reference_retrieved": "2026-12-23",
+ "guide_sha256": "6f9fa5609294cbad72bed7c4fd036c9d321844742e0bb44678d2ab7c4d73b812",
+ "agrees": {
+  "hits": 1658,
+  "n": 1668,
+  "rate": 0.9940047961630696
+ },
+ "verdicts": {
+  "agrees": 1656,
+  "differs": 6,
+  "blank": 92,
+  "no longer published": 4,
+  "agrees, newer year exists": 2
+ },
+ "exceptions": [
+  {
+   "key": "remit_gdp",
+   "iso": "AGO",
+   "country": "Angola",
+   "atlas": 0.042334,
+   "atlas_year": 2025,
+   "publisher": 0.042648552087628,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "gdp_usd",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "atlas": 3066100000,
+   "atlas_year": 2025,
+   "publisher": 4816325530.55948,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "gdp_pc",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "atlas": 556.13,
+   "atlas_year": 2025,
+   "publisher": 873.585920429879,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "gdp_pc_ppp",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "atlas": 1313.9,
+   "atlas_year": 2025,
+   "publisher": 2044.28056458082,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "manuf_gdp",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "atlas": 17.951,
+   "atlas_year": 2023,
+   "publisher": null,
+   "latest_year": 2021,
+   "verdict": "no longer published"
+  },
+  {
+   "key": "hiv_prev",
+   "iso": "CIV",
+   "country": "Côte d'Ivoire",
+   "atlas": 1.7,
+   "atlas_year": 2024,
+   "publisher": null,
+   "latest_year": null,
+   "verdict": "no longer published"
+  },
+  {
+   "key": "gdp_pc_ppp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "atlas": 4934.7,
+   "atlas_year": 2025,
+   "publisher": 7786.53795414904,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "mobile_subs",
+   "iso": "LBR",
+   "country": "Liberia",
+   "atlas": 32.064,
+   "atlas_year": 2022,
+   "publisher": 82.843689550581,
+   "latest_year": 2025,
+   "verdict": "differs"
+  },
+  {
+   "key": "inflation",
+   "iso": "LBY",
+   "country": "Libya",
+   "atlas": 1.8417,
+   "atlas_year": 2025,
+   "publisher": null,
+   "latest_year": 2024,
+   "verdict": "no longer published"
+  },
+  {
+   "key": "literacy",
+   "iso": "MUS",
+   "country": "Mauritius",
+   "atlas": 94.288,
+   "atlas_year": 2023,
+   "publisher": null,
+   "latest_year": 2022,
+   "verdict": "no longer published"
+  },
+  {
+   "key": "internet",
+   "iso": "NER",
+   "country": "Niger",
+   "atlas": 15.558,
+   "atlas_year": 2024,
+   "publisher": 15.55760002,
+   "latest_year": 2025,
+   "verdict": "agrees, newer year exists"
+  },
+  {
+   "key": "primary_completion",
+   "iso": "STP",
+   "country": "São Tomé & Príncipe",
+   "atlas": 85.149,
+   "atlas_year": 2017,
+   "publisher": 85.1492385864258,
+   "latest_year": 2025,
+   "verdict": "agrees, newer year exists"
+  }
+ ]
+}
