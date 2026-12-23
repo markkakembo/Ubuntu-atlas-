@@ -4,7 +4,7 @@
 set -e
 DEST="$(dirname "$0")/data/hexes.json"
 URL="https://ba452ef6-3682-4199-a93c-84a001aa999a.frame.claudeusercontent.com/data/hexes.json"
-WANT="015bc0cc298f53bdb8925342fcb2c2c592b38d8234a64cfc0a24bfe62df849ec"
+WANT="037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17"
 
 echo "Fetching hex grid (~5.9 MB)..."
 curl -fL --retry 3 -o "$DEST.part" "$URL"

@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Ubuntu Atlas</title>
+<meta name="claude:search" content="Interactive hexagon map of Africa: about 50 layers of real data on people, money, health, religion, land and genomes for all 55 countries. Pick a country or city to isolate it on the map, ask questions in a chat, compare regions, and see which figures were updated. Dark night-map look, like a strategy game or an atlas dashboard.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -38,44 +39,79 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .ctl label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 select, input[type=search] { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
 #lens { max-width: 210px; }
-#search { width: 165px; }
-.navbtns { display: flex; gap: 6px; flex-wrap: wrap; }
-.navbtns .btn { padding: 6px 10px; }
 .spacer { flex: 1; }
 .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
 .btn:hover { border-color: var(--brass); }
 .btn.primary { border-color: var(--brass); color: var(--brass); }
 
-/* legend */
+/* search results, menu */
+.find { position: relative; }
+#search { width: 240px; padding-left: 10px; }
+.hits { position: absolute; z-index: 9; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.hits button { display: flex; align-items: center; gap: 4px; width: 100%; background: none; border: 0; border-radius: 6px; padding: 8px; text-align: start; cursor: pointer; }
+.hits button small { color: var(--muted); margin-inline-start: auto; }
+.hits button[aria-selected=true], .hits button:hover { background: var(--panel-2); }
+.menuwrap { position: relative; }
+.menu { position: absolute; z-index: 9; inset-inline-end: 0; top: calc(100% + 4px); width: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.menu button { display: block; width: 100%; background: none; border: 0; border-radius: 6px; padding: 9px 10px; text-align: start; cursor: pointer; }
+.menu button:hover { background: var(--panel-2); }
+.menu .ctl { padding: 6px 10px 8px; border-top: 1px solid var(--line); margin-top: 6px; }
+.menu .ctl select { flex: 1; }
+
+/* where you are */
+.crumb { position: fixed; z-index: 4; left: max(12px, env(safe-area-inset-left, 0px)); top: calc(var(--bar-h, 56px) + 8px + env(safe-area-inset-top, 0px)); display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 24px - var(--panel-w, 0px)); }
+.crumb > div { display: flex; align-items: center; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px; }
+.crumb button { background: none; border: 0; border-radius: 999px; padding: 6px 10px; cursor: pointer; color: var(--muted); }
+.crumb button:hover { color: var(--ink); }
+.crumb button[aria-current], .crumb button[aria-pressed=true] { color: var(--brass); font-weight: 600; }
+.crumb i { color: var(--muted); font-style: normal; }
+
+/* legend: one slim strip, opened on demand */
 .legend { position: fixed; z-index: 4; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  width: 270px; max-width: calc(100vw - 24px); background: color-mix(in srgb, var(--panel) 94%, transparent);
-  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.legend h3 { margin: 0 0 2px; font: 600 13px/1.3 var(--f-display); letter-spacing: .05em; color: var(--brass); }
-.legend .src { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-.ramp { height: 10px; border-radius: 3px; }
+  width: 236px; max-width: calc(100vw - 24px); max-height: calc(100% - var(--bar-h, 56px) - 80px); overflow-y: auto; background: color-mix(in srgb, var(--panel) 90%, transparent);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.legend.open { width: 280px; }
+.lhd { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; }
+.legend h3 { margin: 0; flex: 1; font: 600 13px/1.3 var(--f-display); letter-spacing: .03em; color: var(--brass); }
+.lhd button { flex: none; background: none; border: 0; border-radius: 6px; padding: 6px; color: var(--muted); cursor: pointer; line-height: 0; }
+.lhd button:hover, .lhd button[aria-expanded=true] { color: var(--brass); background: var(--panel-2); }
+.legend .src { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.ramp { height: 8px; border-radius: 3px; }
+.strip { display: flex; height: 8px; border-radius: 3px; overflow: hidden; }
+.strip i { flex: 1; }
+.ramp, .strip, .ramp-l { direction: ltr; }
 .ramp-l { display: flex; justify-content: space-between; font: 11px var(--f-data); color: var(--muted); margin-top: 2px; }
-.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 12px; }
+.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 12px; margin-top: 6px; }
 .sw { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sw i { width: 11px; height: 11px; border-radius: 2px; flex: none; }
 .sw span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.layers { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; }
-.layers label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
-#legendToggle { display: none; }
+.layers { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; margin-top: 4px; }
+.layers label { display: flex; gap: 4px; align-items: center; cursor: pointer; padding: 3px 0; }
+.flat { font-size: 12px; color: var(--muted); }
 
 /* inspector */
 .inspector { position: fixed; z-index: 4; right: max(12px, env(safe-area-inset-right, 0px)); top: calc(var(--bar-h, 64px) + 8px + env(safe-area-inset-top, 0px));
   bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 360px; max-width: calc(100vw - 24px);
   background: color-mix(in srgb, var(--panel) 96%, transparent); border: 1px solid var(--line); border-radius: 10px;
   display: flex; flex-direction: column; overflow: hidden; }
-.inspector header { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+.inspector header { flex: none; padding: 12px 34px 10px 14px; border-bottom: 1px solid var(--line); }
 .inspector h2 { margin: 0; font: 700 20px/1.2 var(--f-display); letter-spacing: .03em; text-wrap: balance; }
 .sub { color: var(--muted); font-size: 12px; }
 .nick { color: var(--brass); font-style: italic; }
-.tabs { display: flex; gap: 2px; padding: 6px 10px 0; border-bottom: 1px solid var(--line); }
-.tab { background: none; border: 0; padding: 6px 10px; border-bottom: 2px solid transparent; cursor: pointer; color: var(--muted); }
+.tabs { display: flex; flex: none; gap: 2px; padding: 6px 10px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; padding: 6px 8px; white-space: nowrap; flex: none; border-bottom: 2px solid transparent; cursor: pointer; color: var(--muted); }
 .tab[aria-selected=true] { color: var(--ink); border-color: var(--brass); }
 .ibody { overflow-y: auto; padding: 10px 14px 16px; min-height: 0; }
 .close { position: absolute; right: 8px; top: 8px; background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.acts:empty { display: none; }
+.acts .btn { padding: 5px 10px; font-size: 13px; }
+.rank { display: grid; gap: 2px; }
+.rank button { display: grid; grid-template-columns: minmax(0, 1fr) 84px 62px; gap: 8px; align-items: center; background: none; border: 0; border-radius: 6px; padding: 6px 4px; text-align: start; cursor: pointer; font-size: 13px; }
+.rank button:hover { background: var(--panel-2); }
+.rank .track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.rank .fill { height: 100%; background: var(--brass); }
+.rank em { font: normal 12px var(--f-data); text-align: right; }
 .kv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5px 12px; font-size: 13px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; text-align: right; font: 600 13px var(--f-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -132,18 +168,32 @@ tr:hover td { background: var(--panel-2); cursor: pointer; }
 .tip { position: fixed; z-index: 6; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; max-width: 260px; }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--ocean); font: 600 16px var(--f-display); letter-spacing: .1em; color: var(--brass); }
 
-/* almanac drawer */
-.almanac { position: fixed; z-index: 6; left: max(12px, env(safe-area-inset-left, 0px)); top: calc(var(--bar-h, 64px) + 8px + env(safe-area-inset-top, 0px));
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 380px; max-width: calc(100vw - 24px);
-  background: color-mix(in srgb, var(--panel) 97%, transparent); border: 1px solid var(--line); border-radius: 10px;
-  display: flex; flex-direction: column; overflow: hidden; }
-.almanac > header { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
-.almanac > header .row { display: flex; align-items: center; gap: 8px; }
-.almanac h2 { margin: 0; font: 700 18px/1.2 var(--f-display); color: var(--brass); letter-spacing: .05em; flex: 1; }
-.almanac select { width: 100%; font-size: 15px; }
-.almanac .abody { overflow-y: auto; padding: 4px 14px 16px; min-height: 0; }
-.almanac .hero { padding: 8px 0 4px; }
-.almanac .hero b { font: 700 22px/1.2 var(--f-display); display: block; }
+/* ask and updates share the side panel's place */
+.log { flex: 1; overflow-y: auto; min-height: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.msg { overflow-wrap: anywhere; }
+.msg p { margin: 0 0 8px; } .msg p:last-child, .msg ul:last-child { margin-bottom: 0; } .msg ul { margin: 0 0 8px; padding-inline-start: 18px; }
+.msg.me { align-self: flex-end; max-width: 85%; background: #294450; border-radius: 12px 12px 3px 12px; padding: 8px 12px; }
+.did { font-size: 12px; color: var(--muted); }
+.did::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--malachite); margin-inline-end: 7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 13px; text-align: start; }
+.chips button:hover { border-color: var(--brass); }
+.askbox { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-end; }
+.askbox textarea { flex: 1; min-width: 0; resize: none; font: 16px/1.4 var(--f-body); color: inherit; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; max-height: 120px; }
+.askbox textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 0; }
+.steps { display: grid; gap: 8px; margin: 10px 0; }
+.step { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 8px; font-size: 13px; }
+.step::before { content: ""; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; border: 2px solid var(--muted); box-sizing: border-box; }
+.step.run::before { border-color: var(--brass); background: var(--brass); }
+.step.ok::before { border-color: var(--malachite); background: var(--malachite); }
+.step.bad::before { border-color: var(--danger); background: var(--danger); }
+.step small { grid-column: 2; color: var(--muted); font-size: 12px; }
+.found { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
+.found b { font-weight: 600; } .found .now { font: 600 15px var(--f-body); }
+.found a, .fresh a { color: var(--brass); }
+.fresh { font-size: 13px; }
+.fresh li { margin-bottom: 4px; }
+.hint { position: fixed; z-index: 5; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 16px; font-size: 14px; }
 details.ag { border-bottom: 1px solid var(--line); padding: 8px 0; }
 details.ag > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
   font: 600 12px/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--brass); }
@@ -166,7 +216,6 @@ details.ag > summary small { font: 500 11px var(--f-data); color: var(--muted); 
 .dest .track { height: 7px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
 .dest .fill { height: 100%; background: #6cc0ea; }
 .dest em { font: normal 11px var(--f-data); text-align: right; color: var(--muted); }
-@media (max-width: 760px) { .almanac { top: calc(var(--bar-h, 100px) + 6px + env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; } }
 [dir=rtl] .kv dd, [dir=rtl] td.n, [dir=rtl] .barrow em { text-align: left; direction: ltr; unicode-bidi: isolate; }
 [dir=rtl] .close { right: auto; left: 8px; }
 .langlbl { font-size: 15px; letter-spacing: 0 !important; }
@@ -184,16 +233,13 @@ details.more { margin-top: 10px; border-top: 1px solid var(--line); padding-top:
 details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .layers .lhead { width: 100%; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 @media (max-width: 760px) {
-  .spacer { display: none; }
-  .navbtns { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; padding-bottom: 2px; }
-  .navbtns .btn { flex: none; }
-  #search { width: 120px; }
-  #lens { max-width: 160px; }
-  .brand small { display: none; }
-  .inspector { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; max-width: none; height: 48vh; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .legend { width: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
-  .legend.collapsed .lbody { display: none; }
-  #legendToggle { display: inline-block; float: right; }
+  .brand small, .ctl.lens label { display: none; }
+  .bar { gap: 8px; }
+  .find { order: 5; flex: 1 1 130px; } #search { width: 100%; box-sizing: border-box; font-size: 16px; }
+  .ctl.lens { order: 6; flex: 1 1 120px; } #lens { max-width: none; width: 100%; }
+  .inspector { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; max-width: none; height: 48%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  body.panel .legend, body.panel .hint { display: none; }
+  .hint { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 24px); }
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
 }
@@ -209,6 +255,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
     <li data-i18n="Move and zoom: drag the map; scroll or pinch to zoom.">Move and zoom: drag the map; scroll or pinch to zoom.</li>
     <li data-i18n="Pick what to see: use “Show me” at the top (people, money, health, religion, landscape…).">Pick what to see: use “Show me” at the top (people, money, health, religion, landscape…).</li>
     <li data-i18n="Tap any place for plain-language facts. Tap a sea for its story.">Tap any place for plain-language facts. Tap a sea for its story.</li>
+    <li data-i18n="Search for a country or city to isolate it. The colours, rankings and comparisons then cover only that place.">Search for a country or city to isolate it. The colours, rankings and comparisons then cover only that place.</li>
     <li data-i18n="“Country facts” opens history, leaders, peoples, the future and the diaspora for any country.">“Country facts” opens history, leaders, peoples, the future and the diaspora for any country.</li>
   </ol>
   <p class="note" data-i18n="Underlined short forms (like GDP) explain themselves when you tap or hover. Every number names its source under About.">Underlined short forms (like GDP) explain themselves when you tap or hover. Every number names its source under About.</p>
@@ -218,47 +265,58 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 
 <div class="bar">
   <div class="brand">UBUNTU ATLAS<small data-i18n="Africa, in real data · all 55 countries">Africa, in real data · all 55 countries</small></div>
-  <div class="ctl"><label for="lens" data-i18n="Show me">Show me</label><select id="lens"></select></div>
+  <div class="find"><input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Find a city or country" data-i18n-ph="Find a city or country"><div class="hits" id="hits" role="listbox" hidden></div></div>
+  <div class="ctl lens"><label for="lens" data-i18n="Show me">Show me</label><select id="lens" aria-label="Show me"></select></div>
   <div class="ctl" id="recCtl" hidden><label for="rec" data-i18n="Bloc">Bloc</label><select id="rec"></select></div>
-  <div class="ctl"><input id="search" type="search" list="places" placeholder="Find a city or country" data-i18n-ph="Find a city or country"><datalist id="places"></datalist></div>
-  <div class="ctl"><label for="lang" class="langlbl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></label><select id="lang" aria-label="Language"></select></div>
   <div class="spacer"></div>
-  <nav class="navbtns" aria-label="Panels">
-  <button class="btn primary" id="openAlmanac" data-i18n="Country facts">Country facts</button>
-  <button class="btn primary" id="openAdvisors" data-i18n="Advisors">Advisors</button>
-  <button class="btn" id="openLand" data-i18n="Landscape">Landscape</button>
-  <button class="btn" id="openWonders" data-i18n="Wonders">Wonders</button>
-  <button class="btn" id="openAncestry" data-i18n="Deep history">Deep history</button>
-  <button class="btn" id="openExplorer" data-i18n="Compare">Compare</button>
-  <button class="btn" id="openSources" data-i18n="About">About</button>
-  <button class="btn" id="openHelp" aria-label="How to use this map" title="How to use this map">?</button>
-  </nav>
+  <button class="btn primary" id="openAsk" data-i18n="Ask">Ask</button>
+  <div class="menuwrap"><button class="btn" id="openMenu" aria-haspopup="true" aria-expanded="false" data-i18n="More">More</button>
+    <nav class="menu" id="menu" hidden aria-label="Panels">
+      <button id="openAlmanac" data-i18n="Country facts">Country facts</button>
+      <button id="openExplorer" data-i18n="Compare">Compare</button>
+      <button id="openAdvisors" data-i18n="Advisors">Advisors</button>
+      <button id="openLand" data-i18n="Landscape">Landscape</button>
+      <button id="openWonders" data-i18n="Wonders">Wonders</button>
+      <button id="openAncestry" data-i18n="Deep history">Deep history</button>
+      <button id="openCrew" data-i18n="Data updates">Data updates</button>
+      <button id="openSources" data-i18n="About">About</button>
+      <button id="openHelp" data-i18n="How to use this map">How to use this map</button>
+      <div class="ctl"><label for="lang" class="langlbl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></label><select id="lang" aria-label="Language"></select></div>
+    </nav></div>
 </div>
+
+<div class="crumb" id="crumb" hidden></div>
 
 <div class="legend" id="legend">
-  <button class="btn" id="legendToggle" aria-label="Toggle legend">▾</button>
-  <h3 id="lgTitle"></h3>
-  <div class="lbody">
-    <div class="src" id="lgSrc"></div>
-    <div id="lgBody"></div>
-    <div class="layers" id="layers"></div>
-  </div>
+  <div class="lhd"><h3 id="lgTitle"></h3>
+    <button id="lgInfo" aria-expanded="false" aria-label="About this layer" title="About this layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button>
+    <button id="lgLayers" aria-expanded="false" aria-label="Map layers" title="Map layers"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button></div>
+  <div id="lgBar"></div>
+  <div id="lgMore" hidden><div id="lgBody"></div><div class="src" id="lgSrc"></div></div>
+  <div class="layers" id="layers" hidden></div>
 </div>
 
-<aside class="inspector" id="inspector" hidden>
+<aside class="inspector" id="inspector" hidden aria-label="Place">
   <button class="close" id="closeInspector" aria-label="Close">×</button>
-  <header><h2 id="iTitle"></h2><div class="sub" id="iSub"></div></header>
+  <header><h2 id="iTitle"></h2><div class="sub" id="iSub"></div><div class="acts" id="iAct"></div></header>
   <div class="tabs" role="tablist" id="iTabs"></div>
   <div class="ibody" id="iBody"></div>
 </aside>
 
-<aside class="almanac" id="almanac" hidden aria-label="Country almanac">
-  <header>
-    <div class="row"><h2 data-i18n="Country facts">Country facts</h2><button class="close" id="closeAlmanac" aria-label="Close" style="position:static">×</button></div>
-    <select id="almCiv" aria-label="Choose a country"></select>
-  </header>
-  <div class="abody" id="almBody"></div>
+<aside class="inspector" id="ask" hidden aria-label="Ask the atlas">
+  <button class="close" id="closeAsk" aria-label="Close">×</button>
+  <header><h2 data-i18n="Ask the atlas">Ask the atlas</h2><div class="sub" id="askSub"></div></header>
+  <div class="log" id="askLog" aria-live="polite"></div>
+  <form class="askbox" id="askForm"><textarea id="askText" rows="1" aria-label="Your question" data-i18n-ph="Ask about any place" placeholder="Ask about any place"></textarea><button class="btn primary" id="askSend" data-i18n="Send">Send</button></form>
 </aside>
+
+<aside class="inspector" id="crew" hidden aria-label="Data updates">
+  <button class="close" id="closeCrew" aria-label="Close">×</button>
+  <header><h2 data-i18n="Data updates">Data updates</h2><div class="sub" id="crewSub"></div></header>
+  <div class="ibody" id="crewBody"></div>
+</aside>
+
+<div class="hint" id="hint" hidden><span data-i18n="Search for a country or city to isolate it, or tap any tile.">Search for a country or city to isolate it, or tap any tile.</span><button class="btn" id="hintClose" data-i18n="Got it">Got it</button></div>
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div class="tip" id="tip" hidden></div>
@@ -273,7 +331,7 @@ let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
 const view = { cx: 0, cy: 0, s: 0.1 };
 let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
 const FLAGS = {};
-const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: true, rivers: true, lakes: true, rifts: true, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false };
+const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: false, rivers: true, lakes: true, rifts: false, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false };
 const canvas = $("#map"), ctx = canvas.getContext("2d");
 
 const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
@@ -333,8 +391,8 @@ function applyLanguage() {
   for (const L of LENSES) { const pl = PLAIN[L.id]; L.name = t(pl ? pl[0] : L.name0); L.desc = pl ? t(pl[1]) : ""; L.group = t(PLAIN_GROUPS[L.group0] || L.group0); }
   fillLensSelect();
   renderLegend(); renderLayers();
-  if (!$("#inspector").hidden && sel != null) renderInspector();
-  if (!$("#almanac").hidden) openAlmanac(almIso);
+  if (!$("#inspector").hidden && (sel != null || panelIso)) renderInspector();
+  renderCrumb(); renderCrew(); renderAskIntro();
   if (!$("#modal").hidden) closeModal();
   cacheLens = null; draw();
 }
@@ -408,7 +466,7 @@ const PLAIN = {
   gold: ["Economy by place", "Estimated value produced in each tile: the country's GDP shared out by where people live."],
   wealth: ["Average income", "Value produced per person per year, adjusted for local prices (PPP)."],
   growth: ["Economic growth", "How much the economy grew in the latest year. Green: growing; red: shrinking."],
-  poverty: ["Extreme poverty", "Share of people living on less than $2.15 a day."],
+  poverty: ["Extreme poverty", "Share of people living on less than $3.00 a day."],
   electric: ["Electricity access", "Share of people with electricity at home."],
   power: ["Power plants & mines", "Game-style production score from power stations and major mineral deposits in each tile."],
   internet: ["Internet use", "Share of people who use the internet."],
@@ -478,7 +536,7 @@ function buildLenses() {
   add({ id: "gold", group: "Economy", name: "Gold: GDP per hex", val: i => HEX.gold[i], log: true, ramp: R.gold, dom: [1, 3000], unit: " US$m", src: "World Bank GDP split by population (modelled)" });
   add({ id: "wealth", group: "Economy", name: "GDP per capita (PPP)", val: civNum("gdp_pc_ppp"), log: true, ramp: R.gold, dom: [800, 30000], unit: " int$", src: "World Bank WDI" });
   add({ id: "growth", group: "Economy", name: "Real GDP growth", val: civNum("growth"), ramp: R.div, dom: [-6, 10], unit: "%", src: "World Bank WDI" });
-  add({ id: "poverty", group: "Economy", name: "Extreme poverty", val: civNum("poverty"), ramp: R.heat, dom: [0, 80], unit: "%", src: "World Bank WDI ($2.15/day)" });
+  add({ id: "poverty", group: "Economy", name: "Extreme poverty", val: civNum("poverty"), ramp: R.heat, dom: [0, 80], unit: "%", src: "World Bank WDI ($3.00/day)" });
   add({ id: "electric", group: "Production", name: "Electricity access", val: civNum("elec_access"), ramp: R.seq, dom: [0, 100], unit: "%", src: "World Bank WDI" });
   add({ id: "power", group: "Production", name: "Production: power + mines", val: i => HEX.prod[i] || null, ramp: R.heat, dom: [0, 14], unit: " pts", src: "WRI GPPD; USGS major deposits" });
   add({ id: "internet", group: "Science", name: "Internet users", val: civNum("internet"), ramp: R.blue, dom: [0, 90], unit: "%", src: "World Bank WDI" });
@@ -489,7 +547,7 @@ function buildLenses() {
   const dhs = k => i => { const v = HEX.dhs[k][i]; return v < 0 ? null : v / 10; };
   const dhsMeta = Object.fromEntries(META.dhs.map(d => [d.key, d]));
   add({ id: "hiv", group: "Epidemics", name: "HIV prevalence", val: i => { const w = HEX.dhs.hiv_w[i], m = HEX.dhs.hiv_m[i]; if (w >= 0 && m >= 0) return (w + m) / 20; const c = civ(i).hiv_prev; return typeof c === "number" ? c : null; }, log: true, ramp: R.heat, dom: [0.2, 25], unit: "%", src: "DHS/AIS subnational survey (mean of women & men); WDI national where no survey" });
-  add({ id: "pfpr", group: "Epidemics", name: "Malaria: parasite rate", val: i => HEX.pf[i] < 0 ? null : HEX.pf[i] / 10, ramp: R.heat, dom: [0, 60], unit: "% PfPR", src: "Malaria Atlas Project, P. falciparum 2–10 yr olds, latest year" });
+  add({ id: "pfpr", group: "Epidemics", name: "Malaria: parasite rate", val: i => HEX.pf[i] < 0 ? null : HEX.pf[i] / 10, ramp: R.heat, dom: [0, 60], unit: "%", src: "Malaria Atlas Project, P. falciparum 2–10 yr olds, latest year" });
   add({ id: "malaria_rdt", group: "Epidemics", name: "Malaria: child RDT positivity", val: dhs("malaria_rdt"), ramp: R.heat, dom: [0, 60], unit: "%", src: "DHS / Malaria Indicator Surveys, subnational" });
   add({ id: "itn", group: "Epidemics", name: "Bed-net coverage", val: dhs("itn"), ramp: R.seq, dom: [10, 95], unit: "%", src: "DHS / MIS: households with an ITN" });
   add({ id: "cholera", group: "Epidemics", name: "Cholera 2020–24", val: i => { const c = civ(i); return c.cholera_2020_24 && c.pop ? c.cholera_2020_24 / c.pop * 1e5 : (c.cholera ? 0.01 : null); }, log: true, ramp: R.heat, dom: [0.5, 500], unit: "/100k", src: "WHO reported cases via OWID" });
@@ -554,7 +612,7 @@ function faithColor(f) {
 let LENSES = [];
 function colorFn(L) {
   if (L.cat) return L.cat;
-  const r = ramp(L.ramp), [a, b] = L.dom;
+  const r = ramp(L.ramp), [a, b] = lensDomain(L).dom;
   const la = Math.log10(Math.max(a, 1e-3)), lb = Math.log10(b);
   return i => {
     const v = L.val(i);
@@ -616,18 +674,21 @@ function politicalColors() {
 let BB;
 const CACHE_S = 0.3; // px per km in cached bitmap
 function renderCache() {
-  const cf = colorFn(curLens);
+  const cf = maskColor(colorFn(curLens));
   const w = Math.ceil((BB[2] - BB[0]) * CACHE_S) + 8, h = Math.ceil((BB[3] - BB[1]) * CACHE_S) + 8;
   const oc = document.createElement("canvas"); oc.width = w; oc.height = h;
   const c = oc.getContext("2d"), rad = D / S3 * CACHE_S + 0.6;
   const groups = new Map();
   for (let i = 0; i < N; i++) { const col = cf(i); if (!groups.has(col)) groups.set(col, []); groups.get(col).push(i); }
   for (const [col, ids] of groups) {
-    c.fillStyle = col; c.beginPath();
-    for (const i of ids) hexPath(c, (HX[i] - BB[0]) * CACHE_S + 4, (BB[3] - HY[i]) * CACHE_S + 4, rad);
-    c.fill();
+    c.fillStyle = col;
+    for (let k = 0; k < ids.length; k += 200) {      // one huge path takes many seconds to fill
+      c.beginPath();
+      for (const i of ids.slice(k, k + 200)) hexPath(c, (HX[i] - BB[0]) * CACHE_S + 4, (BB[3] - HY[i]) * CACHE_S + 4, rad);
+      c.fill();
+    }
   }
-  cache = oc; cacheLens = curLens.id + $("#rec").value;
+  cache = oc; cacheLens = lensKey();
 }
 let raf = 0;
 function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
@@ -638,12 +699,12 @@ function paint() {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (layersOn.neighbours) drawNeighbours();
   if (view.s < 0.55) {
-    if (cacheLens !== curLens.id + $("#rec").value) renderCache();
+    if (cacheLens !== lensKey()) renderCache();
     const [x0, y0] = toScreen(BB[0], BB[3]);
     ctx.imageSmoothingEnabled = view.s < CACHE_S;
     ctx.drawImage(cache, x0 - 4 * view.s / CACHE_S, y0 - 4 * view.s / CACHE_S, cache.width * view.s / CACHE_S, cache.height * view.s / CACHE_S);
   } else {
-    const cf = colorFn(curLens), rad = D / S3 * view.s + 0.5;
+    const cf = maskColor(colorFn(curLens)), rad = D / S3 * view.s + 0.5;
     const [wx0, wy1] = toWorld(-40, -40), [wx1, wy0] = toWorld(W + 40, H + 40);
     for (let i = 0; i < N; i++) {
       if (HX[i] < wx0 || HX[i] > wx1 || HY[i] < wy0 || HY[i] > wy1) continue;
@@ -653,14 +714,15 @@ function paint() {
     }
   }
   if (layersOn.borders) {
-    if (view.s > 0.45) strokeSegs(ADMB, "rgba(255,245,220,.22)", 0.8);
-    strokeSegs(BORD, "rgba(250,240,215,.75)", view.s > 0.5 ? 1.8 : 1.1);
+    if (focus) { strokeSegs(BORD, "rgba(250,240,215,.13)", 1); strokeSegs(focus.inner, "rgba(255,245,220,.34)", 0.9); }
+    else { if (view.s > 0.45) strokeSegs(ADMB, "rgba(255,245,220,.22)", 0.8); strokeSegs(BORD, "rgba(250,240,215,.75)", view.s > 0.5 ? 1.8 : 1.1); }
   }
+  if (focus) strokeSegs(focus.edge, "#ffd77a", 2.2);
   drawLandmarks();
   if (view.s < 0.5 && META.labels) drawLabels();
   drawPoints();
   if (layersOn.water) drawWater();
-  if (layersOn.flags) drawFlags();
+  if (layersOn.flags && !focus) drawFlags();
   if (layersOn.cities) drawCities();
   if (sel != null) {
     const [sx, sy] = toScreen(HX[sel], HY[sel]);
@@ -687,7 +749,7 @@ function clusterSegs(groups) {
   return new Float32Array(out);
 }
 function drawLandmarks() {
-  ctx.save();
+  ctx.save(); clipFocus();
   if (layersOn.rifts) {
     for (const r of LM.rifts) {
       if (r.kind === "valley") {
@@ -722,7 +784,7 @@ function drawLandmarks() {
   }
   if (layersOn.rivers) {
     ctx.strokeStyle = "#5fb0e0"; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    for (const r of LM.rivers) {
+    for (const r of focus ? innerRivers() : LM.rivers) {
       if (r.lake) continue;
       const maxRank = view.s < 0.12 ? 3 : view.s < 0.3 ? 5 : 7;
       if (r.rank > maxRank || !visible(r.c)) continue;
@@ -736,9 +798,10 @@ function drawLandmarks() {
     ctx.shadowBlur = 0;
   }
   // labels
+  ctx.restore(); ctx.save();
   ctx.textAlign = "center";
-  if (layersOn.lakes) for (const l of LM.lakes) {
-    if (!(l.great || (view.s > 0.3 && l.area_km2 > 1500))) continue;
+  if (layersOn.lakes && (focus || view.s > 0.13)) for (const l of LM.lakes) {
+    if (!(l.great || (view.s > 0.3 && l.area_km2 > 1500)) || !seen(l.x, l.y)) continue;
     const [sx, sy] = toScreen(l.x, l.y);
     ctx.font = `italic 600 ${l.great ? 12 : 10}px Cinzel, Georgia, serif`; ctx.fillStyle = "#d9f1ff"; ctx.fillText(l.name, sx, sy + 4);
   }
@@ -747,19 +810,23 @@ function drawLandmarks() {
     ctx.font = "italic 11px Inter, sans-serif"; ctx.fillStyle = "#9fd6f5";
     for (const r of [...LM.rivers].sort((a, b) => b.c.length - a.c.length)) {
       if (r.lake || !r.name || done.has(r.name) || r.rank > (view.s < 0.3 ? 4 : 7) || !visible(r.c)) continue;
+      let k = Math.floor(r.c.length / 4) * 2;
+      if (focus) { const on = []; for (let j = 0; j < r.c.length; j += 2) if (seen(r.c[j], r.c[j + 1])) on.push(j); if (!on.length) continue; k = on[on.length >> 1]; }
       done.add(r.name);
-      const k = Math.floor(r.c.length / 4) * 2, [sx, sy] = toScreen(r.c[k], r.c[k + 1]);
+      const [sx, sy] = toScreen(r.c[k], r.c[k + 1]);
       ctx.fillText(r.name, sx, sy - 5);
     }
   }
-  if (layersOn.rifts) for (const r of LM.rifts) if (r.kind === "valley") {
+  if (layersOn.rifts) for (const r of LM.rifts) if (r.kind === "valley" && seen(r.x, r.y)) {
     const [sx, sy] = toScreen(r.x, r.y); ctx.font = "italic 600 11px Cinzel, Georgia, serif"; ctx.fillStyle = "#ffb39a"; ctx.fillText(r.name, sx + 70, sy);
   }
   if (layersOn.forests) for (const f of LM.forests.slice(0, view.s < 0.12 ? 4 : 12)) {
+    if (!seen(f.x, f.y)) continue;
     const [sx, sy] = toScreen(f.x, f.y); ctx.font = "italic 600 11px Cinzel, Georgia, serif"; ctx.fillStyle = "#c8f5c8";
     ctx.fillText(f.name, sx, sy); ctx.font = "10px JetBrains Mono, monospace"; ctx.fillText(fmt(f.area_km2) + " km²", sx, sy + 12);
   }
   if (layersOn.hotspots) for (const h of LM.hotspots.slice(0, view.s < 0.12 ? 10 : 30)) {
+    if (!seen(h.x, h.y)) continue;
     const [sx, sy] = toScreen(h.x, h.y);
     const txt = `${h.name} · ${people(h.pop)}`;
     ctx.font = "600 10px Inter, sans-serif"; const w = ctx.measureText(txt).width + 10;
@@ -767,13 +834,15 @@ function drawLandmarks() {
     ctx.fillStyle = "#ffc58f"; ctx.fillText(txt, sx, sy + 21);
   }
   if (layersOn.homelands) {
-    ctx.strokeStyle = "rgba(255,236,190,.55)"; ctx.lineWidth = 0.9;
+    ctx.save(); clipFocus(); ctx.strokeStyle = "rgba(255,236,190,.55)"; ctx.lineWidth = 0.9;
     for (const h of PE.homelands) for (const ring of h.rings) { if (!visible(ring)) continue; ctx.beginPath(); polyline(ring, true); ctx.stroke(); }
+    ctx.restore();
     if (view.s > 0.22) { ctx.font = "italic 10px Inter, sans-serif"; ctx.fillStyle = "#ffe9bf";
-      for (const h of PE.homelands) { if (h.hexes < (view.s > 0.6 ? 1 : 12)) continue; const [sx, sy] = toScreen(h.x, h.y); ctx.fillText(h.name, sx, sy); } }
+      for (const h of PE.homelands) { if (h.hexes < (view.s > 0.6 ? 1 : 12) || !seen(h.x, h.y)) continue; const [sx, sy] = toScreen(h.x, h.y); ctx.fillText(h.name, sx, sy); } }
   }
   if (layersOn.ancestry) drawAncestry();
   if (layersOn.ebola) for (const o of PTS.ebola) {
+    if (!seen(o.x, o.y)) continue;
     const [sx, sy] = toScreen(o.x, o.y), r = 3 + Math.sqrt(o.cases || 1) / 6;
     ctx.strokeStyle = "#ff4d6d"; ctx.fillStyle = "rgba(255,77,109,.25)"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(sx, sy, Math.min(r, 30), 0, 7); ctx.fill(); ctx.stroke();
@@ -869,6 +938,7 @@ function drawPoints() {
     if (!layersOn[k]) continue;
     const st = PT_STYLE[k];
     for (const p of PTS[k]) {
+      if (!seen(p.x, p.y)) continue;
       const [sx, sy] = toScreen(p.x, p.y);
       if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
       let r = 3 + Math.min(4, view.s * 3);
@@ -883,6 +953,7 @@ function drawPoints() {
   }
   if (layersOn.wonders) {
     for (const w of PTS.wonders) {
+      if (!seen(w.x, w.y)) continue;
       const [sx, sy] = toScreen(w.x, w.y);
       if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
       const r = 4 + Math.min(4, view.s * 4);
@@ -893,11 +964,12 @@ function drawPoints() {
   }
 }
 function drawCities() {
-  const lim = view.s < 0.09 ? 30 : view.s < 0.14 ? 60 : view.s < 0.25 ? 140 : view.s < 0.5 ? 300 : 500;
+  const lim = focus ? 500 : view.s < 0.09 ? 0 : view.s < 0.14 ? 16 : view.s < 0.25 ? 90 : view.s < 0.5 ? 300 : 500;
   const occ = [];
   ctx.textAlign = "left";
   for (let k = 0; k < Math.min(lim, CITIES.length); k++) {
     const c = CITIES[k];
+    if (focus?.kind === "country" ? c.iso !== focus.iso : !seen(c.x, c.y)) continue;
     const [sx, sy] = toScreen(c.x, c.y);
     if (sx < -60 || sy < -20 || sx > W + 60 || sy > H + 20) continue;
     const label = c.name, popTxt = people(c.pop);
@@ -956,8 +1028,8 @@ function nearestWater(x, y) {
   return best;
 }
 function showWater(w) {
-  sel = null; $("#inspector").hidden = false;
-  $("#iTabs").innerHTML = "";
+  sel = null; panelIso = null; openPanel("inspector");
+  $("#iTabs").innerHTML = ""; $("#iAct").innerHTML = "";
   $("#iTitle").textContent = t(w.name);
   $("#iSub").textContent = t({ ocean: "Ocean", sea: "Sea", gulf: "Gulf", bay: "Bay", channel: "Channel", strait: "Strait", canal: "Canal" }[w.kind] || "Water body");
   $("#iBody").innerHTML = `<p style="font-size:15px;line-height:1.55">${gl(esc(t(w.about)))}</p><p class="note">${t("Name and outline: Natural Earth.")}</p>`;
@@ -992,21 +1064,24 @@ function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.a
 
 // ------------------------------------------------------------------ legend
 function renderLegend() {
-  const L = curLens;
+  const L = curLens, D0 = lensDomain(L);
   $("#lgTitle").textContent = L.name;
-  $("#lgSrc").innerHTML = (L.desc ? `<div class="lgdesc">${gl(esc(L.desc))}</div>` : "") + t("Data:") + " " + gl(esc(L.src));
-  let h = "";
-  if (L.legend === "political") h = `<div class="note">${t("Gold rings mark capital cities. The number on a city's badge counts its special districts (ports, universities, airports…).")}</div>`;
-  else if (L.legend === "blocs") h = `<div class="swatches"><div class="sw"><i style="background:#d9a441"></i><span>${t("Member of")} ${esc($("#rec").value)}</span></div><div class="sw"><i style="background:#33424a"></i><span>${t("Not a member")}</span></div></div><div class="note">${esc(META.rec_notes[$("#rec").value] || "")}</div>`;
-  else if (L.legend?.cats) h = `<div class="swatches">${Object.entries(L.legend.cats).map(([k, c]) => `<div class="sw"><i style="background:${c}"></i><span>${esc(t(k))}</span></div>`).join("")}</div>`;
+  $("#lgSrc").innerHTML = t("Data:") + " " + gl(esc(L.src));
+  let bar = "", h = L.desc ? `<div class="lgdesc">${gl(esc(L.desc))}</div>` : "";
+  const cats = c => { bar = `<div class="strip">${Object.values(c).map(v => `<i style="background:${v}"></i>`).join("")}</div>`;
+    h += `<div class="swatches">${Object.entries(c).map(([k, v]) => `<div class="sw"><i style="background:${v}"></i><span>${esc(t(k))}</span></div>`).join("")}</div>`; };
+  if (L.legend === "political") h += `<div class="note">${t("Gold rings mark capital cities. The number on a city's badge counts its special districts (ports, universities, airports…).")}</div>`;
+  else if (L.legend === "blocs") { cats({ [t("Member of") + " " + $("#rec").value]: "#d9a441", "Not a member": "#33424a" }); h += `<div class="note">${esc(META.rec_notes[$("#rec").value] || "")}</div>`; }
+  else if (L.legend?.cats) cats(L.legend.cats);
+  else if (D0.flat) bar = `<div class="flat">${D0.value == null ? t("No data for this place") : `<b style="color:var(--ink)">${fmt(D0.value, 1)}${esc(L.unit)}</b> · ${t("one figure for the whole place")}`}</div>`;
   else {
     const stops = L.ramp.map((c, k) => `${c} ${k / (L.ramp.length - 1) * 100}%`).join(",");
-    const [a, b] = L.dom, mid = L.log ? Math.sqrt(a * b) : (a + b) / 2;
-    h = `<div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ramp-l"><span>${fmt(a, 1)}</span><span>${fmt(mid, 1)}</span><span>${fmt(b, 1)}${esc(L.unit)}</span></div>
-      <div class="swatches" style="margin-top:4px"><div class="sw"><i style="background:${NODATA}"></i><span>${t("No data for this place")}</span></div></div>`;
+    const [a, b] = D0.dom, mid = L.log ? Math.sqrt(a * b) : (a + b) / 2, dp = Math.abs(b - a) < 2 ? 2 : 1;
+    bar = `<div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ramp-l"><span>${fmt(a, dp)}</span><span>${fmt(mid, dp)}</span><span>${fmt(b, dp)}${esc(L.unit)}</span></div>`;
+    h += `<div class="swatches"><div class="sw"><i style="background:${NODATA}"></i><span>${t("No data for this place")}</span></div></div>`;
   }
   if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
-  $("#lgBody").innerHTML = h;
+  $("#lgBar").innerHTML = bar; $("#lgBody").innerHTML = h;
 }
 function renderLayers() {
   const groups = {
@@ -1021,22 +1096,30 @@ function renderLayers() {
 
 // ------------------------------------------------------------------ inspector
 let iTab = "hex";
+let panelIso = null;
 function select(i, tab) {
   sel = i;
-  if (i == null) { $("#inspector").hidden = true; draw(); return; }
-  const city = cityByHex.get(i);
-  iTab = tab || (city ? "city" : iTab === "city" ? "hex" : iTab);
-  $("#inspector").hidden = false;
-  if (!$("#almanac").hidden && civ(i).iso !== almIso) openAlmanac(civ(i).iso);
-  renderInspector(); draw();
+  if (i == null) { closePanels(); draw(); return; }
+  iTab = tab || (cityByHex.get(i) ? "city" : "hex"); panelIso = civ(i).iso;
+  openPanel("inspector"); renderInspector(); reveal(HX[i], HY[i]); draw();
+}
+function openCountry(iso, tab) {
+  panelIso = iso; iTab = tab || "civ"; if (sel != null && civ(sel).iso !== iso) sel = null;
+  openPanel("inspector"); renderInspector(); draw();
 }
 function renderInspector() {
-  const i = sel, c = civ(i), r = reg(i), city = cityByHex.get(i);
-  const tabs = [["hex", t("This place")], ...(city ? [["city", t("City")]] : []), ["civ", t("Country")]];
+  const i = sel, c = i != null ? civ(i) : civByIso[panelIso], r = i != null ? reg(i) : null, city = i != null ? cityByHex.get(i) : null;
+  const tabs = [...(i != null ? [["hex", t("This place")]] : []), ...(city ? [["city", t("City")]] : []), ["civ", t("Country")], ["rank", t("Regions")], ["story", t("History")]];
+  if (!tabs.some(x => x[0] === iTab)) iTab = tabs[0][0];
+  $("#iAct").innerHTML = (focus?.iso !== c.iso || focus.kind !== "country" ? `<button class="btn" id="isoC">${tf("Isolate {p}", { p: esc(c.name) })}</button>` : "") + (city && focus?.city !== city ? `<button class="btn" id="isoT">${tf("Isolate {p}", { p: esc(city.name) })}</button>` : "");
+  if ($("#isoC")) $("#isoC").onclick = () => setFocus({ iso: c.iso });
+  if ($("#isoT")) $("#isoT").onclick = () => setFocus({ city });
   $("#iTabs").innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" aria-selected="${k === iTab}" data-t="${k}">${n}</button>`).join("");
   $("#iTabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { iTab = b.dataset.t; renderInspector(); });
   if (iTab === "city" && city) return cityView(city, c, r);
   if (iTab === "civ") return civView(c);
+  if (iTab === "rank") return rankView(c);
+  if (iTab === "story") return storyView(c.iso);
   const tn = META.terrain[HEX.t[i]], f = HEX.f[i];
   const place = cityByHex.get(i)?.name || r?.name || c.name;
   $("#iTitle").textContent = place;
@@ -1162,10 +1245,10 @@ function civView(c) {
       ${row(gl(t("Household surveys (DHS)")), Object.keys(c.dhs_surveys || {}).length ? esc([...new Set(Object.values(c.dhs_surveys))].join(", ")) : "none since 2010")}
     </dl>
     <p class="note">${gl(esc(c.pop_source || ""))}</p>
+    ${freshBlock(c)}
     ${gblock}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAlm">${t("Country facts")}</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
   $("#toAdv").onclick = () => openAdvisors(c.iso);
-  $("#toAlm").onclick = () => openAlmanac(c.iso);
   $("#toAnc").onclick = () => openAncestry();
 }
 
@@ -1176,7 +1259,7 @@ $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 const shortPub = p => String(p).replace(/\s*\(.*?\)/g, "").split(/[,;/]/)[0].trim().slice(0, 40);
 const SRC_NAME = () => Object.fromEntries(SOURCES.map(s => [s.id, s]));
 function openAdvisors(iso) {
-  iso = iso || (sel != null ? civ(sel).iso : "NGA");
+  iso = iso || hereIso() || "NGA";
   const opts = CIVS.map(c => `<option value="${c.iso}" ${c.iso === iso ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   const S = SRC_NAME();
   const c = civByIso[iso];
@@ -1184,7 +1267,7 @@ function openAdvisors(iso) {
      ${(c.briefings[a.key] || []).map(([t, s]) => `<p>${gl(esc(t))}<span class="chip" title="${esc(S[s]?.name || s)}">${gl(esc(shortPub(S[s]?.publisher || s)))}</span></p>`).join("")}</div>`).join("");
   openModal(`<header><h2>${flagImg(c.iso, 22)}${t("Advisors")}: ${esc(c.name)}</h2><select id="advCiv" aria-label="Choose civ">${opts}</select>
       <span class="sub">${t("Nine advisors brief you in plain words. The tag after each sentence names where the number comes from.")}</span></header>
-    <div class="content"><div class="council">${cards}</div></div>`, () => { $("#advCiv").onchange = e => openAdvisors(e.target.value); });
+    <div class="content">${freshBlock(c, true)}<div class="council">${cards}</div></div>`, () => { $("#advCiv").onchange = e => openAdvisors(e.target.value); });
 }
 function openWonders() {
   const kinds = {};
@@ -1267,13 +1350,13 @@ function openSources() {
       <li><b>Africa on African terms.</b> The 55 AU members are the units; AU regions, trade blocs, AfCFTA, the Ibrahim Index, Afrobarometer and national statistics offices are primary sources (${cnt("african")} African, ${cnt("international")} international, ${cnt("open-geo")} open geodata).</li>
       <li><b>One grid, one vintage.</b> Every source lands on the same 25 km equal-area hexes, population is calibrated to UN WPP 2024, and national censuses sit beside it so their gaps are visible.</li>
       <li><b>Subnational where data exists.</b> DHS by survey region, Afrobarometer by region, malaria at ~5 km, conflict by province.</li>
-      <li><b>Traceable.</b> Every source is in the ledger below, every advisor sentence cites one, no number is generated by a model, and the verifier blocks builds that break its checks.</li>
+      <li><b>Traceable.</b> Every source is in the ledger below, every advisor sentence cites one, no number is generated by a model, and the verifier blocks builds that break its checks. Figures a person saved from a web check are marked and link to their page.</li>
       <li><b>Honest about limits.</b> Sample sizes on survey data, labelled contested classifications, and a published list of blind spots.</li>
     </ul>
     <div class="sec">${t("Short forms used on this map")}</div>
     <dl class="rules" style="columns:2 280px;column-gap:24px">${Object.entries(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `<div style="break-inside:avoid"><dt>${esc(k)}</dt><dd>${esc(t(v))}</dd></div>`).join("")}</dl>
     <div class="sec">How it was built: ${META.agents.length} agents</div>
-    <p class="note" style="margin-top:0">${t("The orchestrator orders agents by what each needs and makes, runs them on a shared blackboard, and publishes only if the verifier passes.")}</p>
+    <p class="note" style="margin-top:0">${t("The orchestrator orders agents by what each needs and makes, runs them on a shared blackboard, and publishes only if the verifier passes.")} A smaller update crew (agents/update.py) refreshes official figures between builds; its log is under Data updates.</p>
     <div class="tablewrap" style="max-height:none"><table><thead><tr><th>#</th><th>${t("Agent")}</th><th>${t("Job")}</th><th>${t("Produces")}</th><th>${t("Time")}</th></tr></thead><tbody>
       ${META.agents.map((a, k) => `<tr><td class="n">${k + 1}</td><td><b>${esc(a.name)}</b></td><td style="white-space:normal">${esc(a.role)}</td><td>${esc(a.makes.join(", "))}</td><td class="n">${META.reports[a.name]?.seconds ?? "—"}s</td></tr>`).join("")}
     </tbody></table></div>
@@ -1297,7 +1380,6 @@ function openSources() {
 }
 
 // almanac
-let almIso = null;
 const EPR_HELP = { "monopoly": "rules alone", "dominant": "holds most power, with token others", "senior partner": "the bigger partner in a power-sharing government",
   "junior partner": "the smaller partner in a power-sharing government", "powerless": "not represented in national government", "discriminated": "actively excluded from power",
   "self-exclusion": "has excluded itself from the central state", "irrelevant": "not politically relevant at national level", "state collapse": "no functioning central government" };
@@ -1318,9 +1400,7 @@ function leaderList(L) {
   return `<div><b>${esc(L.office)}</b> · <span class="chip" style="margin:0">${L.count} people</span></div>
     <ol class="leaders">${L.people.map(p => `<li>${esc(p.name)}<span>${esc(p.terms.join(", "))}</span></li>`).join("")}</ol>`;
 }
-function openAlmanac(iso) {
-  iso = iso || almIso || (sel != null ? civ(sel).iso : "NGA");
-  almIso = iso; $("#almanac").hidden = false; $("#almCiv").value = iso;
+function storyView(iso) {
   const c = civByIso[iso], A = c.almanac || {}, I = A.independence, P = A.projection, Dsp = A.diaspora, G = A.groups, Lg = A.languages;
   const sec = (title, small, inner, open) => `<details class="ag" ${open ? "open" : ""}><summary>${t(title)}${small ? `<small>${small}</small>` : ""}</summary><div class="inner">${inner}</div></details>`;
   const hist = I ? `<dl class="kv">
@@ -1368,8 +1448,9 @@ function openAlmanac(iso) {
       <dl class="kv"><dt>${t("Remittances received")}</dt><dd>${c.remit_usd ? big(c.remit_usd) : "—"}${c.remit_gdp ? " · " + c.remit_gdp.toFixed(1) + "% of GDP" : ""}</dd></dl>
       <p class="note">UN DESA counts first-generation migrants (foreign-born). Wider “diaspora” figures that include descendants are much larger and are not consistently measured.</p>`
     : `<p class="note">No migrant-stock estimate.</p>`;
-  $("#almBody").innerHTML = `<div class="hero"><b>${flagImg(iso, 24)}${esc(c.name)}</b><span class="sub">${t(c.au_region + " Africa")}${I ? " · " + tf("independent since {d} from {p}", { d: esc(I.date), p: esc(I.from_power || I.power) }) : ""}</span></div>
-    ${sec("History", I ? I.date.slice(-4) : "", hist, true)}
+  $("#iTitle").innerHTML = flagImg(iso, 20) + esc(c.name);
+  $("#iSub").innerHTML = t(c.au_region + " Africa") + (I ? " · " + tf("independent since {d} from {p}", { d: esc(I.date), p: esc(I.from_power || I.power) }) : "");
+  $("#iBody").innerHTML = `${sec("History", I ? I.date.slice(-4) : "", hist, true)}
     ${sec("Leaders", `${A.heads_of_state?.count ?? 0} ${t("heads of state")}${A.heads_of_government ? " · " + A.heads_of_government.count + " " + t("heads of government") : ""}`, lead, false)}
     ${sec("Peoples & languages", `${G ? G.count + " " + t("groups") + " · " : ""}${Lg ? Lg.count + " " + t("languages") : ""}`, peoples, false)}
     ${sec("Genocides", `${(A.genocides || []).length || t("none listed")}`, gen, false)}
@@ -1381,7 +1462,7 @@ const EXP = {
   civs: { label: "Civs (55)", rows: () => CIVS, name: r => r.name, cols: {
     pop: "Population", gdp_usd: "GDP (US$)", gdp_pc_ppp: "GDP per capita PPP", growth: "GDP growth %", poverty: "Poverty %",
     elec_access: "Electricity access %", internet: "Internet %", tertiary_enrol: "Tertiary enrolment %", life_exp: "Life expectancy",
-    u5_mort: "Under-5 mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", fertility: "Fertility", pop_0_14: "Age 0–14 %",
+    u5_mort: "Under-5 mortality", infant_mort: "Infant mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", fertility: "Fertility", pop_0_14: "Age 0–14 %",
     urban_pct: "Urban %", agri_gdp: "Agriculture % GDP", manuf_gdp: "Manufacturing % GDP", resource_rents: "Resource rents % GDP",
     mil_gdp: "Military % GDP", works_2025: "Papers 2025", conflict_fatal: "Conflict deaths (12mo)", census_gap_pct: "Census vs UN %",
     power_mw_gppd: "Power plants MW", mines: "Major deposits", whs: "World Heritage", crop_pct: "Cropland %", desert_pct: "Desert %",
@@ -1389,7 +1470,7 @@ const EXP = {
     indep_year: "Independence year", leaders_hos: "Heads of state (count)", epr_groups: "Ethnic groups (EPR)", languages: "Languages",
     pop_2050: "Population 2050", pop_change_2050: "Pop. change to 2050 %", growth_fcst: "GDP growth forecast 2026–28", diaspora: "Diaspora (emigrants)", diaspora_pct: "Diaspora % of pop", remit_usd: "Remittances US$" },
   },
-  regions: { label: "Regions (859)", rows: () => REGS, name: r => `${r.name}, ${civByIso[r.iso]?.name || r.iso}`, cols: {
+  regions: { label: "Regions (859)", rows: () => focusRegions() || REGS, name: r => `${r.name}, ${civByIso[r.iso]?.name || r.iso}`, cols: {
     pop: "Population", density: "Density /km²", area_km2: "Area km²", gdp_musd: "Modelled GDP US$m", elev_m: "Elevation m",
     crop_pct: "Cropland %", forest_pct: "Forest %", desert_pct: "Desert %", built_pct: "Built-up %", power_mw: "Power MW",
     mines: "Major deposits", airports: "Airports", health_fac: "Health facilities", health_per_100k: "Facilities /100k",
@@ -1402,6 +1483,7 @@ const EXP = {
 let expState = { set: "civs", x: "gdp_pc_ppp", y: "life_exp", sort: "pop", dir: -1 };
 function openExplorer() {
   const st = expState, E = EXP[st.set];
+  EXP.regions.label = focusRegions() ? tf("Regions of {p}", { p: civByIso[focus.iso].name }) : "Regions (859)";
   if (!E.cols[st.x]) st.x = Object.keys(E.cols)[1];
   if (!E.cols[st.y]) st.y = Object.keys(E.cols)[0];
   if (!E.cols[st.sort]) st.sort = "pop";
@@ -1420,6 +1502,7 @@ function openExplorer() {
 }
 function goRow(r) {
   closeModal();
+  if (focus && expState.set === "civs" && r.iso !== focus.iso) clearFocus(true);
   if (expState.set === "civs") { const k = CIVS.indexOf(r); let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.c[i] === k && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.35); select(best, "civ"); } }
   else { let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.a[i] === r.id && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.9); select(best, "hex"); } }
 }
@@ -1476,19 +1559,14 @@ function drawTable() {
 }
 
 // ------------------------------------------------------------------ interaction
-function flyTo(x, y, s) { view.cx = x; view.cy = y; view.s = Math.max(view.s, s); draw(); }
 function resize() {
   const bh = document.querySelector(".bar").getBoundingClientRect().height;
   document.documentElement.style.setProperty("--bar-h", Math.round(bh) + "px");
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W * DPR; canvas.height = H * DPR; draw();
-}
-function fit() {
-  const sw = W / (BB[2] - BB[0]), sh = (H - 120) / (BB[3] - BB[1]);
-  view.s = Math.min(sw, sh) * 0.95; view.cx = (BB[0] + BB[2]) / 2 + (W > 900 ? 600 : 0) / view.s * 0.3; view.cy = (BB[1] + BB[3]) / 2 - 20 / view.s;
+  canvas.width = W * DPR; canvas.height = H * DPR; renderCrumb(); draw();
 }
 const pointers = new Map(); let moved = false, pinch0 = null;
-canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); moved = false; canvas.classList.add("drag"); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; } });
+canvas.addEventListener("pointerdown", e => { stopFly(); closeMenus(); canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); moved = false; canvas.classList.add("drag"); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; } });
 canvas.addEventListener("pointermove", e => {
   if (!pointers.has(e.pointerId)) { hover(e); return; }
   const p = pointers.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
@@ -1499,9 +1577,10 @@ canvas.addEventListener("pointermove", e => {
 });
 const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
   if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = hexAt(x, y);
-    if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
+    if (focus) { if (i != null && focus.mask[i]) select(i); }
+    else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
 canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+canvas.addEventListener("wheel", e => { e.preventDefault(); stopFly(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 function zoomAt(px, py, f) {
   const [wx, wy] = toWorld(px, py);
   view.s = Math.max(0.03, Math.min(6, view.s * f));
@@ -1511,7 +1590,7 @@ function hover(e) {
   const tp = $("#tip");
   if (e.pointerType !== "mouse") return;
   const [x, y] = toWorld(e.clientX, e.clientY), i = hexAt(x, y);
-  if (i == null) { tp.hidden = true; return; }
+  if (i == null || (focus && !focus.mask[i])) { tp.hidden = true; return; }
   const ct = cityByHex.get(i);
   let v = "";
   if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
@@ -1519,12 +1598,14 @@ function hover(e) {
   tp.style.left = e.clientX + 14 + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false;
 }
 canvas.addEventListener("pointerleave", () => $("#tip").hidden = true);
-window.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#modal").hidden) closeModal(); else select(null); } });
+window.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#modal").hidden) closeModal(); else if (closeMenus()) return; else if (document.body.classList.contains("panel")) select(null); else focusUp(); } });
+canvas.addEventListener("dblclick", e => { const i = hexAt(...toWorld(e.clientX, e.clientY)); if (i != null && !focus) setFocus({ iso: civ(i).iso }); });
 
 // ------------------------------------------------------------------ boot
 async function boot() {
   const get = f => fetch("data/" + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
   [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json"].map(get));
+  LIVE = await get("live.json").catch(() => null);
   N = HEX.n; D = META.spacing_km;
   HX = new Float32Array(N); HY = new Float32Array(N); keyToHex = new Map();
   BB = [Infinity, Infinity, -Infinity, -Infinity];
@@ -1537,6 +1618,7 @@ async function boot() {
   CIVS.forEach(c => civByIso[c.iso] = c);
   CITIES.forEach(c => { if (!cityByHex.has(c.h)) cityByHex.set(c.h, c); });
   for (const c of CIVS) { const im = new Image(); im.onload = draw; im.src = `flags/${c.iso}.svg`; FLAGS[c.iso] = im; }
+  if (LIVE) applyLive(LIVE);
   politicalColors(); buildBorders(); resolveCorridors();
   FORSEG = clusterSegs(LM.forests.map(f => f.ids)); HOTSEG = clusterSegs(LM.hotspots.map(h => h.ids));
   forestSet = LM.forests.flatMap(f => f.ids);
@@ -1553,39 +1635,24 @@ async function boot() {
   try { start = localStorage.getItem("afciv-lens") || start; } catch (e) { /* storage unavailable */ }
   if (!LENSES.find(l => l.id === start)) start = "terrain";
   $("#lens").value = start; curLens = LENSES.find(l => l.id === start);
-  $("#lens").onchange = e => { curLens = LENSES.find(l => l.id === e.target.value); $("#recCtl").hidden = curLens.id !== "blocs"; renderLegend(); draw(); try { localStorage.setItem("afciv-lens", curLens.id); } catch (er) { /* ignore */ } };
+  $("#lens").onchange = e => { curLens = LENSES.find(l => l.id === e.target.value); lensChanged(); try { localStorage.setItem("afciv-lens", curLens.id); } catch (er) { /* ignore */ } };
   $("#recCtl").hidden = curLens.id !== "blocs";
-  $("#rec").onchange = () => { renderLegend(); draw(); };
-  $("#places").innerHTML = [...CIVS.map(c => c.name), ...CITIES.map(c => c.name + ", " + civByIso[c.iso].name)].map(s => `<option value="${esc(s)}">`).join("");
-  $("#search").onchange = e => {
-    const v = e.target.value.toLowerCase();
-    const ct = CITIES.find(c => (c.name + ", " + civByIso[c.iso].name).toLowerCase() === v) || CITIES.find(c => c.name.toLowerCase() === v);
-    if (ct) { flyTo(ct.x, ct.y, 0.8); select(ct.h, "city"); return; }
-    const cv = CIVS.find(c => c.name.toLowerCase() === v);
-    if (cv) { expState.set = "civs"; goRow(cv); }
-  };
+  $("#rec").onchange = lensChanged;
   $("#openAdvisors").onclick = () => openAdvisors();
   $("#openWonders").onclick = openWonders;
   $("#openAncestry").onclick = () => openAncestry();
   $("#openLand").onclick = openLand;
-  $("#almCiv").innerHTML = [...CIVS].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.iso}">${esc(c.name)}</option>`).join("");
-  $("#openAlmanac").onclick = () => $("#almanac").hidden ? openAlmanac() : ($("#almanac").hidden = true);
-  $("#closeAlmanac").onclick = () => $("#almanac").hidden = true;
-  $("#almCiv").onchange = e => { openAlmanac(e.target.value); expState.set = "civs"; const k = CIVS.findIndex(c => c.iso === e.target.value); let best = -1, bp = -1; for (let i = 0; i < N; i++) if (HEX.c[i] === k && HEX.p[i] > bp) { bp = HEX.p[i]; best = i; } if (best >= 0) { flyTo(HX[best], HY[best], 0.18); sel = best; draw(); } };
-  $("#openExplorer").onclick = openExplorer;
+  $("#openAlmanac").onclick = () => openCountry(hereIso() || "NGA", "story");
+  $("#openExplorer").onclick = () => { if (focusRegions()) expState.set = "regions"; openExplorer(); };
   $("#openSources").onclick = openSources;
   const showWelcome = () => { $("#welcome").hidden = false; };
   $("#openHelp").onclick = showWelcome;
-  $("#wClose").onclick = () => { $("#welcome").hidden = true; try { localStorage.setItem("afciv-welcomed", "1"); } catch (e) { /* storage unavailable */ } };
-  let seen = false; try { seen = localStorage.getItem("afciv-welcomed") === "1"; } catch (e) { /* storage unavailable */ }
-  if (!seen) showWelcome();
+  $("#wClose").onclick = () => { $("#welcome").hidden = true; };
   // tap a short form to read its meaning (hover shows it on desktop)
   document.addEventListener("click", e => { const a = e.target.closest("abbr.g"); if (!a) return; const tp = $("#tip"); const b = a.getBoundingClientRect();
     tp.innerHTML = `<b>${esc(a.textContent)}</b>: ${esc(a.title)}`; tp.style.left = Math.min(b.left, window.innerWidth - 280) + "px"; tp.style.top = (b.bottom + 6) + "px"; tp.hidden = false;
     clearTimeout(window.__tipT); window.__tipT = setTimeout(() => { tp.hidden = true; }, 4000); });
-  $("#closeInspector").onclick = () => select(null);
-  $("#legendToggle").onclick = () => $("#legend").classList.toggle("collapsed");
-  if (window.innerWidth < 760) $("#legend").classList.add("collapsed");
+  setupShell();
   $("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
   let startLang = "en";
   try { startLang = localStorage.getItem("afciv-lang") || (navigator.language || "en").slice(0, 2); } catch (e) { /* storage unavailable */ }
@@ -1594,14 +1661,15 @@ async function boot() {
   $("#lang").onchange = e => setLang(e.target.value);
   renderLegend(); renderLayers();
   if (startLang !== "en") setLang(startLang); else applyLanguage();
-  W = window.innerWidth; H = window.innerHeight; fit(); resize();
+  W = window.innerWidth; H = window.innerHeight; resize(); fit(); draw();
   window.addEventListener("resize", resize);
-  // open on Lagos so the first frame shows a working city view
-  const lagos = CITIES.find(c => c.name === "Lagos");
-  if (lagos && window.innerWidth > 760) select(lagos.h, "city");
+  openFromHash();
   $("#loading").hidden = true;
 }
-boot().catch(err => { $("#loading").textContent = "Could not load map data: " + err.message; });
 </script>
+<script src="js/focus.js"></script>
+<script src="js/ask.js"></script>
+<script src="js/crew.js"></script>
+<script>boot().catch(err => { $("#loading").textContent = "Could not load map data: " + err.message; });</script>
 
 </body></html>

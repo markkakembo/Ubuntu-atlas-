@@ -2,3 +2,4 @@ data/hexes.json
 .DS_Store
 *.part
 __pycache__/
+agents/.cache/

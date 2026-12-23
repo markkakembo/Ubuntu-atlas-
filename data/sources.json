@@ -175,9 +175,9 @@
   "url": "https://data.malariaatlas.org/",
   "used_for": "Hex-level malaria lens (latest modelled year)",
   "license": "CC BY 3.0",
-  "retrieved": "2026-11-27",
-  "n_records": 35614,
-  "notes": "records = hexes covered"
+  "retrieved": "2026-12-23",
+  "n_records": 35676,
+  "notes": "records = hexes covered; layer rebuilt 2026-12-23 after the first build misread the raster"
  },
  {
   "id": "glottolog",
@@ -345,7 +345,7 @@
   "license": "CC BY 4.0",
   "retrieved": "2026-11-27",
   "n_records": 1993,
-  "notes": ""
+  "notes": "under-five deaths corrected 2026-12-23 (the first build held infant deaths)"
  },
  {
   "id": "wb_proj",
