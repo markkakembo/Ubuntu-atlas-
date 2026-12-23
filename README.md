@@ -18,6 +18,8 @@ python3 -m http.server 8000 --directory dist
 
 Open http://localhost:8000/. For the installable app, use localhost or HTTPS and choose **Install**. Wait for the first complete visit before going offline. The installed app uses the same explorer. It does not bundle the original hex map for offline use. The explorer is in English. The original viewer retains the existing languages.
 
+To work on the atlas with another AI tool, see the guides for [ChatGPT](docs/chatgpt.md) and [Google Antigravity](docs/antigravity.md).
+
 ## Refresh data
 
 The committed snapshots build without contacting publishers. To refresh, run `npm run refresh` with Python 3 and curl. This fetches World Bank WDI and Natural Earth, joins to the existing ISO roster and writes `data/series.json`, `data/outlines.json` and new records in `data/sources.json`. Check retrieved dates, source digests, missing observations, licences and diffs before deliberately updating the baseline with `npm run hash`. Rerun all checks. Never hand-edit observations.
