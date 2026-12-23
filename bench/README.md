@@ -79,3 +79,4 @@ The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agr
 - A figure counts as invented only if it matches nothing the tools returned. One that matches an unrelated figure by chance is missed.
 - The questions are single lookups. Rankings, regions, cities, follow-up questions and map control are not covered.
 - The runner calls the Anthropic API directly. The chat on claude.ai may use another model or settings.
+- The guide server proposed for the public site uses the same model, effort and token limit, but differs in two ways: it sends the rules as the system prompt, where the page and this runner send them as the first user message, and it passes declined questions to a fallback model, where this runner records a refusal.
