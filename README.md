@@ -50,8 +50,6 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 
 `data/hexes.json` (5.9 MB, 55,279 hexes) carries the grid itself: axial coordinates, population, elevation, terrain class, cropland and tree cover, modelled yields, and the DHS and malaria values joined to each tile. `npm run validate` checks its SHA-256. The data keeps its sources' own terms, some of which are non-commercial or academic only.
 
-`fetch-hexes.sh` is no longer needed. Its URL returns HTTP 404.
-
 ## Layout
 
 ```
