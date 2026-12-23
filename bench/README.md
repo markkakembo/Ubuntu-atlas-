@@ -50,6 +50,8 @@ export ANTHROPIC_API_KEY=...            # never commit it
 npm run bench -- --max-usd 20           # ask and score everything
 ```
 
+On GitHub, save the key as the repository secret `ANTHROPIC_API_KEY`, then start the **Guide benchmark** workflow. It runs only when started by hand and uploads the results.
+
 Set `CHROMIUM` to a browser path if the bundled one does not start. A run stops at the spending limit and continues with `--run <folder>`. `--model`, `--effort`, `--parallel`, `--kind` and `--limit` change what runs. Answers taken in parallel can be slower, so use one at a time when latency matters.
 
 `npm run bench:reference` fetches the expected answers again. That changes the benchmark: earlier runs cannot be scored against new answers, and the runner refuses to try.

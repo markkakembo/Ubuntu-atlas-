@@ -1,0 +1,39 @@
+name: Guide benchmark
+# Started by hand only, because every run spends money on the key in ANTHROPIC_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      max_usd:
+        description: Spending limit in US dollars
+        default: '20'
+      model:
+        description: A model listed in bench/models.json
+        default: claude-opus-5-6
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run bench:data
+      - run: npm run bench -- --max-usd "$MAX_USD" --model "$MODEL"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_USD: ${{ inputs.max_usd }}
+          MODEL: ${{ inputs.model }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: bench/results/

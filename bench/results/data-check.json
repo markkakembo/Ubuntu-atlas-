@@ -1,8 +1,8 @@
 {
  "what": "Every figure the guide can look up for the benchmark indicators, compared with figures fetched separately from the publishers. No language model was used.",
- "date": "2026-12-23T16:51:26.721Z",
- "commit": "299d5e6cc66c102b226863488ddb24565a5e4157",
- "uncommitted_changes": true,
+ "date": "2026-12-23T16:51:54.636Z",
+ "commit": "052cb804add654a39eba9f65bfbb36d10c857f15",
+ "uncommitted_changes": false,
  "questions_sha256": "d9c1c0a6768658049137b6806e253a3b6a319b3b34642992fd369d40c884cc82",
  "reference_sha256": "8264ee12d184ca73bf0aa548b79cc063c691449b50185971ba4db8cfa8a9de88",
  "reference_retrieved": "2026-12-23",
