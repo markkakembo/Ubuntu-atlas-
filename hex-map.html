@@ -75,6 +75,7 @@ select, input[type=search] { background: var(--panel-2); border: 1px solid var(-
 .legend h3 { margin: 0; flex: 1; font: 600 13px/1.3 var(--f-display); letter-spacing: .03em; color: var(--brass); }
 .lhd button { flex: none; background: none; border: 0; border-radius: 6px; padding: 6px; color: var(--muted); cursor: pointer; line-height: 0; }
 .lhd button:hover, .lhd button[aria-expanded=true] { color: var(--brass); background: var(--panel-2); }
+.legend .caution { font-size: 12px; line-height: 1.35; margin-top: 6px; color: var(--ink); }
 .legend .src { font-size: 11px; color: var(--muted); margin-top: 6px; }
 .ramp { height: 8px; border-radius: 3px; }
 .strip { display: flex; height: 8px; border-radius: 3px; overflow: hidden; }
@@ -1081,6 +1082,9 @@ function renderLegend() {
     h += `<div class="swatches"><div class="sw"><i style="background:${NODATA}"></i><span>${t("No data for this place")}</span></div></div>`;
   }
   if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
+  const caution = L.id === "gold" ? "National GDP shared out by population, not measured locally."
+    : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate." : "";
+  if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar; $("#lgBody").innerHTML = h;
 }
 function renderLayers() {
@@ -1633,6 +1637,8 @@ async function boot() {
   $("#rec").innerHTML = Object.keys(META.recs).map(k => `<option>${k}</option>`).join("");
   let start = "terrain";
   try { start = localStorage.getItem("afciv-lens") || start; } catch (e) { /* storage unavailable */ }
+  const asked = new URLSearchParams(location.search).get("layer");      // a link can name the layer to open
+  if (LENSES.some(l => l.id === asked)) start = asked;
   if (!LENSES.find(l => l.id === start)) start = "terrain";
   $("#lens").value = start; curLens = LENSES.find(l => l.id === start);
   $("#lens").onchange = e => { curLens = LENSES.find(l => l.id === e.target.value); lensChanged(); try { localStorage.setItem("afciv-lens", curLens.id); } catch (er) { /* ignore */ } };

@@ -89,7 +89,7 @@ On claude.ai, signed-in viewers can also ask questions (**Ask**) and run a web c
 
 ## Corrections, 23 December 2026
 
-- **Malaria** was 2 to 4 times too high (tile mean 40.5%, now 20.5%): the first build misread the raster. Rebuilt; it now averages 25.2% where independent DHS blood tests average 24.4%.
+- **Malaria** was about twice too high on average (tile mean 40.5%, now 20.5%): the first build misread the raster. Across 492 regions in 25 countries with DHS blood tests, the mean gap from the survey fell from 19.1 to 10.0 percentage points. This is a consistency check, not independent proof: the malaria model may draw on the same surveys, and ages and years differ.
 - **Under-five deaths** held the infant (under one) series for all 54 countries. Now the under-five series; the infant figures are kept as their own column.
 - **Extreme poverty** was labelled $2.15 a day; the figures are for the $3.00 line.
 

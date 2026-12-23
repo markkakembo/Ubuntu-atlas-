@@ -95,6 +95,15 @@ try {
   await page.waitForSelector('#loading',{state:'hidden'})
   console.log('Full map opened in',Date.now()-start,'ms')
   assert(page.url().endsWith('/hex-map.html'))
+  for (const [layer,start] of [['g_coverage','Missing genome'],['g_apol1_hr','Kidney-risk'],['dhs_vacc','Child vacc'],['census','Census vs']]) {
+    await page.goto(base)
+    await page.click(`.start a:has-text("${start}")`)
+    await page.waitForSelector('#loading',{state:'hidden'})
+    assert.equal(await page.inputValue('#lens'),layer)
+    assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
+    await page.screenshot({path:'test-results/'+layer+'.png'})
+  }
+  console.log('Four Start here links open their layers')
   await page.click('#openAsk')
   assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
   assert((await page.textContent('#askLog')).includes('claude.ai'))

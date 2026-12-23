@@ -24,3 +24,5 @@ Merged the country explorer (0f244a5) with the local focus, chat and update-crew
 - Unverified: the chat and web check while signed in to claude.ai, GitHub Actions, and any hosted deployment.
 
 The first GitHub Actions run (51364782395) failed: an agent test reads `data/hexes.json`, which was not in git. The owner approved adding the grid (SHA-256 037af88e..., 55,279 hexes). The explorer header now links to the full map.
+
+Added a "Start here" row that opens four map layers by link (`hex-map.html?layer=<id>`), and visible notes on the genetics and GDP tile layers saying what they do not measure. The notes are in English only. Corrected the README's malaria wording: the survey is a consistency check, not independent proof.
