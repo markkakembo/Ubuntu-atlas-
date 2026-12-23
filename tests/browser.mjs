@@ -88,8 +88,12 @@ try {
   await page.waitForSelector('#globe')
   console.log('Full map 404 recovery passed')
   await page.unroute('**/data/hexes.json')
+  // Drawing 55,279 hexes takes about 2 s on a laptop, but far longer on CI without a GPU.
+  page.setDefaultTimeout(60000)
+  const start=Date.now()
   await page.click('#fullMap')
   await page.waitForSelector('#loading',{state:'hidden'})
+  console.log('Full map opened in',Date.now()-start,'ms')
   assert(page.url().endsWith('/hex-map.html'))
   await page.click('#openAsk')
   assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
