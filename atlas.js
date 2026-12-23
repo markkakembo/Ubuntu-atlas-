@@ -12,6 +12,11 @@ function modal(title, html) {
   $('#body').innerHTML = html
   $('dialog').showModal()
 }
+// A claude.ai page runs in a frame: no install, no service worker, no direct downloads,
+// and location.href is the frame's address, not the link people share.
+const onClaude=Boolean(window.claude?.use)
+if (onClaude) $('#install').hidden=$('#share').hidden=$('#csv').hidden=true
+
 let install
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); install=e })
 $('#install').onclick = async () => {
@@ -194,11 +199,16 @@ async function init() {
     sort=type
     drawTable()
   }
+  let downloads
+  if (onClaude) window.claude.use('downloads').then(d=>{ downloads=d; $('#csv').hidden=!d }).catch(()=>{})
   $('#csv').onclick=()=>{
     const layer=series[state.layer]
+    const data=new Blob([csv(layer,countries,ledger[layer.source])],{type:'text/csv;charset=utf-8'})
+    const filename='ubuntu-atlas-'+state.layer+'.csv'
+    if (onClaude) return void downloads.save({filename,data}).catch(()=>{}) // the viewer may decline
     const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([csv(layer,countries,ledger[layer.source])],{type:'text/csv;charset=utf-8'}))
-    a.download='ubuntu-atlas-'+state.layer+'.csv'
+    a.href=URL.createObjectURL(data)
+    a.download=filename
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
@@ -220,4 +230,4 @@ init().catch(err=>{
   $('#status').hidden=false
   $('#status').textContent='Unable to load the explorer. Check your connection and reload.'
 })
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)
+if (!onClaude && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)

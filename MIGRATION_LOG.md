@@ -26,3 +26,5 @@ Merged the country explorer (0f244a5) with the local focus, chat and update-crew
 The first GitHub Actions run (51364782395) failed: an agent test reads `data/hexes.json`, which was not in git. The owner approved adding the grid (SHA-256 037af88e..., 55,279 hexes). The explorer header now links to the full map.
 
 Added a "Start here" row that opens four map layers by link (`hex-map.html?layer=<id>`), and visible notes on the genetics and GDP tile layers saying what they do not measure. The notes are in English only. Corrected the README's malaria wording: the survey is a consistency check, not independent proof.
+
+Prepared the claude.ai page. In that frame the explorer hides Install and Copy link, skips the service worker and saves CSV through the host. The full map links back to the explorer, and older place links (`#uganda`) still open the full map. Checked in a private copy: the explorer loads, a Start here link opens its layer, and the chat is switched on. Not checked: a chat answer, a CSV save, and the public page.
