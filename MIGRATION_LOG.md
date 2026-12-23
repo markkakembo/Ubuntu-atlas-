@@ -29,9 +29,9 @@ Added a "Start here" row that opens four map layers by link (`hex-map.html?layer
 
 Prepared the claude.ai page. In that frame the explorer hides Install and Copy link, skips the service worker and saves CSV through the host. The full map links back to the explorer, and older place links (`#uganda`) still open the full map. Checked in a private copy: the explorer loads, a Start here link opens its layer, and the chat is switched on. Not checked: a chat answer, a CSV save, and the public page.
 
-# Antigravity setup · 2026-12-23
+# Antigravity and ChatGPT setup · 2026-12-23
 
-Added `docs/antigravity.md` and three skills in `.agents/skills/`. Corrected the architecture section of `AGENTS.md`, which still described `index.html` as the whole application with no `package.json` and no tests. No site code, data or test changed. Not checked: loading the setup in Antigravity itself, which needs a Google sign-in.
+Added `docs/antigravity.md`, `docs/chatgpt.md` and three skills in `.agents/skills/`. Corrected the architecture section of `AGENTS.md`, which still described `index.html` as the whole application with no `package.json` and no tests. No site code, data or test changed. Codex CLI 0.180.0, signed out, put `AGENTS.md` and all three skills in the prompt it builds. Not checked: a task run in Codex, which needs a ChatGPT sign-in, or loading the setup in Antigravity, which needs a Google sign-in.
 
 # Public site · 2026-12-23
 

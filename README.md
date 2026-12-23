@@ -18,7 +18,7 @@ python3 -m http.server 8000 --directory dist
 
 Open http://localhost:8000/. For the installable app, use localhost or HTTPS and choose **Install**. Wait for the first complete visit before going offline. The installed app uses the same explorer. It does not bundle the original hex map for offline use. The explorer is in English. The original viewer retains the existing languages.
 
-To work on the atlas in Google Antigravity, see [docs/antigravity.md](docs/antigravity.md).
+To work on the atlas with another AI tool, see the guides for [ChatGPT](docs/chatgpt.md) and [Google Antigravity](docs/antigravity.md).
 
 ## Refresh data
 

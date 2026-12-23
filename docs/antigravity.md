@@ -1,6 +1,6 @@
 # Working on Ubuntu Atlas in Antigravity
 
-This repo is ready to open in Google Antigravity. Claude can keep working on it too. Checked against Google's documentation on 23 December 2026, but not yet run inside Antigravity.
+This repo is ready to open in Google Antigravity. Claude and [ChatGPT](chatgpt.md) can work on it too. Checked against Google's documentation on 23 December 2026, but not yet run inside Antigravity.
 
 ## Set up once
 
@@ -59,9 +59,9 @@ Say what you want in plain words, and name a skill if you want to be sure it is 
 | The atlas page on claude.ai, its chat and its web check | No. They run on claude.ai and are updated from there |
 | Claude's chats, memory and connected accounts | No. Put anything Antigravity needs in the task or in this repo, if it can be public |
 
-## Sharing the work with Claude
+## Sharing the work with other agents
 
-Use one agent per task. Antigravity works on `antigravity/<topic>` branches and Claude on `claude/<topic>` branches. Each opens a pull request, a person merges it, and the other agent starts from the new `main`. To have one review the other, give it the pull request link.
+Use one agent per task. Antigravity works on `antigravity/<topic>` branches, Claude on `claude/<topic>` and ChatGPT on `chatgpt/<topic>`. Each opens a pull request, a person merges it, and the next agent starts from the new `main`. To have one review another's work, give it the pull request link.
 
 ## Sources
 

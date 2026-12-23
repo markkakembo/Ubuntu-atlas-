@@ -42,10 +42,11 @@ The public site is on GitHub Pages and is published only by a manual run of the 
 
 ## Working alongside other agents
 
-Claude and Antigravity both work in this repo. Git and pull requests are the only shared state: neither can see the other's chats or memory.
+Claude, ChatGPT (Codex) and Antigravity all work in this repo. Git and pull requests are the only shared state: none of them can see another's chats or memory.
 
 - Before starting, fetch `main` and read the open pull requests. If one already covers the task or changes the same files, say so before editing.
-- Start from the latest `main` on your own branch: `antigravity/<topic>` or `claude/<topic>`. Do not push to a branch another agent made unless the human asks.
+- Start from the latest `main` on your own branch: `claude/<topic>`, `chatgpt/<topic>` or `antigravity/<topic>`. Do not push to a branch another agent made unless the human asks.
+- Follow the steps in `.agents/skills/`: `atlas-start` before the first edit of a task, `atlas-data` for any change to `data/`, and `atlas-check` when a change is ready.
 - Leave anything the next agent needs in the pull request description and the records below, not only in chat.
 - This repo is public. Keep personal details, budgets, applications and private notes out of files, commits and pull requests.
 
