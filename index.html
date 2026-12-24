@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a2229">
+  <meta name="theme-color" content="#121c22">
   <meta name="description" content="Compare access to electricity, water, sanitation, clean cooking, urban life and the internet across the African Union. Explore World Bank trends by year.">
-  <title>Ubuntu Atlas · Country explorer</title>
+  <title>Ubuntu Atlas · Trends by country</title>
   <meta property="og:title" content="Ubuntu Atlas">
   <meta property="og:description" content="Africa in published data: all 55 countries, compared year by year and mapped on a 25 km grid.">
   <meta name="claude:search" content="Map of Africa for comparing all 55 countries on electricity, internet, water, clean cooking, city living and sanitation, year by year from World Bank data. Pick two countries to compare, read the table or open the full hexagon map, which adds about 50 layers on health, people, land and genomes, and a chat. Dark map with gold and green. An atlas or data explorer.">
   <link rel="icon" href="icon.svg">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="atlas.css">
   <script>
     // Links shared before the explorer existed name a place on the full map, such as #uganda.
@@ -19,97 +22,98 @@
   </script>
   <script type="module" src="atlas.js"></script>
 </head>
-<body>
-  <header>
-    <h1><img src="icon.svg" width="42" height="42" alt="">Ubuntu Atlas</h1>
-    <nav aria-label="View"><button id="mapTab" aria-pressed="true">Map</button><button id="tableTab" aria-pressed="false">Table</button></nav>
-    <div class="actions">
-      <a href="hex-map.html" id="fullMap">Full map</a>
-      <button id="sources">Sources</button>
-      <button id="install">Install</button>
-      <button id="share">Copy link</button>
-    </div>
+<body class="trends">
+  <header class="bar">
+    <a class="brand" href="index.html" title="Ubuntu Atlas"><img src="icon.svg" width="34" height="34" alt=""><span>UBUNTU ATLAS<small>Africa, in real data · all 55 countries</small></span></a>
+    <nav class="switch" aria-label="View"><a href="hex-map.html" id="fullMap">Map</a><a href="index.html" aria-current="page">Trends</a></nav>
+    <div class="ctl lens"><label for="indicator">Show me</label><select id="indicator"></select></div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="share">Copy link</button>
+    <div class="menuwrap"><button class="btn" id="openMenu" aria-haspopup="true" aria-expanded="false">More</button>
+      <nav class="menu" id="menu" hidden aria-label="About this site">
+        <button id="sources">Sources and limits</button>
+        <button id="install">Install as an app</button>
+        <a href="checks.html">Test results</a>
+        <a href="quality.html">Data quality</a>
+        <a href="https://github.com/markkakembo/Ubuntu-atlas-">Code</a>
+        <a href="https://github.com/markkakembo/Ubuntu-atlas-#readme">Documentation</a>
+        <a href="https://github.com/markkakembo/Ubuntu-atlas-/issues">Report an error</a>
+        <p>Free and non-commercial. Each source keeps its own terms.</p>
+      </nav></div>
   </header>
-  <section class="start" aria-labelledby="startTitle">
-    <h2 id="startTitle">Start here</h2>
-    <a href="hex-map.html?layer=g_coverage">Missing genome data</a>
-    <a href="hex-map.html?layer=g_apol1_hr">Kidney-risk gene samples</a>
-    <a href="hex-map.html?layer=dhs_vacc">Child vaccination gaps</a>
-    <a href="hex-map.html?layer=census">Census vs UN counts</a>
-  </section>
   <p id="status" role="status">Loading country data…</p>
   <noscript>This atlas needs JavaScript to display the country data.</noscript>
   <main hidden>
-    <section class="world" aria-label="Country explorer">
-      <div class="heading">
-        <div>
-          <label for="indicator">Share of population</label>
-          <select id="indicator"></select>
-        </div>
-        <button id="csv">↓ CSV</button>
+    <h1 class="sr">Ubuntu Atlas: trends by country</h1>
+    <section class="start" aria-labelledby="startTitle">
+      <h2 id="startTitle">On the map</h2>
+      <a href="hex-map.html?layer=g_coverage">Missing genome data</a>
+      <a href="hex-map.html?layer=g_apol1_hr">Kidney-risk gene samples</a>
+      <a href="hex-map.html?layer=dhs_vacc">Child vaccination gaps</a>
+      <a href="hex-map.html?layer=census">Census vs UN counts</a>
+    </section>
+    <div class="views"><div class="v3dset" role="group" aria-label="Show as"><button class="btn" id="mapTab" aria-pressed="true">Countries</button><button class="btn" id="tableTab" aria-pressed="false">Table</button><button class="btn" id="csv">↓ CSV</button></div></div>
+    <div id="map">
+      <!-- The full map's grid in km, north up: see project() in logic.js -->
+      <svg id="globe" viewBox="-4200 -3750 7750 8150" role="img" aria-label="Africa by country. Use Table for all values or the country menus to select a country.">
+        <defs>
+          <pattern id="hatch" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="90" height="90" fill="#3a454b"/><path d="M0 0V90" stroke="#749393" stroke-width="28"/>
+          </pattern>
+        </defs>
+        <g id="around" aria-hidden="true"></g><g id="land"></g><g id="labels"></g>
+      </svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div id="table" hidden>
+      <input type="search" id="filter" placeholder="Find a country or ISO code" aria-label="Filter countries">
+      <div class="scroll" tabindex="0">
+        <table><caption class="sr">Select a country to open its comparison</caption>
+          <thead><tr><th><button id="sortName">Country</button></th><th>AU region</th><th><button id="sortValue">Share ↓</button></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty" hidden>No countries match this search.</p>
       </div>
-      <div id="map">
-        <svg id="globe" viewBox="-29 -41 92 81" role="img" aria-label="Africa by country. Use Table for all values or the country menus to select a country.">
-          <defs>
-            <pattern id="hatch" width="0.9" height="0.9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="1" height="1" fill="#27454c"/><path d="M0 0V1" stroke="#749393" stroke-width=".28"/>
-            </pattern>
-          </defs>
-          <g id="grid"></g><g id="land"></g><g id="labels"></g>
-        </svg>
-        <div id="tip" hidden></div>
-        <div class="legend"><div id="scale"></div><span>0%</span><span>100%</span><div><i></i> No data</div></div>
-      </div>
-      <div id="table" hidden>
-        <input type="search" id="filter" placeholder="Find a country or ISO code" aria-label="Filter countries">
-        <div class="scroll" tabindex="0">
-          <table><caption class="sr">Select a country to open its comparison</caption>
-            <thead><tr><th><button id="sortName">Country</button></th><th>AU region</th><th><button id="sortValue">Share ↓</button></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <p id="empty" hidden>No countries match this search.</p>
-        </div>
+    </div>
+    <div class="dock">
+      <div class="legend">
+        <div class="lhd"><h3 id="lgTitle"></h3></div>
+        <div class="strip" id="scale"></div>
+        <div class="ramp-l"><span>0%</span><span><i></i>No data</span><span>100%</span></div>
+        <button id="citation"></button>
+        <span id="coverage"></span>
       </div>
       <div class="timeline">
-        <button aria-label="Previous year" id="back">‹</button>
+        <button class="btn" aria-label="Previous year" id="back">‹</button>
         <output id="date" for="year"></output>
-        <button aria-label="Next year" id="next">›</button>
+        <button class="btn" aria-label="Next year" id="next">›</button>
         <div class="range">
           <input type="range" id="year" aria-label="Observation year">
           <div><span id="first"></span><span id="last"></span></div>
         </div>
       </div>
-      <footer><button id="citation"></button><span id="coverage"></span></footer>
-    </section>
-    <aside>
-      <h2>Compare countries</h2>
-      <div id="cards">
-        <div class="country" id="primary">
-          <img alt=""><select id="a" aria-label="First country"></select>
-          <strong></strong><small></small>
+    </div>
+    <aside class="inspector" aria-labelledby="compareTitle">
+      <header><h2 id="compareTitle">Compare countries</h2><div class="sub" id="compareSub"></div></header>
+      <div class="ibody" tabindex="0" role="region" aria-labelledby="compareTitle">
+        <div id="cards">
+          <div class="country" id="primary">
+            <img alt=""><select id="a" aria-label="First country"></select>
+            <strong></strong><small></small>
+          </div>
+          <div class="country" id="secondary">
+            <img alt=""><select id="b" aria-label="Second country"></select>
+            <strong></strong><small></small>
+          </div>
         </div>
-        <div class="country" id="secondary">
-          <img alt=""><select id="b" aria-label="Second country"></select>
-          <strong></strong><small></small>
-        </div>
-      </div>
-      <p id="difference" aria-live="polite"></p>
-      <div class="trend">
-        <h3>Change over time</h3>
+        <p id="difference" aria-live="polite"></p>
+        <h3 class="sec">Change over time</h3>
         <svg id="chart" viewBox="0 0 340 172" role="img"></svg>
         <details><summary>Annual values</summary><div class="scroll"><table id="annual"></table></div></details>
+        <p class="note" id="limits"></p>
       </div>
-      <p class="note" id="limits"></p>
     </aside>
   </main>
-  <nav class="about" aria-label="About this site">
-    <a href="checks.html">Test results</a>
-    <a href="quality.html">Data quality</a>
-    <a href="https://github.com/markkakembo/Ubuntu-atlas-">Code</a>
-    <a href="https://github.com/markkakembo/Ubuntu-atlas-#readme">Documentation</a>
-    <a href="https://github.com/markkakembo/Ubuntu-atlas-/issues">Report an error</a>
-    <span>Free and non-commercial. Each source keeps its own terms.</span>
-  </nav>
-  <dialog aria-labelledby="dialog-title"><form method="dialog"><button aria-label="Close">×</button></form><h2 id="dialog-title"></h2><div id="body"></div></dialog>
+  <dialog aria-labelledby="dialog-title"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2 id="dialog-title"></h2><div id="body"></div></dialog>
 </body>
 </html>

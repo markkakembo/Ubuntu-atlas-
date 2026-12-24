@@ -126,3 +126,11 @@ Added the guide server in `guide/`, switched off. Tested in Cloudflare's local r
 ### 2026-12-24 · Integrate #6 with the national lookup
 
 Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
+
+# One interface for Map and Trends · 24 December 2026
+
+Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now called Trends, on them. Trends projects its country outlines to the map's grid; all 500 cities in `data/cities.json` land within 0.2 km of their stored grid positions. Existing addresses, including `#uganda`, `?layer=` and the explorer's own shared links, are unchanged.
+
+- Build, unit, agent and browser tests passed. New browser checks compare the computed styles of both views and follow a country and figure from Trends to Map and back. Layout looked at from 320 to 1440 pixels wide.
+- No change to data, translations, or the guide's prompt and tools.
+- Unverified: physical phones, the live site and the claude.ai copy.

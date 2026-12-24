@@ -4,25 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data quality observatory · Ubuntu Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="atlas.css">
   <link rel="icon" href="icon.svg">
   <style>
-    main{display:block;max-width:1060px;padding:32px 4vw}
-    p,small{color:var(--dim)}
+    .page{max-width:1060px}
+    p,small{color:var(--muted)}
     .controls,.metrics{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}
     .controls>div{min-width:0}
     select,input{margin-top:6px}
     .metrics>div{flex:1 1 140px;border-top:1px solid var(--line);padding-top:12px}
-    strong{display:block;font-size:clamp(23px,3.6vw,34px);color:var(--mint)}
+    strong{display:block;font-size:clamp(23px,3.6vw,34px);color:var(--teal)}
     #source{background:var(--panel);padding:16px;border-radius:10px;overflow-wrap:anywhere}
     th,td{text-align:left}
-    th{font-weight:500;color:var(--dim)}
+    th{font-weight:500;color:var(--muted)}
     td:first-child{width:32%}
     .strip{display:flex;gap:2px;height:16px}
-    .strip i{flex:1;background:var(--mint);border-radius:1px}
-    .strip .gap{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--gold) 3px 4px)}
-    .selected{outline:1px solid var(--text);outline-offset:1px}
-    .missing{color:var(--gold)}
+    .strip i{flex:1;background:var(--teal);border-radius:1px}
+    .strip .gap{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--brass) 3px 4px)}
+    .selected{outline:1px solid var(--ink);outline-offset:1px}
+    .missing{color:var(--brass)}
     @media(max-width:620px){
       .history{display:none}
       td,th{padding:10px 3px;font-size:13px;overflow-wrap:anywhere}
@@ -35,8 +38,12 @@
   <script type="module" src="quality.js"></script>
 </head>
 <body>
-  <header><a href="index.html">← Ubuntu Atlas</a><a href="checks.html">Release checks</a></header>
-  <main>
+  <header class="bar">
+    <a class="brand" href="index.html" title="Ubuntu Atlas"><img src="icon.svg" width="34" height="34" alt=""><span>UBUNTU ATLAS<small>Africa, in real data · all 55 countries</small></span></a>
+    <nav class="switch" aria-label="View"><a href="hex-map.html" id="fullMap">Map</a><a href="index.html">Trends</a></nav>
+    <div class="spacer"></div><a class="btn" href="checks.html">Test results</a>
+  </header>
+  <main class="page">
     <h1>Data quality observatory</h1>
     <p>Which AU members have a national observation for the year you need? Coverage measures availability only. A reported zero counts. Local estimates and AI answers are outside this report.</p>
     <p id="status" role="status">Loading national series…</p>
@@ -52,7 +59,7 @@
       </div>
       <p id="source"><a id="publisher"></a><br><span id="details"></span></p>
       <h2>Country records</h2>
-      <p>Latest shows the last year available anywhere in this snapshot. Select a country to open the explorer at the chosen year.</p>
+      <p>Latest shows the last year available anywhere in this snapshot. Select a country to open Trends at the chosen year.</p>
       <div class="controls">
         <div><label for="search">Country or ISO code</label><input type="search" id="search"></div>
         <div><label for="filter">Show</label><select id="filter"><option value="all">All countries</option><option value="missing">Missing in selected year</option><option value="none">No years available</option></select></div>

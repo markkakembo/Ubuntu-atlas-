@@ -20,3 +20,5 @@
 - 135 coastal tiles in `data/hexes.json` have elevations below zero because the average includes the sea floor. The tile panel shows them as they are. Correct them where the grid is built, not by hand.
 - Translate the labels of the minerals filter and the 3D view after the baseline. In 3D, routes are drawn but cannot be tapped, and are hidden while the land is cut. Outlines of rivers, lakes, forests and rifts are not drawn; river tiles keep their blue tint.
 - The guide has no tool for routes or news outlets, though the map shows both. The benchmark asks about them and expects the guide to say it cannot look them up. Left alone until the first run is recorded.
+- Trends is in English only, and so are the words Map, Trends, Test results and Data quality on the map. Add them to `i18n/` when the benchmark baseline is recorded, because translations are part of its freeze.
+- Only electricity and internet use carry over between the views, because only those map layers show the same World Bank series. Compare in the map's More menu overlaps with Compare countries in Trends.

@@ -35,6 +35,7 @@ try {
   await page.waitForSelector('main')
   await page.evaluate(async()=>{ await navigator.serviceWorker.ready })
   assert.equal(await page.locator('#land path').count(),55)
+  await page.waitForSelector('#around text',{state:'attached'})
   mkdirSync('test-results',{recursive:true})
   for (const [width,height] of [[390,844],[1280,800],[1920,1080]]) {
     await page.setViewportSize({width,height})
@@ -100,6 +101,7 @@ try {
   // Drawing 55,279 hexes takes about 2 s on a laptop, but far longer on CI without a GPU.
   page.setDefaultTimeout(60000)
   const start=Date.now()
+  assert.equal(await page.getAttribute('#fullMap','href'),'hex-map.html') // nothing picked, nothing isolated
   await page.click('#fullMap')
   await page.waitForSelector('#loading',{state:'hidden'})
   note('Full map opened in '+((Date.now()-start)/1000).toFixed(1)+' s on a machine with no graphics card')
@@ -112,7 +114,26 @@ try {
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
-  note('Four Start here links open their layers')
+  note('Four links from Trends open their layers on the Map')
+  await page.goto(base)
+  await page.selectOption('#indicator','internet')
+  await page.selectOption('#a','CIV')
+  await page.click('#fullMap')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  assert(page.url().endsWith('/hex-map.html?layer=internet#cote-d-ivoire'),page.url())
+  assert.equal(await page.evaluate(()=>focus.iso),'CIV')
+  assert.equal(await page.inputValue('#lens'),'internet')
+  await page.click('#toTrends')
+  await page.waitForSelector('#globe')
+  assert.equal(await page.inputValue('#a'),'CIV')
+  assert.equal(await page.inputValue('#indicator'),'internet')
+  const styles=()=>page.evaluate(()=>[getComputedStyle(document.body).backgroundColor,...['.bar','.brand','.switch','.btn.primary','.legend'].map(s=>{
+    const c=getComputedStyle(document.querySelector(s)); return [s,c.color,c.backgroundColor,c.fontFamily,c.fontSize,c.borderRadius,c.borderColor].join() })])
+  const trendsLook=await styles()
+  await page.goto(base+'hex-map.html')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  assert.deepEqual(await styles(),trendsLook)
+  note('Map and Trends look alike, and the country and figure carry over both ways')
   const news=read('data/news.json').countries
   const panels=await page.evaluate(()=>{
     const text=()=>document.querySelector('#iBody .news').textContent
@@ -290,7 +311,8 @@ try {
   assert(await framed.isHidden('#install') && await framed.isHidden('#share'))
   note('claude.ai version hides what its frame blocks')
   await page.goto(base)
-  await page.click('.about a')
+  await page.click('#openMenu')
+  await page.click('#menu a')
   await page.waitForSelector('#results:not(:empty)')
   assert.equal(new URL(page.url()).pathname,'/Ubuntu-atlas-/checks.html')
   note('Test results page opens')

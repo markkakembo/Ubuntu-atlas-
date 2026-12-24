@@ -101,3 +101,7 @@ The owner asked for the criteria to grow with the atlas, before any model had be
 ### 2026-12-24 · Free national lookup on Pages
 
 Use the existing national record reader in Ask when neither a sampler nor a server is available. English shortcuts and menus avoid model calls and expose the record year, publisher and unit. Decline unsupported queries, including local estimates. Keep the optional Worker from #6 disabled. Any future activation requires separate review. Refresh the guide prompt and benchmark hashes to include current tool metadata and mineral search. Keep the local pilot reproducible at its original commit.
+
+## One interface, two views · 24 December 2026
+
+The country explorer was split off on 12 December because the hex grid could not be downloaded and nothing opened without it. It got its own style. The grid returned on 23 December, so that reason is gone. Keep two files, because Trends opens without the 5.9 MB grid and works offline, but make them one interface: the map's look, one `shell.css`, one top bar with a Map | Trends switch, and the same projection and colour ramp. The map's look was chosen because it has about 60 layers and 11 languages built on it. Alternatives: only restyle the explorer, which would drift again; or add years to the hex map and drop the explorer, which loses the fast and offline start. Reconsider merging the files if the map can open without waiting for the grid.

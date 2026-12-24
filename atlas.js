@@ -1,4 +1,4 @@
-import { palette, shade, format, selection, csv, trendPath } from './logic.js'
+import { palette, shade, format, selection, csv, trendPath, project, slug } from './logic.js'
 
 const $ = selector => document.querySelector(selector)
 const escape = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -17,6 +17,12 @@ function modal(title, html) {
 const onClaude=Boolean(window.claude?.use)
 if (onClaude) $('#install').hidden=$('#share').hidden=$('#csv').hidden=true
 
+const menu = open => { $('#menu').hidden=!open; $('#openMenu').setAttribute('aria-expanded',String(open)) }
+$('#openMenu').onclick = () => menu($('#menu').hidden)
+$('#menu').onclick = e => { if (e.target.closest('button,a')) menu(false) }
+addEventListener('pointerdown', e => { if (!e.target.closest('.menuwrap')) menu(false) })
+addEventListener('keydown', e => { if (e.key==='Escape' && !$('#menu').hidden) { menu(false); $('#openMenu').focus() } })
+
 let install
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); install=e })
 $('#install').onclick = async () => {
@@ -26,7 +32,7 @@ $('#install').onclick = async () => {
     await prompt.prompt()
     return
   }
-  modal('Install Ubuntu Atlas', '<p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. In Chrome or Edge, open the browser menu and choose Install or Add to Home screen if offered.</p><p>Use HTTPS or localhost. After a complete first visit, the country explorer works offline. External source links and the original hex map require a connection.</p>')
+  modal('Install Ubuntu Atlas', '<p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. In Chrome or Edge, open the browser menu and choose Install or Add to Home screen if offered.</p><p>Use HTTPS or localhost. After a complete first visit, Trends works offline. External source links and the Map view require a connection.</p>')
 }
 $('#share').onclick = async () => {
   try {
@@ -47,6 +53,9 @@ async function init() {
   const country = Object.fromEntries(countries.map(c=>[c.iso,c]))
   const ledger = Object.fromEntries(sources.map(s=>[s.id,s]))
   const state = selection(location.search,series,codes)
+  // Take a country to the Map only once someone has picked one, here or on the Map (whose link has no view).
+  const asked = new URLSearchParams(location.search)
+  let picked = asked.has('a') && !asked.has('view'), pickedLayer = asked.has('layer') && !asked.has('view')
   const {polygons} = outlines
   const value = iso => series[state.layer].values[iso][state.year]
   const name = iso => escape(country[iso].name)
@@ -55,10 +64,9 @@ async function init() {
   for (const [id,l] of Object.entries(series)) $('#indicator').add(new Option(l.label,id))
   for (const c of countries) for (const slot of ['a','b']) $('#'+slot).add(new Option(c.name,c.iso))
   $('#scale').innerHTML=palette.map(fill=>`<i style="background:${fill}"></i>`).join('')
-  $('#grid').innerHTML=Array.from({length:9},(_,i)=>`<path d="M${i*10-20} -40v80M-29 ${i*10-40}h92" stroke="#82b6b9" opacity=".15" stroke-width=".1" stroke-dasharray=".55 .65"/>`).join('')
   const centers={}
   for (const [iso,parts] of Object.entries(polygons)) {
-    const paths=parts.flat().map(ring=>'M'+ring.map(([x,y])=>x+' '+(-y)).join('L')+'Z')
+    const paths=parts.flat().map(ring=>'M'+ring.map(([x,y])=>project(x,y)).map(([x,y])=>x.toFixed(1)+' '+(-y).toFixed(1)).join('L')+'Z')
     const el=document.createElementNS('http://www.w3.org/2000/svg','path')
     el.setAttribute('d',paths.join(''))
     el.setAttribute('fill-rule','evenodd')
@@ -66,15 +74,33 @@ async function init() {
     $('#land').append(el)
     const mainland=parts.map(rings=>rings[0]).sort((a,b)=>b.length-a.length)[0]
     centers[iso]=[0,1].map(i=>{
-      const points=mainland.map(p=>p[i])
+      const points=mainland.map(p=>project(...p)[i])
       return (Math.min(...points)+Math.max(...points))/2*(i===1?-1:1)
     })
   }
-  const color = slot => slot==='a'?'#ffcb75':'#6ee4cc'
+  // Labels keep one size on screen, whatever the map's scale.
+  const globe=$('#globe')
+  const size=()=>{
+    const {width,height}=globe.getBoundingClientRect(), {width:w,height:h}=globe.viewBox.baseVal
+    if (width) globe.style.setProperty('--px',Math.max(w/width,h/height)+'px')
+  }
+  new ResizeObserver(size).observe(globe)
+  // The bar wraps to two rows on a phone. What sits below it starts where it ends.
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--bar-h',Math.round($('.bar').getBoundingClientRect().height)+'px')).observe($('.bar'))
+  // The seas and neighbouring lands of the full map, once the figures are up.
+  get('landmarks').then(({water,neighbours})=>{
+    const line=ring=>{ let d=''; for (let i=0;i<ring.length;i+=2) d+=(i?'L':'M')+ring[i]+' '+-ring[i+1]; return d+'Z' }
+    const text=(c,kind,name)=>`<text class="${kind}" x="${c.x}" y="${-c.y}">${escape(name)}</text>`
+    $('#around').innerHTML=neighbours.countries.map(c=>`<path d="${c.rings.map(line).join('')}"/>`).join('')+
+      water.filter(w=>w.kind==='ocean').map(w=>text(w,'ocean',w.name.toUpperCase())).join('')+
+      water.filter(w=>w.kind!=='ocean' && w.rank<=1).map(w=>text(w,'sea',w.name)).join('')
+  }).catch(()=>{})
+  const color = slot => slot==='a'?'#d9a441':'#5cc0b4'
   function choose(slot,iso) {
     const other=slot==='a'?'b':'a'
     if (iso===state[other]) state[other]=state[slot]
     state[slot]=iso
+    if (slot==='a') picked=true
     $('#tip').hidden=true
     render()
   }
@@ -94,9 +120,11 @@ async function init() {
     $('#labels').innerHTML=['a','b'].map((slot,i)=>{
       const iso=state[slot], [x,y]=centers[iso]
       const path=$('#land [data-iso="'+iso+'"]').getAttribute('d')
-      return `<path d="${path}" fill="none" stroke="${color(slot)}" stroke-width=".38"/>
-        <circle cx="${x}" cy="${y}" r=".65" fill="${color(slot)}" stroke="#112a2d" stroke-width=".24"/>
-        <text x="${x}" y="${y+(i?2.8:-1.4)}">${iso}</text>`
+      // The northern country's label goes above its dot, so that neighbours do not cover each other.
+      const above=y<centers[state[i?'a':'b']][1] || (y===centers[state[i?'a':'b']][1] && !i)
+      return `<path d="${path}" stroke="${color(slot)}"/>
+        <circle cx="${x}" cy="${y}" fill="${color(slot)}"/>
+        <text x="${x}" y="${y}" dy="${above?'-.8em':'1.6em'}">${name(iso)}</text>`
     }).join('')
   }
   function drawTable() {
@@ -127,6 +155,7 @@ async function init() {
       card.querySelector('img').src='flags/'+iso+'.svg'
       card.querySelector('strong').textContent=format(value(iso))
       card.querySelector('small').textContent=country[iso].region+' Africa'
+      card.querySelector('strong').classList.toggle('none',value(iso)==null)
     }
     const gap = Math.abs(value(a)-value(b)).toFixed(1)
     $('#difference').textContent=value(a)==null || value(b)==null
@@ -138,10 +167,10 @@ async function init() {
     chart.setAttribute('aria-label',layer.label+' over time for '+country[a].name+' and '+country[b].name+'. See annual values below.')
     chart.innerHTML=[0,25,50,75,100].map(v=>`
       <text x="0" y="${y(v)+4}">${v}%</text>
-      <path d="M36 ${y(v)}H329" stroke="#305057"/>`).join('')+
-      `<path stroke="#abc2c0" stroke-dasharray="3 3" d="M${x(year)} 10V146"/>`+
+      <path d="M36 ${y(v)}H329" stroke="#2c3f48"/>`).join('')+
+      `<path stroke="#9fb0b4" stroke-dasharray="3 3" d="M${x(year)} 10V146"/>`+
       years.filter(yr=>yr%5===0 && yr<=years.at(-1)-3 || yr===years.at(-1)).map(yr=>
-        `<text x="${x(yr)}" y="166" text-anchor="middle">${yr}</text>`).join('')+
+        `<text x="${x(yr)}" y="166" text-anchor="${yr===years.at(-1)?'end':'middle'}">${yr}</text>`).join('')+
       ['a','b'].map(slot=>{
         const iso=state[slot],row=values[iso]
         return `<path d="${trendPath(row,years,x,y)}" fill="none" stroke="${color(slot)}" stroke-width="2.2"/>`+
@@ -157,6 +186,11 @@ async function init() {
     const {layer:key,year,view}=state
     const layer=series[key],src=ledger[layer.source],years=layer.years
     $('#indicator').value=key
+    $('#lgTitle').textContent=layer.label
+    $('#compareSub').textContent='Share of population · '+year
+    const there=new URLSearchParams(), same={electricity:'electric',internet:'internet'}[key] // the same figure on the Map
+    if (pickedLayer && same) there.set('layer',same)
+    $('#fullMap').href='hex-map.html'+(there.size?'?'+there:'')+(picked?'#'+slug(country[state.a].name):'')
     $('#year').min=years[0]
     $('#year').max=years.at(-1)
     $('#year').value=year
@@ -182,6 +216,7 @@ async function init() {
   for (const view of ['map','table']) $('#'+view+'Tab').onclick=()=>{state.view=view;render()}
   $('#indicator').onchange=e=>{
     state.layer=e.target.value
+    pickedLayer=true
     const years=series[state.layer].years
     if (!years.includes(state.year)) state.year=years.at(-1)
     render()
@@ -219,7 +254,7 @@ async function init() {
       return `<h3>${escape(s.publisher)}</h3><p><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.name)}</a><br>${escape(s.license)} · Retrieved ${escape(s.retrieved)}</p><p>${escape(s.notes)}</p>`
     }
     modal('Sources & limits',section(layer.source)+section(outlines.source)+section('au')+section('flags')+
-      '<p><a href="data/sources.json">Full source ledger</a></p><h3>Full map</h3><p>The full map uses a 25 km grid. Its GDP tiles are national totals shared out by population, not local measurements. Country figures do not describe individual locations. <a href="hex-map.html">Open full map</a></p>')
+      '<p><a href="data/sources.json">Full source ledger</a></p><h3>Map view</h3><p>The Map view uses a 25 km grid. Its GDP tiles are national totals shared out by population, not local measurements. Country figures do not describe individual locations. <a href="hex-map.html">Open the Map</a></p>')
   }
   $('#status').hidden=true
   $('main').hidden=false
@@ -228,6 +263,6 @@ async function init() {
 init().catch(err=>{
   console.error(err)
   $('#status').hidden=false
-  $('#status').textContent='Unable to load the explorer. Check your connection and reload.'
+  $('#status').textContent='Unable to load the country data. Check your connection and reload.'
 })
 if (!onClaude && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)
