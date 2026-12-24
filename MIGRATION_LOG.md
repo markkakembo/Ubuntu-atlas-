@@ -65,3 +65,12 @@ Added an Elections group to the full map (president's first-round vote, winning 
 - Also withheld: Ghana's turnout (since updated), Libya's 2014 turnout (round-number estimates), Guinea-Bissau's turnout, Rwanda's vote count (it does not match its own percentage) and Tanzania's seats (more won than at stake).
 - ElectionGuide and V-Dem agree within 0.5 points except for Algeria (84.30 and 94.65) and Namibia (58.07 and 57.00), apart from the withheld Rwanda. Algeria's page links to the official gazette. ElectionGuide is used for both.
 - Not checked: each figure against its electoral commission. 11 presidential results link to one. ElectionGuide does not name it on the other pages.
+
+# Rail, sea and air routes · 2026-12-24
+
+Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.
+
+- Four Eurostat figures were fetched again one at a time and matched: Paris CDG to Algiers 2024 (1,346,914 seats), Lisbon to Luanda 2024 (644,266), Istanbul to Cairo 2024 (874,957) and Rome to Tripoli 2010 (292,410).
+- Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
+- The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
+- Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.

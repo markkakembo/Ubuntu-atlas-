@@ -9,11 +9,12 @@ export function load() {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
     outlines: read('data/outlines.json'), elections: read('data/elections.json'),
+    routes: read('data/routes.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, elections, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, routes, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -86,6 +87,31 @@ export function validate({ countries, meta, sources, series, outlines, elections
     if (v) assert(share(v.value) && (!v.cast || Math.abs(100 * v.cast / v.registered - v.value) < 0.01), 'Election turnout ' + iso)
   }
   for (const id of elections.sources) assert.equal(cite(id).n_records, counted[id], 'Election records ' + id)
+  const { rail, ferries, lanes, ports, sailing, airports, air } = routes
+  const path = c => c.length >= 4 && c.length % 2 === 0 && c.every(Number.isFinite)
+  const known = list => list.every(iso => codes.includes(iso))
+  for (const r of rail) {
+    assert(known([r.iso]) && ['open', 'closed', 'building', 'planned', 'unknown'].includes(r.s), 'Railway ' + r.n)
+    assert(r.km >= 0 && r.c.length && r.c.every(path), 'Railway path ' + r.n)
+  }
+  for (const f of ferries) assert(f.iso.length && known(f.iso) && f.km >= 3 && path(f.c), 'Ferry ' + f.n)
+  for (const s of sailing) assert(s.iso.length && known(s.iso) && s.y > 1600 && s.y < 1900 && path(s.c), 'Logbook ' + s.ship)
+  for (const p of ports) assert(known([p.iso]) && [p.tons, p.calls].every(v => v === null || v > 0), 'Port ' + p.n)
+  assert(lanes.every(path), 'Shipping lane')
+  const flown = new Set()
+  for (const r of air) {
+    const ends = [airports[r.a], airports[r.b]], pair = r.a + '-' + r.b
+    assert(ends.every(Boolean) && ends.some(e => codes.includes(e[4])) && !flown.has(pair) && path(r.c), 'Flight ' + pair)
+    flown.add(pair)
+    assert(r.src === 'openflights' ? r.seats === null : r.seats > 0, 'Flight seats ' + pair)
+    // Only Eurostat reports every year, so only it can show that a flight still runs or has ended.
+    assert(r.s === 'dated' ? r.year < routes.air_latest : r.src === 'eurostat' && (r.s === 'open') === (r.year === routes.air_latest), 'Flight status ' + pair)
+  }
+  const from = src => [...rail, ...air].filter(r => r.src === src).length
+  assert.deepEqual(Object.keys(routes.countries).sort(), codes, 'Route totals ISO mismatch')
+  for (const [id, n] of Object.entries({ afts: from('afts') + ports.length + lanes.length, osm_overture: from('osm') + ferries.length,
+    eurostat_air: from('eurostat'), openflights: from('openflights'), cliwoc: sailing.length,
+    wdi_transport: Object.values(routes.countries).reduce((a, c) => a + Object.keys(c).length, 0) })) assert.equal(cite(id).n_records, n, 'Route records ' + id)
   return warnings
 }
 

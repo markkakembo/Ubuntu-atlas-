@@ -39,6 +39,14 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
 - **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
 
-## Election results · 24 December 2026
+# Election results · 24 December 2026
 
 ElectionGuide comes first because IFES takes results from election authorities and other official sources, and it lists candidates and votes. Its policy allows non-commercial use with credit. The script reads only pages its robots file allows, two at a time with a pause. IPU Parline supplies seats. Where ElectionGuide lacks the final result, seven countries' figures are read by the script from the document their election commission or constitutional court published. A document is used only if its candidates add up to the valid votes and every printed percentage fits. V-Dem fills presidents and turnout only where both are empty, and is labelled, because it can hold provisional results. A figure known to differ from the final result is blanked in the script with the reason and a link, and is never replaced by hand. The latest election is always shown, even without a result, so an older one cannot pass as current. The map compares first-round shares; the country panel shows the deciding round. Revisit if ElectionGuide grants API access, which would replace page reading.
+
+# Rail, sea and air routes · 2026-12-24
+
+- **Three switches on the full map, off by default**, instead of a "Show me" map: routes are lines that belong on top of any map. `data/routes.json` loads after the map is ready, so a failure there does not stop the map.
+- **"In use" needs more than volunteer mapping.** Railway status comes from the African Transport Systems Database. A line that only OpenStreetMap shows as running is "not confirmed", because it also maps Libyan lines with no known service. This leaves some lines that have really opened, such as Tanzania's new Dar es Salaam railway, as "not confirmed". A second open source for openings would change this.
+- **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
+- **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
+- The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.

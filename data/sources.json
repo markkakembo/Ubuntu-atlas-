@@ -675,5 +675,82 @@
   "n_records": 2,
   "sha256": "f6a4ecb61dbd3672d66945d1b2f319ed3cc6ca5b06893f63885de9218919e4ed",
   "notes": "The document gives shares of all votes cast. The atlas divides by valid votes, as for every other country. Digest covers every file read."
+ },
+ {
+  "id": "afts",
+  "name": "The African Transport Systems Database",
+  "publisher": "Colombo and others, University of Oxford and University of Southampton",
+  "kind": "international",
+  "url": "https://zenodo.org/records/17861120",
+  "used_for": "Routes: railways, shipping lanes, seaports and 2019 airline seats",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 2320,
+  "notes": "Railway lines by status, gauge and use. Seaport figures come from IMF PortWatch, 2019 to 2024. Airline seats come from the World Bank's Global Airports data for 2019. Shipping lanes are modelled, not ship tracks.",
+  "sha256": "1a3291c1a9b2ca6792940b7e6eecdc17ebc659264fe6b0919f404f3c545e6386"
+ },
+ {
+  "id": "osm_overture",
+  "name": "OpenStreetMap railways and ferries, Overture Maps release 2026-12-16.0",
+  "publisher": "OpenStreetMap contributors, through the Overture Maps Foundation",
+  "kind": "international",
+  "url": "https://docs.overturemaps.org/guides/transportation/",
+  "used_for": "Routes: ferry lines, railways missing from the database above, and a newer check on its line status",
+  "license": "ODbL 1.0",
+  "retrieved": "2026-12-24",
+  "n_records": 686,
+  "notes": "Mapped by volunteers. Trams, yards, sidings and ferries under 3 km are left out."
+ },
+ {
+  "id": "eurostat_air",
+  "name": "Air passenger transport routes: passenger seats available (avia_par)",
+  "publisher": "Eurostat",
+  "kind": "international",
+  "url": "https://ec.europa.eu/eurostat/web/transport/information-data/air-transport",
+  "used_for": "Routes: yearly seats between Africa and Europe",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 734,
+  "notes": "Seats in both directions, 1993 to 2024, for the main airports of each reporting country. The United Kingdom's figures end in 2019. A route that drops below the reporting size can look closed.",
+  "sha256": "ea89f8bdf6c8c145dafb926e63cdb1e1a7e0f6a70f14a7d7b67794fe9d1828b9"
+ },
+ {
+  "id": "openflights",
+  "name": "OpenFlights route and airport tables",
+  "publisher": "OpenFlights",
+  "kind": "international",
+  "url": "https://openflights.org/data.php",
+  "used_for": "Routes: flights listed in 2014, and airport names and positions",
+  "license": "ODbL 1.0",
+  "retrieved": "2026-12-24",
+  "n_records": 803,
+  "notes": "The route table has not been updated since June 2014. Codeshares are left out.",
+  "sha256": "2c0d81cc9f6cd2c560e4a0dfd4e2f66e45d5ccb8793aa9a80b6c1956734e256c"
+ },
+ {
+  "id": "cliwoc",
+  "name": "Ships' logbook passages, 1662 to 1854 (CLIWOC 2.1, cut into passages by T. Hotham)",
+  "publisher": "CLIWOC project; Tristan Hotham",
+  "kind": "international",
+  "url": "https://zenodo.org/records/24136613",
+  "used_for": "Routes: former sailing-ship routes",
+  "license": "CC BY 4.0; CLIWOC 2.1 CC BY 3.0",
+  "retrieved": "2026-12-24",
+  "n_records": 1191,
+  "notes": "British, Dutch, Spanish and French logbooks that survived, mostly naval. A sample, not all sailings.",
+  "sha256": "f8556e753b4c1b71f8b88fc49a0cad2d7379b4a843544d471264bc8c1f022e28"
+ },
+ {
+  "id": "wdi_transport",
+  "name": "Rail, container port and air transport totals",
+  "publisher": "World Bank",
+  "kind": "international",
+  "url": "https://data.worldbank.org/topic/infrastructure",
+  "used_for": "Routes: national rail, port and air totals",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 229,
+  "notes": "World Development Indicators: IS.RRS.TOTL.KM, IS.RRS.GOOD.MT.K6, IS.RRS.PASG.KM, IS.SHP.GOOD.TU, IS.AIR.PSGR, IS.AIR.GOOD.MT.K1. Latest year reported by each country.",
+  "sha256": "c92666ab5d90b5e7f36e53009997219b3308981390251f13348ad9e4315796e0"
  }
 ]
