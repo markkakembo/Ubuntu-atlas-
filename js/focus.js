@@ -238,7 +238,7 @@ function busiest(ok) { let best = -1, bp = -1; for (let i = 0; i < N; i++) if (H
 // ------------------------------------------------------------------ camera
 function insets() {
   const wide = W > 760, open = document.body.classList.contains("panel");
-  return { l: 16, r: wide && open ? 388 : 16, t: (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 56) + (focus ? $("#crumb").offsetHeight + 18 : 14), b: !wide && open ? H * .48 + 16 : !wide ? 90 : focus ? 84 : 24 };
+  return { l: 16, r: wide && open ? 388 : 16, t: (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 56) + (focus ? $("#crumb").offsetHeight + 18 : 14) + (relief && !wide ? $(".views").offsetHeight : 0), b: !wide && open ? H * .48 + 16 : !wide ? 90 : focus ? 84 : 24 };
 }
 let flight = 0;
 function stopFly() { cancelAnimationFrame(flight); flight = 0; }

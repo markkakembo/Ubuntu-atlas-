@@ -102,6 +102,7 @@ function mineralBlock(i) {
 }
 
 // ------------------------------------------------------------------ filter, shown in the legend while the layer is on
+let minMore = null;                   // whether the options are open; at first, only on wide screens
 function renderMinerals() {
   const box = $("#minBox");
   $("#minBtn").setAttribute("aria-pressed", String(layersOn.mines));
@@ -115,12 +116,13 @@ function renderMinerals() {
   const size = g => on.filter(p => p.found.some(m => mineralGroup(m) === g)).length;
   const all = shownMinerals(), here = focus ? (focus.city?.name || civByIso[focus.iso].name) : t("Africa");
   const mark = { deposits: `<path d="M6 1l5 5-5 5-5-5z" fill="currentColor"/>`, mines: `<path d="M2 2h8v8H2z" fill="currentColor"/>`, exploration: `<path d="M6 1.5L10.5 6 6 10.5 1.5 6z" fill="none" stroke="currentColor" stroke-width="1.6"/>` };
-  box.innerHTML = `<div class="kinds">${Object.entries(MIN_KINDS).map(([k, name]) => `<label><input type="checkbox" data-kind="${k}" ${minKinds[k] ? "checked" : ""}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">${mark[k]}</svg>${t(name)}</label>`).join("")}</div>
-    <select id="minSel" aria-label="${t("Which mineral")}">${opt("all", "All minerals", on.length)}${MIN_COUNT[minPick] || minPick === "all" || minPick.startsWith("g:") ? "" : opt(minPick, minPick, 0)}${Object.entries(MIN_GROUPS).map(([g, [name]]) => {
+  box.innerHTML = `<select id="minSel" aria-label="${t("Which mineral")}">${opt("all", "All minerals", on.length)}${MIN_COUNT[minPick] || minPick === "all" || minPick.startsWith("g:") ? "" : opt(minPick, minPick, 0)}${Object.entries(MIN_GROUPS).map(([g, [name]]) => {
       const list = inGroup(g);
       return `<optgroup label="${esc(t(name))}">${opt("g:" + g, name + ": all", size(g))}${list.map(m => opt(m, m, MIN_COUNT[m])).join("")}</optgroup>`; }).join("")}</select>
-    ${minPick === "all" ? `<details ${W > 760 ? "open" : ""}><summary>${t("Colours")}</summary><div class="swatches">${Object.values(MIN_GROUPS).map(([name, c]) => `<div class="sw"><i style="background:${c}"></i><span>${esc(t(name))}</span></div>`).join("")}</div></details>` : ""}
-    <p class="note" id="minNote"><b>${fmt(all.length)}</b> ${t("in")} ${esc(here)}. ${t("Tap one for details.")} ${t("USGS lists to 2018; later finds are missing.")}</p>`;
+    <details id="minMore" ${minMore ?? W > 760 ? "open" : ""}><summary>${t("Options and colours")}</summary><div class="kinds">${Object.entries(MIN_KINDS).map(([k, name]) => `<label><input type="checkbox" data-kind="${k}" ${minKinds[k] ? "checked" : ""}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">${mark[k]}</svg>${t(name)}</label>`).join("")}</div>
+    ${minPick === "all" ? `<div class="swatches">${Object.values(MIN_GROUPS).map(([name, c]) => `<div class="sw"><i style="background:${c}"></i><span>${esc(t(name))}</span></div>`).join("")}</div>` : ""}
+    <p class="note" id="minNote"><b>${fmt(all.length)}</b> ${t("in")} ${esc(here)}. ${t("Tap one for details.")} ${t("USGS lists to 2018; later finds are missing.")}</p></details>`;
+  $("#minMore").ontoggle = e => { minMore = e.target.open; };
   $("#minSel").onchange = e => { minPick = e.target.value; renderMinerals(); $("#minSel").focus(); draw(); };
   box.querySelectorAll("[data-kind]").forEach(b => b.onchange = () => { minKinds[b.dataset.kind] = b.checked; renderMinerals(); $(`#minBox [data-kind="${b.dataset.kind}"]`).focus(); draw(); });
 }

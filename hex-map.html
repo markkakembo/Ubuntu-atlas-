@@ -267,6 +267,8 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 #v3dBox .note { margin: 6px 0 0; font-size: 11px; }
 .v3dset { display: flex; gap: 4px; }
 .v3dset .btn { flex: auto; padding: 5px 4px; font-size: 12px; }
+.views .btn svg { vertical-align: -2px; margin-inline-end: 5px; }
+#v3dMore { display: none; }
 .v3drows { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 4px 8px; align-items: center; font-size: 12px; margin-top: 8px; }
 .v3drows input { width: 100%; margin: 0; accent-color: var(--brass); }
 .v3drows output { font: 11px var(--f-data); text-align: right; }
@@ -276,7 +278,15 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 #minBox .kinds { display: flex; flex-wrap: wrap; gap: 2px 10px; } #minBox .kinds label { display: flex; align-items: center; gap: 4px; padding: 3px 0; cursor: pointer; }
 #minBox .sw { align-items: baseline; } #minBox .sw span { white-space: normal; line-height: 1.25; }
 #minBox .note { margin: 6px 0 0; }
-@media (max-width: 760px) { .crumb { max-width: calc(100vw - 190px); } #v3dBox .note { display: none; } }
+@media (max-width: 760px) {
+  #v3dBox .note { display: none; }
+  .crumb { max-width: calc(100vw - 226px); }
+  .views { width: min(348px, calc(100vw - 24px)); } .views .btn { min-height: 40px; padding: 8px 10px; font-size: 13px; }
+  #v3dBox { padding: 4px; } #v3dBox .v3dset .btn { padding: 8px 2px; } #v3dMore { display: block; } #v3dMore[aria-expanded=true] { border-color: var(--brass); color: var(--brass); }
+  /* the sliders take the place of the legend, so the land stays in sight between the two */
+  .v3drows { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); row-gap: 14px; padding: 14px 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; }
+  body.adjusting .legend, body.panel .v3drows { display: none; }
+  .legend:has(#minBox:not([hidden])) { width: calc(100vw - 24px); box-sizing: border-box; } #minBox select { min-height: 40px; margin-top: 0; } #minBox .kinds label { min-height: 32px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -322,7 +332,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 
 <div class="crumb" id="crumb" hidden></div>
 
-<div class="views"><div class="v3dset"><button class="btn" id="minBtn" aria-pressed="false">Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false">3D view</button></div>
+<div class="views"><div class="v3dset"><button class="btn" id="minBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 6-9 11L3 10zM3 10h18"/></svg>Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 19l7-12 4 6 3-4 6 10z"/></svg>3D view</button></div>
   <div id="v3dBox" hidden></div></div>
 
 <div class="legend" id="legend">
@@ -1791,6 +1801,8 @@ async function boot() {
   if (startLang !== "en") setLang(startLang); else applyLanguage();
   W = window.innerWidth; H = window.innerHeight; resize(); fit(); draw();
   window.addEventListener("resize", resize);
+  // The bar takes another row when its fonts or words arrive, and everything below it has to move down.
+  new ResizeObserver(() => { if (Math.round(document.querySelector(".bar").getBoundingClientRect().height) + "px" !== document.documentElement.style.getPropertyValue("--bar-h")) resize(); }).observe(document.querySelector(".bar"));
   openFromHash();
   setupViews();
   $("#loading").hidden = true;

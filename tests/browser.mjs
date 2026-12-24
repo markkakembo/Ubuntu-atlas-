@@ -112,7 +112,34 @@ try {
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
-  note('Four Start here links open their layers')
+  for (const [start,button] of [['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
+    await page.goto(base)
+    await page.click(`.start a:has-text("${start}")`)
+    await page.waitForSelector('#loading',{state:'hidden'})
+    assert.equal(await page.getAttribute(button,'aria-pressed'),'true')
+  }
+  note('Six Start here links open what they name')
+  // On phones the bar wraps, by a different number of rows at each width. Nothing may cover these buttons.
+  for (const [width,height] of [[320,568],[390,664]]) {
+    await page.setViewportSize({width,height})
+    await page.goto(base+'hex-map.html')
+    await page.waitForSelector('#loading',{state:'hidden'})
+    await page.click('#minBtn',{timeout:20000})
+    await page.click('#v3dBtn',{timeout:20000})
+    await page.click('[data-v="8"]',{timeout:20000})
+    await page.screenshot({path:'test-results/phone-side-'+width+'.png'})
+    await page.click('#v3dMore',{timeout:20000})
+    // The land stays in sight between the view buttons above and the sliders below.
+    const gap=await page.evaluate(()=>v3dRows.getBoundingClientRect().top-v3dBox.getBoundingClientRect().bottom)
+    assert(gap>height*.2,'Room for the land at '+width+': '+gap)
+    assert(await page.isHidden('#legend'))
+    await page.click('#v3dMore')
+    await page.click('#minMore summary',{timeout:20000})
+    await page.check('[data-kind="mines"]')
+    await page.uncheck('[data-kind="mines"]')
+  }
+  await page.setViewportSize({width:1280,height:800})
+  note('Minerals and 3D view can be reached and used at two phone sizes')
   const news=read('data/news.json').countries
   const panels=await page.evaluate(()=>{
     const text=()=>document.querySelector('#iBody .news').textContent
