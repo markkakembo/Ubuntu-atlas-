@@ -235,7 +235,7 @@ function reliefPanel() {
     <div class="v3drows" id="v3dRows">${row("v3dYaw", "Turn", -180, 180, relief.yaw, relief.yaw + "°")}${row("v3dTilt", "Tilt", 3, 89, relief.tilt, relief.tilt + "°")}
     ${row("v3dTall", "Height", 0, HEIGHTS.length - 1, HEIGHTS.indexOf(relief.tall), relief.tall + "×")}${row("v3dCut", "Cut", 0, 98, relief.cut, relief.cut + "%")}</div>
     <p class="note">${tf("Heights are drawn {n} times taller than life. Each tile is the average of 25 km, so single peaks look lower.", { n: relief.tall })} ${t("The sides are plain because the atlas has no data on what lies underground.")}</p>`;
-  const sliders = () => { $("#v3dRows").hidden = !reliefMore; $("#v3dMore").setAttribute("aria-expanded", String(reliefMore)); document.body.classList.toggle("adjusting", reliefMore); };
+  const sliders = () => { $("#v3dRows").hidden = !reliefMore; $("#v3dMore").setAttribute("aria-expanded", String(reliefMore)); document.body.classList.toggle("adjusting", reliefMore); document.documentElement.style.setProperty("--rows-h", $("#v3dRows").offsetHeight + "px"); };
   reliefMore ??= W > 760; sliders();
   $("#v3dMore").onclick = () => { reliefMore = !reliefMore; sliders(); };
   const bind = (id, set, show) => { $("#" + id).oninput = e => { set(+e.target.value); e.target.nextElementSibling.textContent = show(); draw(); }; };

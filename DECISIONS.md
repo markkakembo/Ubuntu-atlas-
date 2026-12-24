@@ -171,3 +171,7 @@ Mark chose this. The atlas counts all 55 African Union members, but it gave West
 ## Benchmark frozen again before its first run · 24 December 2026
 
 `bench/freeze.json` changed in one line, the hash of the data, because of the change above. The questions, the answer key, the prompt and the tools have the same hashes as before, and no model had been scored.
+
+## Names of water have a size on the ground · 24 December 2026
+
+Each name has a letter height in km, set by kind and rank, so it scales with the map as printed lettering does. It stops at 9 px, below which it cannot be read, and at 14 to 40 px, above which it hides the map. No name is wider than 80% of the screen. Straits and canals stay small because they are narrower than their names. The alternative, a few fixed sizes that switch at set zooms, jumps while pinching. The street map keeps the sizes of its own style. The sizes are `WATER_KM` in `hex-map.html`.

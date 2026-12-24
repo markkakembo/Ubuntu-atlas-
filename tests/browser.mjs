@@ -191,6 +191,35 @@ try {
   }
   await page.setViewportSize({width:1280,height:800})
   note('Minerals and 3D view can be reached and used at two phone sizes')
+  const phone=await browser.newContext({viewport:{width:390,height:664},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  const touch=await phone.newPage()
+  touch.setDefaultTimeout(60000)
+  touch.on('pageerror',err=>errors.push(err.message))
+  await touch.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+  await touch.goto(base+'hex-map.html')
+  await touch.waitForSelector('#loading',{state:'hidden'})
+  const zoom=()=>touch.evaluate(()=>[view.s,view.cx,view.cy])
+  const begin=await zoom()
+  await touch.tap('#zoomIn')
+  const closer=await zoom()
+  assert(Math.abs(closer[0]/begin[0]-1.6)<1e-6)
+  await touch.tap('#zoomOut')
+  assert((await zoom()).every((v,i)=>Math.abs(v-begin[i])<1e-6),'Zooming in and out returns to the same view')
+  for (let i=0;i<11;i++) await touch.tap('#zoomIn')
+  assert.equal((await zoom())[0],6)
+  await touch.waitForSelector('#zoomIn[aria-disabled="true"]') // set when the next frame is drawn
+  // Names of water follow the zoom between a smallest and a largest size, and fit across a phone.
+  const names=await touch.evaluate(()=>{
+    const drawn=[],real=ctx.fillText, out=[]
+    ctx.fillText=function(s,...a){ drawn.push([s,parseFloat(ctx.font.match(/([\d.]+)px/)[1]),ctx.measureText(s).width]); return real.call(this,s,...a) }
+    for (const s of [.04,.08,.16,6]) { drawn.length=0; Object.assign(view,{cx:-2942,cy:-2984,s}); drawWater(); out.push(drawn.find(d=>d[0].startsWith('S'))) }
+    ctx.fillText=real
+    return {out,width:W}
+  })
+  assert.deepEqual(names.out.slice(0,2).map(d=>d[1]),[9,16])
+  assert(names.out[2][1]>16&&names.out[3][1]<=40&&names.out.every(d=>d[2]<=names.width*.8+1),JSON.stringify(names))
+  await phone.close()
+  note('Zoom buttons work by touch, and names of water grow with the map')
   await page.goto('about:blank')
   await page.goto(base+'hex-map.html?layer=density')
   await page.waitForSelector('#loading',{state:'hidden'})
