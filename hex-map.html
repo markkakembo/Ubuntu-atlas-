@@ -1187,6 +1187,7 @@ function renderLegend() {
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
   renderMinerals();
+  paintPictures();
 }
 function renderLayers() {
   const groups = {

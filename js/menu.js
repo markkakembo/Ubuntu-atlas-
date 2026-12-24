@@ -123,13 +123,16 @@ function renderLensMenu() {
   pane.innerHTML = html; pane.scrollTop = 0;
   if (q) pane.removeAttribute("aria-labelledby"); else pane.setAttribute("aria-labelledby", "lt-" + menuTheme);
   describeLens(curLens.id);
-  // one picture at a time, so opening a theme never holds up the page
-  const job = ++menuJob, todo = [...pane.querySelectorAll(".lcard")];
+  paintPictures();
+}
+/** Draws the pictures one at a time, so opening a theme never holds up the page. The legend calls this too: some figures arrive late. */
+function paintPictures() {
+  const job = ++menuJob, todo = $("#lensMenu").hidden ? [] : [...document.querySelectorAll("#lensPane .lcard")];
   const next = () => {
     if (job !== menuJob || !todo.length) return;
     const card = todo.shift(), L = LENSES.find(l => l.id === card.dataset.lens), copy = document.createElement("canvas"), src = thumbOf(L);
     copy.width = src.width; copy.height = src.height; copy.getContext("2d").drawImage(src, 0, 0);
-    card.querySelector(".lpic").append(copy);
+    card.querySelector(".lpic").replaceChildren(copy);
     setTimeout(next);
   };
   next();
