@@ -169,7 +169,7 @@ function lensDomain(L) {
 }
 function lensChanged() {
   $("#recCtl").hidden = curLens.id !== "blocs";
-  $("#lens").value = curLens.id;
+  $("#lens").value = curLens.id; renderLensButton();
   renderLegend(); renderCrumb();
   if (!$("#inspector").hidden && iTab === "rank" && (sel != null || panelIso)) renderInspector();
   draw();
@@ -285,7 +285,7 @@ function closePanels() {
   document.documentElement.style.setProperty("--panel-w", "0px");
 }
 function closeMenus() {
-  const was = !$("#menu").hidden || !$("#hits").hidden;
+  const was = [!$("#menu").hidden, !$("#hits").hidden, closeLensMenu(true)].includes(true);
   $("#menu").hidden = true; $("#openMenu").setAttribute("aria-expanded", "false");
   $("#hits").hidden = true; $("#search").setAttribute("aria-expanded", "false");
   return was;
@@ -320,7 +320,7 @@ function setupShell() {
   hits.onclick = e => { const b = e.target.closest("button"); if (b) choose(found[+b.dataset.k]); };
   $("#openMenu").onclick = () => { const open = $("#menu").hidden; closeMenus(); $("#menu").hidden = !open; $("#openMenu").setAttribute("aria-expanded", String(open)); };
   $("#menu").addEventListener("click", e => { if (e.target.closest("button")) closeMenus(); });
-  document.addEventListener("pointerdown", e => { if (!e.target.closest(".menuwrap, .find")) closeMenus(); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".menuwrap, .find, .lens")) closeMenus(); });
   const fold = (btn, body, other, otherBody) => $(btn).onclick = () => {
     const open = $(body).hidden; $(body).hidden = !open; $(btn).setAttribute("aria-expanded", String(open));
     $(otherBody).hidden = true; $(other).setAttribute("aria-expanded", "false"); $("#legend").classList.toggle("open", open);

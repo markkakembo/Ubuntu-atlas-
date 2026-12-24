@@ -126,3 +126,11 @@ Added the guide server in `guide/`, switched off. Tested in Cloudflare's local r
 ### 2026-12-24 · Integrate #6 with the national lookup
 
 Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
+
+### 2026-12-24 · Themed "Show me" menu on the full map
+
+Replaced the 63-entry dropdown with a menu of eight themes, a search box and a small picture of every map (`js/menu.js`). No data, translation, guide prompt or tool changed.
+
+- The browser test checks that each of the 63 layers has exactly one theme, that an unknown layer still appears, and that picking, searching, switches, Escape and a 390 px wide screen work. The guide prompt test still matches.
+- Looked at in English at 1280 × 800 and in English and Arabic at 390 × 844.
+- Unverified: a real phone, Safari, and a screen reader.
