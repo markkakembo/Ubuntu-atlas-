@@ -752,5 +752,18 @@
   "n_records": 229,
   "notes": "World Development Indicators: IS.RRS.TOTL.KM, IS.RRS.GOOD.MT.K6, IS.RRS.PASG.KM, IS.SHP.GOOD.TU, IS.AIR.PSGR, IS.AIR.GOOD.MT.K1. Latest year reported by each country.",
   "sha256": "c92666ab5d90b5e7f36e53009997219b3308981390251f13348ad9e4315796e0"
+ },
+ {
+  "id": "rsf",
+  "name": "World Press Freedom Index 2026: country pages and ranks",
+  "publisher": "Reporters Without Borders (RSF)",
+  "kind": "international",
+  "url": "https://rsf.org/en/index",
+  "used_for": "News sources in each country",
+  "license": "All rights reserved; outlet names and ranks cited with a link",
+  "retrieved": "2026-12-24",
+  "n_records": 157,
+  "sha256": "25ca53176a2471075f362ef2322861bb3e3d191cda641cf30d90a33a674cd085",
+  "notes": "Outlets RSF names on each country page. Being named is not an endorsement. Websites were opened and checked on 2026-12-24."
  }
 ]

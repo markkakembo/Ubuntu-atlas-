@@ -25,6 +25,16 @@ test('detects ISO drift', () => {
   data.flags.pop()
   expect(() => validate(data)).toThrow('Flag ISO mismatch')
 })
+test('rejects a news country with neither outlets nor a stated gap', () => {
+  const data = load()
+  data.news.countries.TZA.gap = ''
+  expect(() => validate(data)).toThrow('News outlets or a stated gap TZA')
+})
+test('rejects a news link that is not https', () => {
+  const data = load()
+  data.news.countries.BEN.outlets[0].site = 'javascript:alert(1)'
+  expect(() => validate(data)).toThrow('News website BEN')
+})
 test('rejects routes with impossible or unsupported figures', () => {
   const data = load()
   data.routes.air.find(r => r.src === 'openflights').seats = 100

@@ -111,6 +111,26 @@ try {
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
   note('Four Start here links open their layers')
+  const news=read('data/news.json').countries
+  const panels=await page.evaluate(()=>{
+    const text=()=>document.querySelector('#iBody .news').textContent
+    const links=()=>[...document.querySelectorAll('#iBody .news li a')].map(a=>a.href)
+    openCountry('BEN','civ'); const country=text(), sites=links()
+    openCountry('TZA','civ'); const gap=text()
+    select(CITIES.find(c=>c.iso==='GHA').h); const city=text()
+    select([...HEX.c].findIndex((c,i)=>CIVS[c].iso==='COD'&&!cityByHex.get(i)),'hex'); const tile=text()
+    return {country,sites,gap,city,tile}
+  })
+  for (const o of news.BEN.outlets) assert(panels.country.includes(o.name))
+  assert.deepEqual(panels.sites,news.BEN.outlets.flatMap(o=>o.site?[o.site]:[]))
+  assert(panels.country.includes('state-controlled'))
+  assert(panels.gap.includes(news.TZA.gap))
+  assert(panels.city.includes('Myjoyonline'))
+  assert(panels.tile.includes('Radio Okapi') && panels.tile.includes('run by the UN'))
+  await page.locator('#iBody .news').scrollIntoViewIfNeeded()
+  await page.screenshot({path:'test-results/news.png'})
+  await page.evaluate(()=>closePanels())
+  note('News sources on tiles, cities and countries passed')
   await page.goto(base+'hex-map.html?layer=el_turnout#kenya')
   await page.waitForSelector('#loading',{state:'hidden'})
   assert.equal(await page.locator('#lens optgroup[label="Elections"] option').count(),4)

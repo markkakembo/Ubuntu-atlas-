@@ -74,3 +74,7 @@ Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and 
 - Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
 - The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
 - Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.
+
+# Local news sources · 2026-12-24
+
+Added a news block to the tile, city and country panels of the full map: 157 outlets in 51 countries, 47 with a checked website, and a stated reason for the other 4. `scripts/data/news.py` read all 54 RSF pages and the 2026 index, and stops if a listed name or quoted remark is missing. State, private and independent labels were set by reading RSF's text; the script does not check them. Ran the build, 16 unit, 8 agent and 12 browser checks, and looked at the panel at 1280 × 800 and 390 × 844. Not checked: whether each outlet is still publishing, where it has no link.

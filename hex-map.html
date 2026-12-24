@@ -199,7 +199,7 @@ tr:hover td { background: var(--panel-2); cursor: pointer; }
 .step small { grid-column: 2; color: var(--muted); font-size: 12px; }
 .found { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
 .found b { font-weight: 600; } .found .now { font: 600 15px var(--f-body); }
-.found a, .fresh a { color: var(--brass); }
+.found a, .fresh a, .news a { color: var(--brass); }
 .fresh { font-size: 13px; }
 .fresh li { margin-bottom: 4px; }
 .hint { position: fixed; z-index: 5; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 16px; font-size: 14px; }
@@ -1163,6 +1163,7 @@ function renderInspector() {
       <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
     </div>
     ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
+    ${newsBlock(c)}
     ${peopleBlock(i)}
     ${healthBlock(i)}
     ${r ? `<div class="sec">${esc(r.name)} · ${t("at a glance")}</div>
@@ -1229,6 +1230,7 @@ function cityView(ct, c, r) {
     ${ct.institutions.length ? `<div class="sec">${t("Universities & research")}</div><ol class="list">${ct.institutions.map(x => `<li>${esc(x.name)} <span class="chip" title="times its research has been cited">${fmt(x.cites)} citations</span></li>`).join("")}</ol>` : ""}
     ${ct.deposits.length ? `<div class="sec">${t("Minerals within 75 km")}</div><ul class="list">${ct.deposits.map(x => `<li>${esc(x.name)} — ${esc(x.commodity)} <span class="chip">${x.km} km</span></li>`).join("")}</ul>` : ""}
     ${ct.heritage.length ? `<div class="sec">${t("Wonders nearby")}</div><ul class="list">${ct.heritage.map(x => `<li>${esc(x.name)} <span class="chip">${x.kind}, ${x.km} km</span></li>`).join("")}</ul>` : ""}
+    ${newsBlock(c)}
     <div class="sec">${t("The setting")}</div>
     <dl class="kv">
       <dt>${t("Land")}</dt><dd>${esc(t(ct.terrain))}</dd><dt>${t("Height above sea level")}</dt><dd>${fmt(ct.elev)} m</dd>
@@ -1309,6 +1311,7 @@ function civView(c) {
     <p class="note">${gl(esc(c.pop_source || ""))}</p>
     ${freshBlock(c)}
     ${electionBlock(c)}
+    ${newsBlock(c)}
     ${routesBlock(c)}
     ${gblock}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
@@ -1739,6 +1742,7 @@ async function boot() {
   startRoutes();
 }
 </script>
+<script src="js/news.js"></script>
 <script src="js/focus.js"></script>
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>

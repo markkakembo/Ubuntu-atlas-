@@ -50,3 +50,7 @@ ElectionGuide comes first because IFES takes results from election authorities a
 - **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
 - **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
 - The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.
+
+## Local news sources · 24 December 2026
+
+An outlet is listed only if Reporters Without Borders (RSF) names it on that country's page. This gives one outside rule for all countries instead of our own opinion of who is trustworthy. Being named is not an endorsement, and the panel says so. State broadcasters stay in the list with a label, because many people rely on them, and RSF's own remarks on credibility are shown where it makes them. The alternatives were Wikidata, which does not judge notability, and Reuters Institute trust scores, which cover only four African countries. A website is linked only after it was opened and showed the outlet's current news, because lapsed news domains get taken over: the address Wikidata gives for La Semaine Africaine now holds a gambling blog. Outlets are national, not specific to a tile. Revisit if RSF stops naming outlets or a source covers every country with audited standards.
