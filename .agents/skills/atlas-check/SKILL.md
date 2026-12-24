@@ -21,4 +21,4 @@ description: Test a finished Ubuntu Atlas change and hand it over as a pull requ
 5. Add what was done, the evidence and what is unverified to `MIGRATION_LOG.md`. Add any non-obvious choice to `DECISIONS.md`.
 6. Commit, push your own branch and open a draft pull request. Say what changed, what you ran, and what you could not check.
 
-Never merge, publish the site or skip a failing test. Those are the human's decisions.
+Never merge, publish the site or skip a failing test. A merge to `main` also publishes the site. Those are the human's decisions.

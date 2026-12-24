@@ -144,3 +144,7 @@ Re-froze `bench/freeze.json` after the weather and hazard files. Only `data_sha2
 # Minerals and 3D view on phones · 2026-12-24
 
 Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 390 × 664 the buttons worked but were 29 px high, and the panels covered most of the land. The browser run now taps both, the side view, the sliders and the options at both sizes. Unverified: a physical phone and Safari.
+
+# Automatic publishing · 2026-12-24
+
+The Atlas workflow now also runs on every push to `main` and publishes if all tests pass. Not checked before the merge: the first automatic run, because it can only happen on `main`.
