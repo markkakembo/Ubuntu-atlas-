@@ -155,4 +155,19 @@ A familiar road map is offered beside the hexagons, for people who do not know h
 - **It is a mode of `hex-map.html`, not another page**, like the 3D view. Search, Show me, isolation, panels, minerals and routes are the same code, because `toScreen()` and `toWorld()` convert between the atlas grid and the street map.
 - **It opens plain while the figure is Landscape.** Picking a figure under Show me colours it. The colours fade out between zoom 8 and 13, and lines drawn for a 25 km grid stop near zoom 12, because at street level they would look more exact than they are.
 - **Nothing is requested from OpenFreeMap until someone opens this view.** After that it sees the visitor's network address and the area viewed, as any map server does. The drawing library is served with the site, not from another host.
-- **Borders are OpenStreetMap's.** Its map leaves Western Sahara without a name, so the atlas adds it where its own grid has the country.
+- **Borders are OpenStreetMap's.** Its map leaves Western Sahara without a name or a border towards Morocco, so the atlas adds both.
+
+## The whole of Western Sahara, marked as disputed · 24 December 2026
+
+Mark chose this. The atlas counts all 55 African Union members, but it gave Western Sahara only the land east of the sand wall and counted the rest as Morocco.
+
+- **The outline is Natural Earth's own disputed area** (1:10m, public domain). It has two parts: the west, administered by Morocco, and the east, held by the Sahrawi Republic. `scripts/data/western_sahara.py` moves the 324 tiles whose centre lies in the west.
+- **It is marked on every flat view.** Stripes and a dashed line along the wall on the map and the street map; the dashed line and the word "disputed" on Trends, where stripes already mean no data. Both country panels say how it is counted.
+- **Published national totals did not change.** Population is still 579,729 for Western Sahara and 38,430,765 for Morocco. Both had been spread over tiles by the same method at different scales, so the territory was put on one scale and spread again, and Morocco's other tiles rose by 0.3%.
+- **Morocco's GDP is unchanged and now sits only on its own tiles.** The World Bank's notes for Morocco do not say whether the figure includes Western Sahara, so the panel says it may. Western Sahara still has no GDP figure and shows none.
+- **What stands on the land is counted where it stands**: mines, airports, ports, power stations, earthquakes, land cover, and the two Afrobarometer regions that lie mostly inside. National statistics and surveys stay as published.
+- **The three Moroccan regions inside became one region, Western Sahara.** The ten tiles north of the line, around Tarfaya, stay in Morocco.
+
+## Benchmark frozen again before its first run · 24 December 2026
+
+`bench/freeze.json` changed in one line, the hash of the data, because of the change above. The questions, the answer key, the prompt and the tools have the same hashes as before, and no model had been scored.

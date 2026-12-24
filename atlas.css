@@ -39,6 +39,9 @@ dialog input{width:100%}
 #around .sea{font-size:calc(12*var(--px,10px));fill:rgba(160,210,235,.7)}
 #land path{stroke:#0c2430;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
 #land path:hover{filter:brightness(1.2);stroke:var(--ink)}
+#disputed{pointer-events:none}
+#disputed path{fill:none;stroke:#fff3d6;stroke-width:1.5;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+#disputed text{font:italic 600 calc(11*var(--px,10px)) var(--f-body);fill:#fff3d6;text-anchor:start;paint-order:stroke;stroke:#10181c;stroke-width:calc(3*var(--px,10px));stroke-linejoin:round}
 #labels{pointer-events:none}
 #labels path{fill:none;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #labels circle{r:calc(4.5*var(--px,10px));stroke:#121c22;stroke-width:1.5;vector-effect:non-scaling-stroke}

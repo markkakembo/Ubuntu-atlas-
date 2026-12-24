@@ -155,7 +155,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.warn('Review tertiary sources:', validate(data).join(', '))
   const current = hashes()
   assert.equal(createHash('sha256').update(readFileSync('data/hexes.json')).digest('hex'),
-      '037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17')
+      '8562b623a60933a18b9e5a296f72fb3b3498ccc2adb8205b7758a9303781d135')
   assert.deepEqual(current, read(baseline), 'Unexpected changes to data or translations')
   console.log(data.countries.length, 'countries,', data.sources.length, 'sources,', Object.keys(current).length, 'hashes')
 }

@@ -47,7 +47,8 @@ $('#share').onclick = async () => {
 }
 
 async function init() {
-  const [{countries},series,outlines,sources] = await Promise.all(['meta','series','outlines','sources'].map(get))
+  const [meta,series,outlines,sources] = await Promise.all(['meta','series','outlines','sources'].map(get))
+  const {countries} = meta
   countries.sort((a,b)=>a.name.localeCompare(b.name,'en'))
   const codes = countries.map(c=>c.iso)
   const country = Object.fromEntries(countries.map(c=>[c.iso,c]))
@@ -57,6 +58,7 @@ async function init() {
   const asked = new URLSearchParams(location.search)
   let picked = asked.has('a') && !asked.has('view'), pickedLayer = asked.has('layer') && !asked.has('view')
   const {polygons} = outlines
+  const disputed = meta.disputed
   const value = iso => series[state.layer].values[iso][state.year]
   const name = iso => escape(country[iso].name)
   let sort='value', direction=-1
@@ -78,6 +80,11 @@ async function init() {
       return (Math.min(...points)+Math.max(...points))/2*(i===1?-1:1)
     })
   }
+  // Western Sahara: the dashed line is the sand wall between the part Morocco administers and the rest.
+  $('#disputed').innerHTML=disputed.map(({iso,wall})=>{
+    let d=''; for (let i=0;i<wall.length;i+=2) d+=(i?'L':'M')+wall[i]+' '+-wall[i+1]
+    return `<path d="${d}"/><text x="${centers[iso][0]+420}" y="${centers[iso][1]}">disputed</text>`
+  }).join('')
   // Labels keep one size on screen, whatever the map's scale.
   const globe=$('#globe')
   const size=()=>{
@@ -109,7 +116,7 @@ async function init() {
     const iso=e.target.dataset.iso
     if (!iso || e.pointerType==='touch') return
     const tip=$('#tip')
-    tip.textContent=country[iso].name+' · '+format(value(iso))
+    tip.textContent=country[iso].name+(disputed.some(d=>d.iso===iso)?' (disputed)':'')+' · '+format(value(iso))
     tip.hidden=false
     tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px'
     tip.style.top=Math.max(0,e.clientY-46)+'px'
@@ -154,7 +161,7 @@ async function init() {
       menu.value=iso
       card.querySelector('img').src='flags/'+iso+'.svg'
       card.querySelector('strong').textContent=format(value(iso))
-      card.querySelector('small').textContent=country[iso].region+' Africa'
+      card.querySelector('small').textContent=country[iso].region+' Africa'+(disputed.some(d=>d.iso===iso)?' · disputed':'')
       card.querySelector('strong').classList.toggle('none',value(iso)==null)
     }
     const gap = Math.abs(value(a)-value(b)).toFixed(1)
@@ -253,7 +260,7 @@ async function init() {
       const s=ledger[id]
       return `<h3>${escape(s.publisher)}</h3><p><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.name)}</a><br>${escape(s.license)} · Retrieved ${escape(s.retrieved)}</p><p>${escape(s.notes)}</p>`
     }
-    modal('Sources & limits',section(layer.source)+section(outlines.source)+section('au')+section('flags')+
+    modal('Sources & limits',section(layer.source)+section(outlines.source)+disputed.map(d=>section(d.source)).join('')+section('au')+section('flags')+
       '<p><a href="data/sources.json">Full source ledger</a></p><h3>Map view</h3><p>The Map view uses a 25 km grid. Its GDP tiles are national totals shared out by population, not local measurements. Country figures do not describe individual locations. <a href="hex-map.html">Open the Map</a></p>')
   }
   $('#status').hidden=true

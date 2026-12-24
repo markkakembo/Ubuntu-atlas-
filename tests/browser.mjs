@@ -65,6 +65,7 @@ try {
   assert.equal(await page.inputValue('#a'),'DZA')
   await page.selectOption('#b','ESH')
   assert.equal(await page.textContent('#secondary strong'),'No data')
+  assert((await page.textContent('#secondary small')).includes('disputed')&&await page.locator('#disputed path').count()===1)
   await page.locator('#year').press('Home')
   assert.equal(+await page.inputValue('#year'),data.internet.years[0])
   await page.click('#next')
@@ -210,6 +211,10 @@ try {
   assert.equal(await page.textContent('#iTitle'),'Kampala')
   assert.match(await page.getAttribute('#iAct a','href'),/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=0\.3\d+%2C32\.5\d+$/)
   await page.waitForSelector('.maplibregl-marker')
+  for (const [iso,words] of [['ESH','Disputed territory'],['MAR','counted separately']]) {
+    await page.evaluate(iso=>setFocus({iso}),iso)
+    assert((await page.textContent('#iBody')).includes(words),iso)
+  }
   await page.evaluate(()=>setFocus({iso:'KEN'}))
   await page.waitForFunction(()=>!street.map.isMoving()&&view.s<1)
   assert(await page.evaluate(()=>focus.ids.every(i=>{ const [x,y]=toScreen(HX[i],HY[i]); return x>0&&x<W&&y>0&&y<H })))

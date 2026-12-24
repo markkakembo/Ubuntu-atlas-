@@ -73,11 +73,12 @@ shell.css           the look shared by every page
 hex-map.html        the original application: markup, styles and canvas renderer
 data/meta.json      grid spacing, terrain classes, lens rules, agent ledger, verifier output
 data/countries.json the 55 countries: indicators, almanac, advisor briefings
-data/regions.json   859 admin-1 regions
+data/regions.json   858 admin-1 regions
 data/cities.json    cities with districts, institutions, deposits and heritage
 data/peoples.json   Afrobarometer survey regions and GeoEPR ethnic homelands
 data/points.json    power plants, mines, airports, ports, earthquakes, wonders
 data/landmarks.json rivers, lakes, rifts, forest blocks, dense-population clusters
+data/meta.json      also holds the outline and dividing line of Western Sahara (written once by scripts/data/western_sahara.py)
 data/climate.json   typical weather by month, wind arrows, dryness, deserts (written by scripts/data/climate.py)
 data/hazards.json   cyclones, tsunamis and tornadoes (written by scripts/data/noaa_hazards.py and tornadoes.py)
 data/routes.json    railways, sea routes and flights, in use and former (written by scripts/data/routes.py)

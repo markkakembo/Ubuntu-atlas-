@@ -20,7 +20,7 @@ Breaking any of these is a failure, however good the code is.
 - `checks.html` shows the test results of the run that published the site.
 - There is no framework. `npm run build` validates the data and copies an allowlist of files to `dist/`. A new file at the root is not published until it is added to `scripts/build.mjs`. Never edit `dist/`.
 - `data/` holds the figures, `i18n/` ten translations (English is in the page) and `flags/` 55 SVGs. The full map loads its fonts from Google Fonts.
-- `data/hexes.json` (5.9 MB, 55,279 hexes) is in git. `npm run validate` checks its SHA-256 (`037af88e61b35b95fbfee867e99e32ec455e0a3c6a3632db193d306483659b17`) and the hash of every data and translation file.
+- `data/hexes.json` (5.9 MB, 55,279 hexes) is in git. `npm run validate` checks its SHA-256 (`8562b623a60933a18b9e5a296f72fb3b3498ccc2adb8205b7758a9303781d135`) and the hash of every data and translation file.
 - Node 24, npm and Python 3. The commands are in `README.md` under "Run the site and app".
 
 The public site is on GitHub Pages and is published by the Atlas workflow after every merge to `main` that passes all tests. Merging is therefore a public release, so never merge without the human's go-ahead. A separate copy runs on claude.ai. GitHub Pages uses a deterministic national lookup in Ask while GUIDE_URL is empty. The Claude artifact chat and the web check run separately there, and this repo cannot update that copy.
