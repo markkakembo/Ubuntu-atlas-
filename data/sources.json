@@ -545,5 +545,18 @@
   "n_records": 1318,
   "notes": "World Development Indicators, updated 2026-11-11. Missing observations omitted.",
   "sha256": "974a8e883f65b8b4d2def1922fbf8d146c7ef5dbc91be197e4125b30db360e02"
+ },
+ {
+  "id": "vdem",
+  "name": "V-Dem Country-Year dataset v16: national election results",
+  "publisher": "Varieties of Democracy (V-Dem) Institute, University of Gothenburg",
+  "kind": "international",
+  "url": "https://github.com/vdeminstitute/vdemdata",
+  "used_for": "Elections: winner's vote share, winning margin, turnout, largest party's seats",
+  "license": "CC BY-SA 4.0 (dataset)",
+  "retrieved": "2026-12-24",
+  "n_records": 93,
+  "sha256": "39b412d39a061c18f20c98e4ad4d6355b05a0441df31be4ee9aec420dc3d95ea",
+  "notes": "Latest national election 2010–2025 as compiled by V-Dem, not taken directly from each electoral commission. Vote shares are for the first or only round. Records = elections."
  }
 ]

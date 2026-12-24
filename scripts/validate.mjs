@@ -8,12 +8,12 @@ export function load() {
   return {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
-    outlines: read('data/outlines.json'),
+    outlines: read('data/outlines.json'), elections: read('data/elections.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -69,6 +69,17 @@ export function validate({ countries, meta, sources, series, outlines, flags }) 
     assert(count > 0)
     assert.equal(count, source.n_records)
     assert.deepEqual([...years].sort((a,b) => a-b), layer.years)
+  }
+  const votes = Object.values(elections.countries)
+  assert.deepEqual(Object.keys(elections.countries).sort(), codes, 'Election ISO mismatch')
+  assert.equal(cite(elections.source).n_records, votes.flatMap(v => [v.president, v.legislature]).filter(Boolean).length)
+  for (const [iso, vote] of Object.entries(elections.countries)) {
+    for (const part of [vote.president, vote.legislature, vote.turnout].filter(Boolean)) {
+      assert(part.year >= elections.since && part.year <= elections.through, 'Election year ' + iso)
+      for (const [key, value] of Object.entries(part))
+        if (!['year', 'runoff'].includes(key)) assert(value === null || (value >= 0 && value <= 100), 'Election figure ' + iso)
+    }
+    assert((vote.president?.winner ?? 0) + (vote.president?.second ?? 0) <= 100.5, 'Election shares ' + iso)
   }
   return warnings
 }

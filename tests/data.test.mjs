@@ -29,3 +29,14 @@ test('preserves array order and values, ignores object key order', () => {
   expect(canonical({z:[1,2],a:false})).toBe(canonical({a:false,z:[1,2]}))
   expect(canonical([1,2])).not.toBe(canonical([2,1]))
 })
+test('rejects impossible election figures', () => {
+  const data = load()
+  data.elections.countries.KEN.president.winner = 101
+  expect(() => validate(data)).toThrow('Election figure KEN')
+})
+test('election figures that differ from the official result stay blank and are explained', () => {
+  const { countries, held_back } = load().elections
+  expect(countries.CIV.president).toMatchObject({ year: 2025, winner: null, second: null })
+  expect(countries.GHA.turnout).toEqual({ year: 2024, value: null })
+  expect(Object.keys(held_back).sort()).toEqual(['CIV', 'GHA', 'GNB', 'MOZ', 'TUN'])
+})
