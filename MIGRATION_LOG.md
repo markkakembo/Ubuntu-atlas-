@@ -140,3 +140,7 @@ Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json
 # Benchmark frozen again · 2026-12-24
 
 Re-froze `bench/freeze.json` after the weather and hazard files. Only `data_sha256` changed. Corrected how the scorer reads source records. A scripted answer built from each of the 100 numeric questions' own records scored a supported publisher and no invented figure on all 100. The repeated data check gave the same 1,658 of 1,668. Build, 128 unit tests and 8 agent tests passed. No model was called, and the guide is still unscored.
+
+# Minerals and 3D view on phones · 2026-12-24
+
+Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 390 × 664 the buttons worked but were 29 px high, and the panels covered most of the land. The browser run now taps both, the side view, the sliders and the options at both sizes. Unverified: a physical phone and Safari.

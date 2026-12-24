@@ -117,3 +117,9 @@ Use the existing national record reader in Ask when neither a sampler nor a serv
 - **Frozen for the weather and hazard files.** Only the data hash changed. The guide's instructions, tools and tool code are the same, and so are the questions and answers.
 - **Two scoring rules were corrected before any model was asked.** National records now carry a source block. Digits in its links and units no longer count as figures the guide was given, and a publisher counts as supported only when it is on the record for the country and measure asked about.
 - **No weather or hazard questions yet.** The guide is not told about those layers until the first run is recorded.
+
+# Minerals and 3D view on phones · 24 December 2026
+
+- **The front page now names them.** Two "Start here" links open the land in 3D and the minerals. Before, nothing on the front page said that either existed.
+- **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
+- **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.

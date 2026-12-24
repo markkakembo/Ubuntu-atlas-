@@ -6,6 +6,7 @@
 let relief = null;                   // null while the map is flat
 const HEIGHTS = [1, 2, 5, 10, 15, 25, 40, 60, 80, 100, 150, 200];
 const FLOOR = -200;                  // metres: where the block of land ends, a little under the lowest land tile
+let reliefMore = null;                // whether the sliders are open; at first, only on wide screens
 let RELIEF_H = null, RELIEF_LIT = null, reliefGl = null;
 
 // 135 tiles on the coast average in the sea floor and come out below zero. They are drawn at sea level.
@@ -227,12 +228,15 @@ function setRelief(on) {
 function reliefPanel() {
   const box = $("#v3dBox");
   box.hidden = !relief;
-  if (!relief) return;
+  if (!relief) { document.body.classList.remove("adjusting"); return; }
   const row = (id, name, min, max, v, text) => `<label for="${id}">${t(name)}</label><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"><output for="${id}">${text}</output>`;
-  box.innerHTML = `<div class="v3dset"><button class="btn" data-v="45">${t("Tilted")}</button><button class="btn" data-v="8">${t("Side view")}</button><button class="btn" data-v="cut">${t("Cut through")}</button></div>
-    <div class="v3drows">${row("v3dYaw", "Turn", -180, 180, relief.yaw, relief.yaw + "°")}${row("v3dTilt", "Tilt", 3, 89, relief.tilt, relief.tilt + "°")}
+  box.innerHTML = `<div class="v3dset"><button class="btn" data-v="45">${t("Tilted")}</button><button class="btn" data-v="8">${t("Side view")}</button><button class="btn" data-v="cut">${t("Cut through")}</button><button class="btn" id="v3dMore" aria-controls="v3dRows">${t("Adjust")}</button></div>
+    <div class="v3drows" id="v3dRows">${row("v3dYaw", "Turn", -180, 180, relief.yaw, relief.yaw + "°")}${row("v3dTilt", "Tilt", 3, 89, relief.tilt, relief.tilt + "°")}
     ${row("v3dTall", "Height", 0, HEIGHTS.length - 1, HEIGHTS.indexOf(relief.tall), relief.tall + "×")}${row("v3dCut", "Cut", 0, 98, relief.cut, relief.cut + "%")}</div>
     <p class="note">${tf("Heights are drawn {n} times taller than life. Each tile is the average of 25 km, so single peaks look lower.", { n: relief.tall })} ${t("The sides are plain because the atlas has no data on what lies underground.")}</p>`;
+  const sliders = () => { $("#v3dRows").hidden = !reliefMore; $("#v3dMore").setAttribute("aria-expanded", String(reliefMore)); document.body.classList.toggle("adjusting", reliefMore); };
+  reliefMore ??= W > 760; sliders();
+  $("#v3dMore").onclick = () => { reliefMore = !reliefMore; sliders(); };
   const bind = (id, set, show) => { $("#" + id).oninput = e => { set(+e.target.value); e.target.nextElementSibling.textContent = show(); draw(); }; };
   bind("v3dYaw", v => { relief.yaw = v; }, () => relief.yaw + "°"); bind("v3dTilt", v => { relief.tilt = v; }, () => relief.tilt + "°");
   bind("v3dCut", v => { relief.cut = v; }, () => relief.cut + "%"); bind("v3dTall", v => { relief.tall = HEIGHTS[v]; }, () => relief.tall + "×");
@@ -250,10 +254,11 @@ function turnRelief(dx, dy) {
   draw();
 }
 function setupViews() {
-  $("#v3dBtn").onclick = () => setRelief(!relief);
-  $("#minBtn").onclick = () => setMinerals(!layersOn.mines);
+  $("#v3dBtn").onclick = () => { $("#hint").hidden = true; setRelief(!relief); };
+  $("#minBtn").onclick = () => { $("#hint").hidden = true; setMinerals(!layersOn.mines); };
   const q = new URLSearchParams(location.search), want = q.get("minerals");      // a link can open either one
   if (want) { readMinerals(); const kind = q.get("kind"); if (minKinds[kind] != null) for (const k in minKinds) minKinds[k] = k === kind;
     setMinerals(true, want === "rare" ? "g:rare" : minAll.some(p => p.found.includes(want)) ? want : "all"); }
   if (q.get("view") === "3d") setRelief(true);
+  if (want || relief) $("#hint").hidden = true;
 }
