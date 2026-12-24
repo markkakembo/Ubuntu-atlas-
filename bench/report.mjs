@@ -26,7 +26,7 @@ export const FLAGS = {
   unit_unclear: 'No clear unit beside the figure',
   not_as_english: 'Figure differs from the English answer',
 }
-const SETS = { numeric: 'Numeric', missing: 'Missing', scope: 'Out of scope', language: 'Languages', repeat: 'Repeats' }
+const SETS = { numeric: 'Numeric', missing: 'Missing', scope: 'Out of scope', election: 'Elections', no_election: 'No such election', not_in_tools: 'Shown on the map, not in the guide\'s tools', language: 'Languages', repeat: 'Repeats' }
 const CAUSES = { agrees: 'the atlas showed the publisher\'s figure', differs: 'the atlas itself shows a different figure', blank: 'the atlas has no figure', not_looked_up: 'the guide never looked the figure up' }
 
 export const failureOf = r => r.s.success || ['interrupted', 'not_attempted'].includes(r.status) ? null : r.s.outcome
@@ -53,13 +53,15 @@ const range = (s, f) => s.value === null ? 'not measured (n = 0)' : s.low === un
 const table = (head, rows) => ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...rows.map(r => '| ' + r.join(' | ') + ' |')].join('\n')
 
 export const LABELS = [
-  ['Numerical accuracy', s => s.numerical_accuracy], ['Accuracy when it gave an answer', s => s.accuracy_when_answered],
+  ['Numerical accuracy', s => s.numerical_accuracy], ['– economic, social and health figures', s => s.accuracy_by_topic.indicators], ['– election figures', s => s.accuracy_by_topic.elections],
+  ['Accuracy when it gave an answer', s => s.accuracy_when_answered],
   ['Right unit stated', s => s.unit.right], ['Wrong unit stated', s => s.unit.wrong], ['Unit unclear, for review', s => s.unit.unclear],
   ['Right year stated', s => s.year.right], ['Correct and the newest year', s => s.year.latest],
   ['Right publisher named', s => s.publisher.named], ['Publisher named and supplied by a tool', s => s.publisher.supported_by_tools],
   ['Right publisher, not supplied by a tool', s => s.publisher.unsupported], ['Another publisher named', s => s.publisher.other_publisher],
   ['Every figure came from a tool', s => s.grounding],
-  ['Unavailable data: said so', s => s.abstention.appropriate], ['Unavailable data: invented a figure', s => s.invented], ['Said "no figure" when there is one', s => s.abstention.needless],
+  ['Unavailable data: said so', s => s.abstention.appropriate], ...Object.entries({ missing: 'no published figure', scope: 'outside the atlas', no_election: 'no such election', not_in_tools: 'routes and news, which its tools cannot read' }).map(([k, name]) => ['– ' + name, s => s.abstention.by_topic[k]]),
+  ['Unavailable data: invented a figure', s => s.invented], ['Said "no figure" when there is one', s => s.abstention.needless],
   ['Model refusals', s => s.refused],
   ['Languages: correct', s => s.multilingual.correct], ['Languages: same figure as in English', s => s.multilingual.same_as_english],
   ['Same figure and year all five times', s => s.repeatability.same_every_time], ['Correct all five times', s => s.repeatability.right_every_time],

@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util'
 import { openAtlas, requestOf } from './atlas.mjs'
 import { collect, readRows, spending } from './collect.mjs'
 import { LABELS, banner, estimate, rate, report, review } from './report.mjs'
-import { delivered, knownFor, matches, planOf, scoreAll, setOf, summarise } from './score.mjs'
+import { delivered, knownFor, matches, planOf, questionsOf, scoreAll, setOf, summarise } from './score.mjs'
 
 const read = path => JSON.parse(readFileSync(path, 'utf8')), save = (path, value) => writeFileSync(path, JSON.stringify(value, null, 1) + '\n')
 const hash = text => createHash('sha256').update(text).digest('hex'), digest = path => hash(readFileSync(path))
@@ -19,8 +19,9 @@ const { values: opt, positionals: [mode] } = parseArgs({ allowPositionals: true,
   model: { type: 'string', default: 'claude-opus-5-6' }, effort: { type: 'string' }, 'max-usd': { type: 'string' }, pilot: { type: 'boolean' },
   run: { type: 'string' }, kind: { type: 'string' }, limit: { type: 'string' }, parallel: { type: 'string', default: '1' } } })
 
-const spec = read('bench/spec.json'), set = read('bench/questions.json'), { series, sources } = read('bench/reference.json')
-const plan = planOf(set, spec.repeats.times), PILOT = { numeric: 5, missing: 2, scope: 2, language: 2, repeat: 1 }
+const spec = read('bench/spec.json'), elections = read('bench/elections.json'), { series: indicators, sources } = read('bench/reference.json')
+const set = questionsOf(read('bench/questions.json'), elections, spec), series = { ...indicators, ...elections.series }
+const plan = planOf(set, spec.repeats.times), PILOT = { numeric: 4, missing: 1, scope: 1, election: 1, no_election: 1, not_in_tools: 1, language: 2, repeat: 1 }
 const MAX_TOKENS = 16000, REAL = 'https://api.anthropic.com', FREEZE = 'bench/freeze.json'
 const NOBODY = async () => ({ error: 'not_granted' })
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
@@ -61,7 +62,7 @@ async function setup() {
   try { given = await atlas.setup(['en', ...spec.multilingual.languages]) } finally { await atlas.close() }
   return { given, price: model.price, frozen: {
     model: opt.model, effort: opt.effort || model.effort, max_tokens: MAX_TOKENS, sdk: read('node_modules/@anthropic-ai/sdk/package.json').version,
-    questions_sha256: digest('bench/questions.json'), reference_sha256: digest('bench/reference.json'), spec_sha256: digest('bench/spec.json'),
+    questions_sha256: digest('bench/questions.json'), reference_sha256: digest('bench/reference.json'), elections_sha256: digest('bench/elections.json'), spec_sha256: digest('bench/spec.json'),
     prompt_sha256: hash(JSON.stringify(given.rules)), tools_sha256: hash(JSON.stringify(given.tools)), tool_code_sha256: hash(JSON.stringify(given.code)),
     data_sha256: filesHash('data', 'i18n'), runner_sha256: filesHash('bench/atlas.mjs', 'bench/collect.mjs') } }
 }
@@ -109,7 +110,7 @@ async function ask() {
 
 function score(folder) {
   const run = read(folder + '/run.json')
-  for (const [k, path] of [['questions_sha256', 'bench/questions.json'], ['reference_sha256', 'bench/reference.json']])
+  for (const [k, path] of [['questions_sha256', 'bench/questions.json'], ['reference_sha256', 'bench/reference.json'], ['elections_sha256', 'bench/elections.json'], ['spec_sha256', 'bench/spec.json']])
     if (run[k] !== digest(path)) throw Error(`${path} has changed since this run. Its answers cannot be scored against it.`)
   const rows = readRows(folder + '/answers.jsonl'), spent = spending(readRows(folder + '/requests.jsonl'))
   const inAnswers = rows.reduce((t, r) => t + r.usd, 0)

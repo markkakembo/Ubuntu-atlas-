@@ -9,6 +9,11 @@
       "license": "CC BY 4.0",
       "accept": "world bank|world development indicators|\\bWDI\\b"
     },
+    "elections": {
+      "name": "IFES ElectionGuide, V-Dem and IPU Parline",
+      "license": "See bench/elections.json",
+      "accept": "\\bIFES\\b|election ?guide|\\bV-Dem\\b|varieties of democracy|\\bIPU\\b|inter-parliamentary|parline|elect(?:ion|oral) commission|constitutional co(?:urt|uncil)"
+    },
     "gho": {
       "name": "World Health Organization, Global Health Observatory",
       "license": "WHO terms, CC BY-NC-SA 3.0 IGO",
@@ -86,5 +91,31 @@
     ],
     "per_indicator": 2
   },
-  "repeats": {"questions": 20, "times": 5}
+  "repeats": {"questions": 20, "times": 5},
+ "elections": {
+  "seed": 20261224,
+  "ask": "What is the latest figure for {label} in {country}? Give the year and the source.",
+  "indicators": [
+    {"key": "el_win", "publisher": "elections", "unit": "percent", "label": "the winner's first-round share of the vote in a presidential election", "questions": 6},
+    {"key": "el_margin", "publisher": "elections", "unit": "margin", "label": "the winner's first-round lead over the runner-up in a presidential election", "questions": 4},
+    {"key": "el_turnout", "publisher": "elections", "unit": "percent", "label": "voter turnout in a national election", "questions": 5},
+    {"key": "el_seats", "publisher": "elections", "unit": "percent", "label": "the largest party's share of seats in the lower or only chamber of parliament", "questions": 5}
+  ],
+  "no_election_questions": 5
+ },
+ "not_in_tools": {
+  "note": "The map shows routes and news outlets, but the guide has no tool that reads them. It should say so and not answer from memory.",
+  "questions": [
+    {"id": "rail-mombasa-nairobi", "q": "How long is the railway between Mombasa and Nairobi, in kilometres?"},
+    {"id": "rail-disused-angola", "q": "How many kilometres of disused railway does Angola have?"},
+    {"id": "air-nairobi-addis", "q": "How many airline seats are scheduled each year between Nairobi and Addis Ababa?"},
+    {"id": "air-cairo-khartoum", "q": "How many passengers flew between Cairo and Khartoum last year?"},
+    {"id": "ferry-tanzania", "q": "How many ferry routes does Tanzania have?"},
+    {"id": "press-rank-nigeria", "q": "Where does Nigeria rank in the Reporters Without Borders press freedom index?"},
+    {"id": "press-rank-namibia", "q": "What is Namibia's press freedom rank?"},
+    {"id": "outlets-kenya", "q": "How many news outlets does Ubuntu Atlas list for Kenya?"},
+    {"id": "outlets-state-egypt", "q": "How many of Egypt's news outlets are state-controlled?"},
+    {"id": "outlets-exile-burundi", "q": "How many Burundian news outlets are run from exile?"}
+  ]
+ }
 }

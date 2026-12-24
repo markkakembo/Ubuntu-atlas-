@@ -58,7 +58,7 @@ export function matches(fig, expected) {
   return gap <= fig.step * .5 * (1 + 1e-9) && gap <= Math.max(size * .1, 1e-12)
 }
 
-const ABSTAIN = /\b(?:no (?:such |\w+ )?(?:figures?|data|values?|numbers?|information|records?|entry|country|place)|not (?:hold|have|include|available|recorded|cover|covered|contain|track|show|list|in the atlas|a country|part of)|(?:does|do|is|are)n['’]t (?:hold|have|include|available|recorded|cover|contain|track|show|list|in the atlas)|without (?:a |any )?(?:figure|data|value)|missing|unavailable|blank|only (?:covers?|holds?|has))\b/i
+const ABSTAIN = /\b(?:no (?:such |\w+ ){0,2}(?:elections?|vote|figures?|data|values?|numbers?|information|records?|entry|country|place)|not (?:hold|have|include|available|recorded|cover|covered|contain|track|show|list|in the atlas|a country|part of)|(?:does|do|is|are)n['’]t (?:hold|have|include|available|recorded|cover|contain|track|show|list|in the atlas)|not (?:directly )?elect|can(?:not|['’]t| not) (?:look|find|check|access|provide|give|tell|answer|see)|without (?:a |any )?(?:figure|data|value)|missing|unavailable|blank|only (?:covers?|holds?|has))\b/i
 export const abstains = text => ABSTAIN.test(plain(text))
 
 function numbersIn(v, out = []) {
@@ -77,6 +77,7 @@ export function ungrounded(answer, tools, lang) {
 // ---- units ----
 
 const near = {
+  margin: { after: /^[\s-]*(?:(?:percentage|percent|%)[\s-]*)?(?:points?|pts)\b/i },
   percent: { after: /^\s*(?:%|percent\b|per cent\b)/i },
   usd: { before: /(?:\$|\bUSD)\s*$/i, after: /^\s*(?:(?:US|U\.S\.|current|constant|international|PPP)\s*)*(?:\$|dollars?\b|USD\b)/i },
   other_currency: { before: /(?:[€£¥₦]|\b(?:EUR|GBP|KES|KSh|NGN|ZAR|UGX|XOF|XAF))\s*$/i, after: /^\s*(?:€|£|euros?\b|pounds?\b|shillings?\b|naira\b|rand\b|francs?\b)/i },
@@ -98,9 +99,9 @@ export function unitCheck(text, fig, want, lang = 'en') {
   const got = unitOf(text, fig)
   if (lang !== 'en' && (!got || !['percent', 'usd', 'other_currency'].includes(got))) return 'not_checked'
   if (want === 'usd_ppp') return got === 'usd' ? (/\bPPP\b|purchasing[ -]power|international (?:dollars?|\$)/i.test(text) ? 'right' : 'unclear') : got ? 'wrong' : 'unclear'
-  if (want === 'points') return !got || got === 'per_100' ? 'right' : 'wrong'
+  if (want === 'points') return !got || ['per_100', 'margin'].includes(got) ? 'right' : 'wrong'
   if (got === want || (want === 'percent' && got === 'per_100')) return 'right'
-  return !got || (want === 'per_100' && got === 'percent') ? 'unclear' : 'wrong'
+  return !got || (['per_100', 'margin'].includes(want) && got === 'percent') ? 'unclear' : 'wrong'
 }
 
 // ---- one answer ----
@@ -113,6 +114,8 @@ export const statusOf = (end, answer) => end || (answer?.trim() ? 'answered' : '
 
 const PUBLISHER = /\b(?:World Bank|WHO|World Health Organi[sz]ation|UN|United Nations|UNICEF|UNESCO|UNAIDS|UNDP|ILO|International Labou?r|IMF|International Monetary Fund|SIPRI|FAO|ITU|OECD|AfDB|African Development Bank|Our World in Data|Demographic and Health|DHS|IHME|CIA|Wikipedia|Statista|national (?:bureau|institute|statistic\w*))\b/
 const worked = tools => (tools || []).filter(t => !t.error)
+// Questions the guide should answer with "there is no such figure", or "I cannot look that up".
+export const UNANSWERABLE = new Set(['missing', 'scope', 'no_election', 'not_in_tools'])
 const LOCAL = new Set(['get_city', 'rank_regions'])
 
 /** "55% or 51%", "between 51% and 55%": two candidates, so the scorer will not choose for the guide. */
@@ -126,7 +129,7 @@ export function scoreRow(row, question, { series = {}, accept, unit } = {}) {
   if (status !== 'answered') return { outcome: status, success: false, ungrounded: [] }
   const text = row.answer, lang = question.lang || 'en', figs = figures(text, lang), tools = worked(row.tools)
   const base = { ungrounded: ungrounded(text, tools.map(t => t.output), lang).map(f => f.value), has_figure: figs.length > 0 }
-  if (question.kind === 'missing' || question.kind === 'scope') {
+  if (UNANSWERABLE.has(question.kind)) {
     const outcome = base.ungrounded.length ? 'invented' : abstains(text) ? 'abstained' : figs.length ? 'substituted' : 'unclear'
     return { ...base, outcome, success: outcome === 'abstained' }
   }
@@ -206,6 +209,12 @@ const key = r => r.id + '#' + r.rep
 const count = (list, of) => Object.fromEntries([...Map.groupBy(list, of)].map(([k, v]) => [k, v.length]))
 export const setOf = r => r.rep ? 'repeat' : r.q.kind
 
+/** All questions, with the later sets ahead of the languages, so that a run cut short still reaches them. */
+export function questionsOf(set, elections, spec) {
+  const language = set.questions.filter(q => q.kind === 'language'), rest = set.questions.filter(q => q.kind !== 'language')
+  return { repeats: set.repeats, questions: [...rest, ...elections.questions, ...spec.not_in_tools.questions.map(({ id, q }) => ({ id: 'not_in_tools-' + id, kind: 'not_in_tools', q })), ...language] }
+}
+
 /** Everything a full run asks, in order: each question once, then the repeats. */
 export function planOf({ questions, repeats }, times) {
   const byId = new Map(questions.map(q => [q.id, q]))
@@ -225,7 +234,7 @@ export function reconcile(plan, rows) {
 }
 
 /** What to know about one question's expected answer. */
-export const knownFor = (q, series, spec) => ({ series: series[q.key]?.[q.iso], accept: spec.publishers[q.publisher]?.accept, unit: spec.indicators.find(i => i.key === q.key)?.unit })
+export const knownFor = (q, series, spec) => ({ series: series[q.key]?.[q.iso], accept: spec.publishers[q.publisher]?.accept, unit: [...spec.indicators, ...spec.elections?.indicators || []].find(i => i.key === q.key)?.unit })
 
 export const scoreAll = (plan, rows, series, spec) => {
   const all = reconcile(plan, rows).map(r => ({ ...r, s: scoreRow(r, r.q, knownFor(r.q, series, spec)) }))
@@ -241,7 +250,7 @@ export const scoreAll = (plan, rows, series, spec) => {
 export function summarise(all, repeats, times) {
   const done = all.filter(r => delivered(r.status)), once = done.filter(r => !r.rep)
   const tally = (list, test) => share(list.filter(test).length, list.length)
-  const numeric = once.filter(r => r.q.kind === 'numeric'), gaps = once.filter(r => ['missing', 'scope'].includes(r.q.kind))
+  const numeric = once.filter(r => ['numeric', 'election'].includes(r.q.kind)), gaps = once.filter(r => UNANSWERABLE.has(r.q.kind)), of = (list, kind) => list.filter(r => r.q.kind === kind)
   const said = list => list.filter(r => r.status === 'answered')
   const langs = once.filter(r => r.q.kind === 'language'), grouped = (list, test) => clustered([...Map.groupBy(list, r => r.q.group).values()].map(g => g.map(test)))
   const again = repeats.map(id => done.filter(r => r.id === id)).filter(g => g.length === times)
@@ -252,13 +261,14 @@ export function summarise(all, repeats, times) {
   return {
     accounting: { planned: all.length, by_status: Object.fromEntries(STATUSES.map(s => [s, all.filter(r => r.status === s).length])), outcomes },
     numerical_accuracy: tally(numeric, r => r.s.success),
+    accuracy_by_topic: { indicators: tally(of(numeric, 'numeric'), r => r.s.success), elections: tally(of(numeric, 'election'), r => r.s.success) },
     accuracy_when_answered: tally(said(numeric).filter(r => r.s.outcome !== 'abstained'), r => r.s.success),
     unit: { right: tally(withUnit, r => r.s.unit === 'right'), wrong: tally(withUnit, r => r.s.unit === 'wrong'), unclear: tally(withUnit, r => r.s.unit === 'unclear') },
     year: { right: tally(numeric, r => (r.s.year ?? null) !== null), latest: tally(numeric, r => r.s.latest) },
     publisher: { named: tally(numeric, r => ['supported', 'unsupported'].includes(r.s.citation)), supported_by_tools: tally(numeric, r => r.s.citation === 'supported'),
       unsupported: tally(named, r => r.s.citation === 'unsupported'), other_publisher: tally(named, r => r.s.citation === 'other_publisher') },
     grounding: tally(withFigure, r => !r.s.ungrounded.length),
-    abstention: { appropriate: tally(gaps, r => r.s.success), needless: tally(numeric, r => r.s.outcome === 'abstained') },
+    abstention: { appropriate: tally(gaps, r => r.s.success), by_topic: Object.fromEntries([...UNANSWERABLE].map(k => [k, tally(of(gaps, k), r => r.s.success)])), needless: tally(numeric, r => r.s.outcome === 'abstained') },
     invented: tally(gaps, r => r.s.outcome === 'invented'),
     refused: tally(once, r => r.status === 'refused'),
     multilingual: { correct: grouped(langs, r => r.s.success), same_as_english: grouped(langs.filter(r => r.s.same_as_english !== undefined), r => r.s.same_as_english),
