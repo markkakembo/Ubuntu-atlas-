@@ -80,6 +80,7 @@ data/routes.json    railways, sea routes and flights, in use and former (written
 data/sources.json   the source ledger
 data/live.json      newer official figures laid over the build (written by agents/update.py)
 js/focus.js         isolating a country or city, camera, search, side panel
+js/street.js        the street map view (OpenStreetMap data from OpenFreeMap, drawn by MapLibre)
 js/relief.js        the 3D view of the land, with a side view and a cut
 js/minerals.js      deposits, mines and exploration sites: colours, filter and cards
 js/ask.js           the chat and the tools Claude may use

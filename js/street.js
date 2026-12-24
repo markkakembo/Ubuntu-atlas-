@@ -161,6 +161,14 @@ function streetActs() {
   return `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)}%2C${lon.toFixed(5)}">${t("Open in Google Maps")}</a>`;
 }
 
+// The street map leaves Western Sahara without a name. The atlas has 55 members, so it is named here.
+function nameWesternSahara(map) {
+  const like = map.getStyle().layers.find(l => l.id === "label_country_3"), m = META.countries.find(m => m.iso === "ESH");
+  if (!like || !m) return;
+  map.addLayer({ id: "atlas-esh", type: "symbol", minzoom: 3, maxzoom: 8, layout: { ...like.layout, "text-field": civByIso.ESH.name }, paint: like.paint,
+    source: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: GEO.toLonLat(m.lx, m.ly) } } } });
+}
+
 // ------------------------------------------------------------------ opening and closing
 const streetNote = text => { $("#streetNote").textContent = text || ""; $("#streetNote").hidden = !text; };
 function streetButtons() {
@@ -197,6 +205,7 @@ async function openStreet() {
     if (streetWait !== mine) { map.remove(); return; }
     street = { map, tint: curLens.id !== "terrain", tintKey: "", lang: "en", at: null, pinKey: "", pin: new gl.Marker({ color: "#d93a2b" }),
       labels: map.getStyle().layers.filter(l => l.type === "symbol" && plainName(l.layout?.["text-field"] ?? "")).map(l => ({ id: l.id, field: l.layout["text-field"] })) };
+    nameWesternSahara(map);
     map.on("move", () => { streetSync(); paint(); });
     map.on("movestart", () => { $("#tip").hidden = true; });
     map.on("mousedown", closeMenus); map.on("touchstart", closeMenus);

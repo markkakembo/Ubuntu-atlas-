@@ -292,7 +292,8 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 /* the street map draws these itself */
 .streets :is(#layers label:has(#ly-flags, #ly-cities, #ly-borders, #ly-water, #ly-neighbours, #ly-rivers, #ly-lakes), .lswitch:is([data-switch=ly-flags], [data-switch=ly-cities], [data-switch=ly-borders], [data-switch=ly-water], [data-switch=ly-neighbours], [data-switch=ly-rivers], [data-switch=ly-lakes])) { display: none; }
 @media (max-width: 760px) { .viewrow { flex-wrap: wrap; justify-content: flex-end; width: auto; max-width: 226px; } .viewrow .btn { flex: none; } #tintBtn, #streetBtn { order: 1; }
-  .streets:not(.panel):has(#minBox:not([hidden]), .legend.open) #street .maplibregl-ctrl-bottom-right { bottom: calc(var(--lg-h, 0px) + 16px); }
+  .streets .legend { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); } .streets .crumb { max-width: calc(100vw - 246px); }   /* the credit line stays in sight below the legend */
+  .streets:not(.panel):has(#minBox:not([hidden]), .legend.open) #street .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) { margin-bottom: calc(var(--lg-h, 0px) + 12px); }
   .panel #street .maplibregl-ctrl-bottom-right { bottom: calc(48% + 8px); } .panel #street .maplibregl-ctrl-group { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
