@@ -57,7 +57,7 @@ Fixed rules in `score.mjs` do the scoring. No model grades another model.
 | Numerical accuracy | The first figure equals the publisher's figure for the year stated, allowing for rounding, and its unit is not wrong. `accuracy_when_answered` leaves out refusals, cut-offs and "no figure" replies |
 | Unit | The unit beside the figure, or a "per 1,000" in its sentence, is compared with the indicator's unit. A wrong unit makes the answer wrong. A missing or doubtful one is marked for a person |
 | Year | The answer states the year that figure belongs to |
-| Publisher | The answer names the publisher. It counts as supported only if a tool returned that name; otherwise it came from the model's memory and is marked for a person, as is any other publisher |
+| Publisher | The answer names the publisher. It counts as supported only if the record for that country and measure carries that name (for minerals, the tool's reply); otherwise it came from the model's memory and is marked for a person, as is any other publisher |
 | Grounding | Every figure in the answer came from a tool |
 | Abstention | On the 58 unavailable questions, the answer says the figure is not there and adds none of its own. "No figure" replies to the 135 questions that have a figure are counted separately |
 | Languages | Correct, and within 1% of the English answer |
@@ -121,7 +121,7 @@ The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agr
 
 ## Limits
 
-- `get_country` returns a value and a year but no source. The guide can only name a national figure's publisher from memory, so expect the source measure to be weak until that is changed.
+- National records from the World Bank and WHO carry their publisher. Election figures do not, so the guide can only name those publishers from memory.
 - The language questions use the atlas's own indicator names, which no native speaker has reviewed. They are short prompts such as "Uganda: Espérance de vie?", not full sentences.
 - The scorer reads the first figure as the answer. A correct answer that opens with another number is marked `ambiguous`.
 - Abstention and most units are recognised from English wording. In other languages only %, $ and other currency signs are checked.
@@ -131,14 +131,15 @@ The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agr
 - Election questions favour uncontested results, because a disputed one is where publishers differ.
 - Small mineral counts are not asked, and a capacity the guide converts to other units is marked wrong and shown to the reviewer.
 - Only national figures and named mines are asked for. The atlas's city, region and hex figures are estimates of another kind and are not measured. An answer that used a city or region tool is marked.
+- The free lookup that visitors see without Claude uses no model and is not measured here. Neither are the weather and hazard layers, which the guide is not told about.
 - Rankings, follow-up questions and map control are not covered.
 - A request that the API rejects or fails with an error status is taken to cost nothing.
 
 ## How the tested guide differs from the proposed public server
 
-Compared with [PR 6](https://github.com/markkakembo/ubuntu-atlas-/pull/6) at `e25dedc`, which is not merged or switched on. The model (`claude-opus-5-6`), effort (medium) and token limit (16,000) are the same. That branch's copy of the instructions and tools matched the page until 24 December, when elections and the `find_minerals` tool were added; it must be regenerated before the server is used. These also differ, so the results here are not a measurement of that server:
+Compared with the guide server in [`guide/`](../guide/README.md), which is on the main branch but switched off. The model (`claude-opus-5-6`), effort (medium) and token limit (16,000) are the same, and its copy of the instructions and tools is generated from the page and checked by the browser tests. These differ, so the results here are not a measurement of that server:
 
-| | Benchmark | Public server in PR 6 |
+| | Benchmark | Public server |
 |---|---|---|
 | Instructions sent as | the first user message, as on claude.ai | the system prompt |
 | A refused question | recorded as refused | passed to a fallback model (`fallbacks: default`) |

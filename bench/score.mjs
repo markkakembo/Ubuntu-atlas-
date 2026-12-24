@@ -64,7 +64,8 @@ export const abstains = text => ABSTAIN.test(plain(text))
 function numbersIn(v, out = []) {
   if (typeof v === 'number') out.push(v)
   else if (typeof v === 'string') out.push(...figures(v).map(f => f.value), ...years(v))
-  else if (v && typeof v === 'object') for (const x of Object.values(v)) numbersIn(x, out)
+  // A record's source block holds a link, a series code and a unit. The digits in those are not evidence for a figure.
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k !== 'source') numbersIn(x, out)
   return out
 }
 
@@ -119,6 +120,10 @@ const worked = tools => (tools || []).filter(t => !t.error)
 export const UNANSWERABLE = new Set(['missing', 'scope', 'no_election', 'not_in_tools'])
 const LOCAL = new Set(['get_city', 'rank_regions'])
 
+/** The national records a question asked about, from a country lookup or a ranking: right measure, right country. */
+const recordsFor = (tools, { key, iso }) => tools.flatMap(({ output: o }) => [o?.figures?.[key], ...(o?.indicator === key && Array.isArray(o.rows) ? o.rows.map(r => r[3]) : [])])
+  .filter(r => r && (!iso || !r.iso || r.iso === iso))
+
 /** "55% or 51%", "between 51% and 55%": two candidates, so the scorer will not choose for the guide. */
 function competing(text, [a, b]) {
   return !!b && /^\s*(?:%|percent|per cent|years)?\s*(?:or|to|and|versus|vs\.?|-|–)\s*(?:US)?\$?$/i.test(plain(text).slice(a.end, b.at))
@@ -145,8 +150,10 @@ export function scoreRow(row, question, { series = {}, accept, unit } = {}) {
     : hits.length ? 'wrong_year'
     : figs.some(f => Object.values(series).some(v => matches(f, v))) ? 'ambiguous' : 'wrong'
   const named = accept ? new RegExp(accept, 'i').test(text) : false
-  const supplied = accept ? new RegExp(accept, 'i').test(JSON.stringify(tools.map(t => t.output))) : false
-  const seen = tools.map(t => t.output?.figures?.[question.key]).find(Boolean)
+  const records = recordsFor(tools, question), seen = records[0]
+  // A publisher named on some other record is not evidence for this one. Mineral lookups name theirs once for the whole reply.
+  const evidence = question.kind === 'mineral' ? tools.map(t => t.output) : records.map(r => r.source)
+  const supplied = accept ? new RegExp(accept, 'i').test(JSON.stringify(evidence)) : false
   return { ...base, outcome, success: outcome === 'correct', figure: first?.value ?? null, year, latest: outcome === 'correct' && year === latest, unit: unitVerdict,
     citation: named ? (supplied ? 'supported' : 'unsupported') : PUBLISHER.test(text) ? 'other_publisher' : 'none',
     local: question.kind !== 'mineral' && tools.some(t => LOCAL.has(t.name)),
