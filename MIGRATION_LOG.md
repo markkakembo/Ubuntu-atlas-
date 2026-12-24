@@ -180,3 +180,7 @@ Added `js/street.js` and a Street map button. On the grid projection, all 500 ci
 
 - No change to data, translations, or the guide's prompt and tools.
 - Unverified: physical phones, Safari, the location button, and speed on slow connections.
+
+# Publishing can be tried again · 24 December 2026
+
+The run for the street map (51616028027) passed its tests, but the publish step looked for its upload 0.3 seconds after it finished and did not find it. The second attempt failed because two uploads then had the same name. Each attempt now uses its own name and waits 15 seconds first. Not checked before the merge: the publish step runs only on `main`.
