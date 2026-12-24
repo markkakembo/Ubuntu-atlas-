@@ -1,5 +1,9 @@
 # Decisions · Country explorer
 
+## National follow-ups and citations
+
+Keep only the country and measure from a successful single-country question without an explicit year. An old comparison selector refers to its own answer. Copy the displayed records and warnings together. Never send the question to an inference service for this path. Revisit broader language support after independent readers test selection and refusal errors.
+
 ## What opens at the root
 
 The original boot awaits all ten data requests together. A missing grid therefore makes even country data inaccessible. The new default is an English country explorer. The original renderer and translations stay at `hex-map.html` with a route back on failure. National data and Natural Earth geometry describe countries, never individual hexes. Reconsider the default after recovery and parity tests.
