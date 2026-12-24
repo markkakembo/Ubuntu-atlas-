@@ -139,6 +139,12 @@ The **Deep history** panel and the **Ancient migrations** layer cover the Horn e
 
 These are deliberately a different kind of claim from the measured layers. Corridors are **schematic**: anchored to modern cities and country centres rather than excavated sites, showing direction and sequence rather than an exact path, with date ranges because the evidence gives ranges.
 
+## Contributors
+
+**Mark Kakembo** leads Ubuntu Atlas and directs its development. **OpenAI Codex** assisted with the [data quality dashboard](https://github.com/markkakembo/Ubuntu-atlas-/pull/13), [source citations](https://github.com/markkakembo/Ubuntu-atlas-/pull/14), [local model evaluation](https://github.com/markkakembo/Ubuntu-atlas-/pull/16) and [free national lookups](https://github.com/markkakembo/Ubuntu-atlas-/pull/17).
+
+See the [contributor graph](https://github.com/markkakembo/Ubuntu-atlas-/graphs/contributors) for GitHub’s commit-based credits.
+
 ## Licence
 
 Code: MIT, see [LICENSE](LICENSE). The data belongs to the organisations credited in `data/sources.json` and in the atlas's own About panel, under their own terms.
