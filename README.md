@@ -26,6 +26,10 @@ The committed snapshots build without contacting publishers. To refresh, run `np
 
 To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
 
+## AI guide benchmark
+
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank and WHO. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+
 ## Delivery
 
 The public site is on GitHub Pages. In the repository settings, under Pages, the source must be **GitHub Actions**. To publish, run the Atlas workflow on `main` with **publish** selected. It publishes the same files it tested, with their results at `checks.html`, then compares the live files with the tested ones. Merging alone does not publish. Keep the site non-commercial: some data, including Afrobarometer, is licensed only for that.
@@ -69,11 +73,13 @@ data/cities.json    cities with districts, institutions, deposits and heritage
 data/peoples.json   Afrobarometer survey regions and GeoEPR ethnic homelands
 data/points.json    power plants, mines, airports, ports, earthquakes, wonders
 data/landmarks.json rivers, lakes, rifts, forest blocks, dense-population clusters
+data/routes.json    railways, sea routes and flights, in use and former (written by scripts/data/routes.py)
 data/sources.json   the source ledger
 data/live.json      newer official figures laid over the build (written by agents/update.py)
 js/focus.js         isolating a country or city, camera, search, side panel
 js/ask.js           the chat and the tools Claude may use
 js/crew.js          the Data updates panel and the web check
+js/routes.js        drawing, labels and country lists for railways, sea routes and flights
 agents/             the update crew, the malaria rebuild, and tests
 data/news.json      local news outlets RSF names in each country (written by scripts/data/news.py)
 data/genomics.json  allele frequencies, F_ST results, migration corridors
@@ -93,6 +99,12 @@ python3 -m unittest agents/test_update.py
 Scouts read the World Bank, WHO figures via Our World in Data, and USGS. The verifier first proves each series is the one the build used, by comparing the same year across countries, then refuses anything older, impossible or falling where it cannot, and holds big jumps for a person. The build files are never edited, so an update can be undone by deleting `data/live.json`.
 
 On claude.ai, signed-in viewers can also ask questions (**Ask**) and run a web check of one country (**More > Data updates**). Claude finds those figures, a second blind lookup must agree, fixed rules filter them, and only an editor can save one for everyone. Saved figures are marked and link to their page.
+
+## Rail, sea and air routes
+
+Open the layers button on the full map and tick **Railways**, **Sea routes** or **Flights**. Former routes are included unless you untick them. Each country panel lists its own routes. `scripts/data/routes.py` rebuilds the file; its first lines say what to install.
+
+Capacity is shown only where a publisher gives it: seats a year for 1,249 of 2,052 airport pairs, and for 135 of 175 seaports the yearly carrying capacity of the ships that called. No open source gives it for single railway lines or ferries, so those say so. `data/routes.json` contains OpenStreetMap and OpenFlights data and is shared under the ODbL 1.0.
 
 ## Corrections, 23 December 2026
 

@@ -1,0 +1,14 @@
+{
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "max_tokens": 16000,
+ "sdk": "1.25.0",
+ "questions_sha256": "d9c1c0a6768658049137b6806e253a3b6a319b3b34642992fd369d40c884cc82",
+ "reference_sha256": "8264ee12d184ca73bf0aa548b79cc063c691449b50185971ba4db8cfa8a9de88",
+ "spec_sha256": "ca09d5e61651c3a07e99704bbae9a0066031bf989eeecf60b6dcadd233fe26c5",
+ "prompt_sha256": "d8ba1f56dfd4b9f91a6ee35a068c7340c3a225c6252ec9f4f83d4309281941ed",
+ "tools_sha256": "66b360473e99164bda3d80d2739da48b0ed7e2bae060d5c727b31008ba044ebb",
+ "tool_code_sha256": "d92aa8ac3328c0f5429512512f0fae3040f1382605a4e9c02b2ce102adcf70bd",
+ "data_sha256": "e2fcc23af1bece08992a40d7706a036f3e23756188c9a7d3d3161e4593935cb7",
+ "runner_sha256": "2d75bdbe7d52984f503210c710321874686c42c23949cffdeaf421eafd1cf413"
+}

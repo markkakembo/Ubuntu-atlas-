@@ -37,6 +37,32 @@ Added `docs/antigravity.md`, `docs/chatgpt.md` and three skills in `.agents/skil
 
 Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, which shows the results of the run that published it, a row of links under the explorer, and a link to claude.ai where the chat is off. Local run: 14 unit, 8 agent and 11 browser checks passed, with the browser tests now served from the same subfolder as Pages. Not checked: the live site, which needs the Pages setting and a publish run.
 
+# Guide benchmark · 2026-12-23
+
+Added `bench/` and `scripts/data/bench_reference.py`: 250 questions, expected answers from the World Bank and WHO, a runner that drives the shipped page, and rule-based scoring.
+
+- 1,658 of 1,668 figures the guide can look up agree with the publishers.
+- With a scripted stand-in for the model, a run that reads the tools correctly scored 100 of 100 on accuracy, and one that returns nothing scored 0 of 100. These test the scorer and say nothing about the guide.
+- Unverified: the guide's own scores, latency and cost. No API key was available.
+
+# Guide benchmark, baseline v1 · 2026-12-23
+
+Reworked the scoring, accounting and reports in `bench/` before any model was asked. The questions and reference figures are unchanged; `spec.json` gained a unit for each indicator.
+
+- Fixed: a refused answer was counted both in the rates and as not scored, and a run with one refusal could never be complete. Each of the 330 planned responses now has one of seven statuses.
+- Added: unit and citation checks, a frozen setup, a record of every request, a 12-question pilot with a cost estimate, a report with ranked failures, and a review file with 24 successes drawn by seed.
+- Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
+- Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
+
+# Rail, sea and air routes · 2026-12-24
+
+Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.
+
+- Four Eurostat figures were fetched again one at a time and matched: Paris CDG to Algiers 2024 (1,346,914 seats), Lisbon to Luanda 2024 (644,266), Istanbul to Cairo 2024 (874,957) and Rome to Tripoli 2010 (292,410).
+- Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
+- The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
+- Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.
+
 # Local news sources · 2026-12-24
 
 Added a news block to the tile, city and country panels of the full map: 157 outlets in 51 countries, 36 with a checked website, and a stated reason for the other 4. `scripts/data/news.py` read all 54 RSF pages and the 2026 index, and stops if a listed name or quoted remark is missing. State, private and independent labels were set by reading RSF's text; the script does not check them. Ran the build, 16 unit, 8 agent and 12 browser checks, and looked at the panel at 1280 × 800 and 390 × 844. Not checked: whether each outlet is still publishing, where it has no link.

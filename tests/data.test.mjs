@@ -35,6 +35,22 @@ test('rejects a news link that is not https', () => {
   data.news.countries.BEN.outlets[0].site = 'javascript:alert(1)'
   expect(() => validate(data)).toThrow('News website BEN')
 })
+test('rejects routes with impossible or unsupported figures', () => {
+  const data = load()
+  data.routes.air.find(r => r.src === 'openflights').seats = 100
+  expect(() => validate(data)).toThrow('Flight seats')
+  const status = load()
+  status.routes.air.find(r => r.src === 'afts').s = 'open'
+  expect(() => validate(status)).toThrow('Flight status')
+  const rail = load()
+  rail.routes.rail[0].iso = 'XXX'
+  expect(() => validate(rail)).toThrow('Railway')
+})
+test('railways only volunteers map as running are not called open, and no line has an invented capacity', () => {
+  const { rail, ferries } = load().routes
+  expect(rail.filter(r => r.src === 'osm' && r.s === 'open')).toEqual([])
+  expect([...rail, ...ferries].filter(r => 'capacity' in r || 'tons' in r || 'seats' in r)).toEqual([])
+})
 test('preserves array order and values, ignores object key order', () => {
   expect(canonical({z:[1,2],a:false})).toBe(canonical({a:false,z:[1,2]}))
   expect(canonical([1,2])).not.toBe(canonical([2,1]))

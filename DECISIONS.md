@@ -30,6 +30,23 @@ Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. 
 
 Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) for the exact tested artifact. No production job runs automatically on merge. No AI-vendor host is used.
 
+# Guide benchmark, baseline v1 · 23 December 2026
+
+- **Refusals and cut-off answers count as not correct.** Leaving them out would raise accuracy by hiding failures. `accuracy_when_answered` gives the other view. API failures stay out, because they say nothing about the guide.
+- **Rules score the answers, and a person reviews them.** A second model as judge would add errors that cannot be repeated exactly. Reconsider if the review finds that the rules are often wrong.
+- **A wrong unit makes an answer wrong; a missing unit is only marked.** Wording varies too much for a rule to fail an answer for silence.
+- **The freeze covers what the guide is told, its tools, its data and the runner, but not the rest of the page's code.** Other changes to the page can then merge without a new freeze. One run still refuses to continue on different page code.
+- **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
+- **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
+
+# Rail, sea and air routes · 2026-12-24
+
+- **Three switches on the full map, off by default**, instead of a "Show me" map: routes are lines that belong on top of any map. `data/routes.json` loads after the map is ready, so a failure there does not stop the map.
+- **"In use" needs more than volunteer mapping.** Railway status comes from the African Transport Systems Database. A line that only OpenStreetMap shows as running is "not confirmed", because it also maps Libyan lines with no known service. This leaves some lines that have really opened, such as Tanzania's new Dar es Salaam railway, as "not confirmed". A second open source for openings would change this.
+- **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
+- **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
+- The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.
+
 ## Local news sources · 24 December 2026
 
 An outlet is listed only if Reporters Without Borders (RSF) names it on that country's page. This gives one outside rule for all countries instead of our own opinion of who is trustworthy. Being named is not an endorsement, and the panel says so. State broadcasters stay in the list with a label, because many people rely on them, and RSF's own remarks on credibility are shown where it makes them. The alternatives were Wikidata, which does not judge notability, and Reuters Institute trust scores, which cover only four African countries. A website is linked only after it was opened and showed the outlet's current news, because lapsed news domains get taken over: the address Wikidata gives for La Semaine Africaine now holds a gambling blog. Outlets are national, not specific to a tile. Revisit if RSF stops naming outlets or a source covers every country with audited standards.

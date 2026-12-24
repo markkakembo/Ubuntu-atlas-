@@ -1,0 +1,64 @@
+name: Guide benchmark
+# Started by hand only, because every run spends money on the key in ANTHROPIC_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      max_usd:
+        description: Spending limit in US dollars
+        default: '5'
+      pilot:
+        description: Ask 12 questions only, then estimate the cost of the rest
+        type: boolean
+        default: true
+      resume_run:
+        description: To continue a stopped run, the number in that run's web address
+        default: ''
+      model:
+        description: A model listed in bench/models.json
+        default: claude-opus-5-6
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run bench:data
+      - if: inputs.resume_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: benchmark-results
+          path: earlier
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+      - name: Ask and score
+        # The limit covers what the earlier run spent as well.
+        run: |
+          mkdir -p bench/results
+          for run in earlier/*/run.json; do
+            if [ -f "$run" ]; then folder=bench/results/$(basename "$(dirname "$run")"); cp -r "$(dirname "$run")" "$folder"; fi
+          done
+          npm run bench -- --max-usd "$MAX_USD" --model "$MODEL" ${PILOT:+--pilot} ${folder:+--run "$folder"}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_USD: ${{ inputs.max_usd }}
+          MODEL: ${{ inputs.model }}
+          PILOT: ${{ inputs.pilot && '1' || '' }}
+      - if: always()
+        run: cat bench/results/*/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: bench/results/

@@ -1,0 +1,2416 @@
+{
+ "repeats": [
+  "numeric-agri_gdp-ZMB",
+  "numeric-doctors_10k-TCD",
+  "numeric-elec_access-AGO",
+  "numeric-emp_agri-SOM",
+  "numeric-forest_pct-GMB",
+  "numeric-forest_pct-LSO",
+  "numeric-gdp_pc_ppp-ZAF",
+  "numeric-gdp_usd-NGA",
+  "numeric-growth-TUN",
+  "numeric-inflation-TCD",
+  "numeric-internet-DZA",
+  "numeric-internet-RWA",
+  "numeric-mobile_subs-GNQ",
+  "numeric-pop_0_14-SWZ",
+  "numeric-poverty-BEN",
+  "numeric-renew_share-DZA",
+  "numeric-tb_inc-SLE",
+  "numeric-uhc_index-ERI",
+  "numeric-uhc_index-KEN",
+  "numeric-unemployment-GNQ"
+ ],
+ "questions": [
+  {
+   "id": "numeric-life_exp-EGY",
+   "kind": "numeric",
+   "key": "life_exp",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "q": "What is the latest figure for life expectancy at birth in Egypt? Give the year and the source."
+  },
+  {
+   "id": "numeric-life_exp-TGO",
+   "kind": "numeric",
+   "key": "life_exp",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "q": "What is the latest figure for life expectancy at birth in Togo? Give the year and the source."
+  },
+  {
+   "id": "numeric-life_exp-MLI",
+   "kind": "numeric",
+   "key": "life_exp",
+   "iso": "MLI",
+   "country": "Mali",
+   "publisher": "wdi",
+   "q": "What is the latest figure for life expectancy at birth in Mali? Give the year and the source."
+  },
+  {
+   "id": "numeric-fertility-MUS",
+   "kind": "numeric",
+   "key": "fertility",
+   "iso": "MUS",
+   "country": "Mauritius",
+   "publisher": "wdi",
+   "q": "What is the latest figure for births per woman in Mauritius? Give the year and the source."
+  },
+  {
+   "id": "numeric-fertility-LBY",
+   "kind": "numeric",
+   "key": "fertility",
+   "iso": "LBY",
+   "country": "Libya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for births per woman in Libya? Give the year and the source."
+  },
+  {
+   "id": "numeric-fertility-LBR",
+   "kind": "numeric",
+   "key": "fertility",
+   "iso": "LBR",
+   "country": "Liberia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for births per woman in Liberia? Give the year and the source."
+  },
+  {
+   "id": "numeric-u5_mort-NER",
+   "kind": "numeric",
+   "key": "u5_mort",
+   "iso": "NER",
+   "country": "Niger",
+   "publisher": "wdi",
+   "q": "What is the latest figure for under-five deaths per 1,000 live births in Niger? Give the year and the source."
+  },
+  {
+   "id": "numeric-u5_mort-LSO",
+   "kind": "numeric",
+   "key": "u5_mort",
+   "iso": "LSO",
+   "country": "Lesotho",
+   "publisher": "wdi",
+   "q": "What is the latest figure for under-five deaths per 1,000 live births in Lesotho? Give the year and the source."
+  },
+  {
+   "id": "numeric-u5_mort-GAB",
+   "kind": "numeric",
+   "key": "u5_mort",
+   "iso": "GAB",
+   "country": "Gabon",
+   "publisher": "wdi",
+   "q": "What is the latest figure for under-five deaths per 1,000 live births in Gabon? Give the year and the source."
+  },
+  {
+   "id": "numeric-urban_pct-DJI",
+   "kind": "numeric",
+   "key": "urban_pct",
+   "iso": "DJI",
+   "country": "Djibouti",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people living in towns and cities in Djibouti? Give the year and the source."
+  },
+  {
+   "id": "numeric-urban_pct-CPV",
+   "kind": "numeric",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people living in towns and cities in Cabo Verde? Give the year and the source."
+  },
+  {
+   "id": "numeric-urban_pct-UGA",
+   "kind": "numeric",
+   "key": "urban_pct",
+   "iso": "UGA",
+   "country": "Uganda",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people living in towns and cities in Uganda? Give the year and the source."
+  },
+  {
+   "id": "numeric-pop_0_14-SWZ",
+   "kind": "numeric",
+   "key": "pop_0_14",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of the population aged 0 to 14 in Eswatini? Give the year and the source."
+  },
+  {
+   "id": "numeric-pop_0_14-MAR",
+   "kind": "numeric",
+   "key": "pop_0_14",
+   "iso": "MAR",
+   "country": "Morocco",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of the population aged 0 to 14 in Morocco? Give the year and the source."
+  },
+  {
+   "id": "numeric-pop_0_14-SDN",
+   "kind": "numeric",
+   "key": "pop_0_14",
+   "iso": "SDN",
+   "country": "Sudan",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of the population aged 0 to 14 in Sudan? Give the year and the source."
+  },
+  {
+   "id": "numeric-elec_access-ERI",
+   "kind": "numeric",
+   "key": "elec_access",
+   "iso": "ERI",
+   "country": "Eritrea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with access to electricity in Eritrea? Give the year and the source."
+  },
+  {
+   "id": "numeric-elec_access-BFA",
+   "kind": "numeric",
+   "key": "elec_access",
+   "iso": "BFA",
+   "country": "Burkina Faso",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with access to electricity in Burkina Faso? Give the year and the source."
+  },
+  {
+   "id": "numeric-elec_access-AGO",
+   "kind": "numeric",
+   "key": "elec_access",
+   "iso": "AGO",
+   "country": "Angola",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with access to electricity in Angola? Give the year and the source."
+  },
+  {
+   "id": "numeric-internet-MDG",
+   "kind": "numeric",
+   "key": "internet",
+   "iso": "MDG",
+   "country": "Madagascar",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people using the internet in Madagascar? Give the year and the source."
+  },
+  {
+   "id": "numeric-internet-DZA",
+   "kind": "numeric",
+   "key": "internet",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people using the internet in Algeria? Give the year and the source."
+  },
+  {
+   "id": "numeric-internet-RWA",
+   "kind": "numeric",
+   "key": "internet",
+   "iso": "RWA",
+   "country": "Rwanda",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people using the internet in Rwanda? Give the year and the source."
+  },
+  {
+   "id": "numeric-mobile_subs-COD",
+   "kind": "numeric",
+   "key": "mobile_subs",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "q": "What is the latest figure for mobile subscriptions per 100 people in DR Congo? Give the year and the source."
+  },
+  {
+   "id": "numeric-mobile_subs-CAF",
+   "kind": "numeric",
+   "key": "mobile_subs",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "publisher": "wdi",
+   "q": "What is the latest figure for mobile subscriptions per 100 people in Central African Rep.? Give the year and the source."
+  },
+  {
+   "id": "numeric-mobile_subs-GNQ",
+   "kind": "numeric",
+   "key": "mobile_subs",
+   "iso": "GNQ",
+   "country": "Equatorial Guinea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for mobile subscriptions per 100 people in Equatorial Guinea? Give the year and the source."
+  },
+  {
+   "id": "numeric-water_basic-GNB",
+   "kind": "numeric",
+   "key": "water_basic",
+   "iso": "GNB",
+   "country": "Guinea-Bissau",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with at least basic drinking water in Guinea-Bissau? Give the year and the source."
+  },
+  {
+   "id": "numeric-water_basic-SSD",
+   "kind": "numeric",
+   "key": "water_basic",
+   "iso": "SSD",
+   "country": "South Sudan",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with at least basic drinking water in South Sudan? Give the year and the source."
+  },
+  {
+   "id": "numeric-water_basic-KEN",
+   "kind": "numeric",
+   "key": "water_basic",
+   "iso": "KEN",
+   "country": "Kenya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people with at least basic drinking water in Kenya? Give the year and the source."
+  },
+  {
+   "id": "numeric-literacy-STP",
+   "kind": "numeric",
+   "key": "literacy",
+   "iso": "STP",
+   "country": "São Tomé & Príncipe",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the adult literacy rate in São Tomé & Príncipe? Give the year and the source."
+  },
+  {
+   "id": "numeric-literacy-GIN",
+   "kind": "numeric",
+   "key": "literacy",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the adult literacy rate in Guinea? Give the year and the source."
+  },
+  {
+   "id": "numeric-literacy-MWI",
+   "kind": "numeric",
+   "key": "literacy",
+   "iso": "MWI",
+   "country": "Malawi",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the adult literacy rate in Malawi? Give the year and the source."
+  },
+  {
+   "id": "numeric-primary_completion-COG",
+   "kind": "numeric",
+   "key": "primary_completion",
+   "iso": "COG",
+   "country": "Congo",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the primary school completion rate in Congo? Give the year and the source."
+  },
+  {
+   "id": "numeric-primary_completion-MOZ",
+   "kind": "numeric",
+   "key": "primary_completion",
+   "iso": "MOZ",
+   "country": "Mozambique",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the primary school completion rate in Mozambique? Give the year and the source."
+  },
+  {
+   "id": "numeric-primary_completion-TZA",
+   "kind": "numeric",
+   "key": "primary_completion",
+   "iso": "TZA",
+   "country": "Tanzania",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the primary school completion rate in Tanzania? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_usd-NGA",
+   "kind": "numeric",
+   "key": "gdp_usd",
+   "iso": "NGA",
+   "country": "Nigeria",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP in current US dollars in Nigeria? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_usd-SEN",
+   "kind": "numeric",
+   "key": "gdp_usd",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP in current US dollars in Senegal? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_usd-GHA",
+   "kind": "numeric",
+   "key": "gdp_usd",
+   "iso": "GHA",
+   "country": "Ghana",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP in current US dollars in Ghana? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc-BEN",
+   "kind": "numeric",
+   "key": "gdp_pc",
+   "iso": "BEN",
+   "country": "Benin",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person in current US dollars in Benin? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc-GMB",
+   "kind": "numeric",
+   "key": "gdp_pc",
+   "iso": "GMB",
+   "country": "Gambia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person in current US dollars in Gambia? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc-BDI",
+   "kind": "numeric",
+   "key": "gdp_pc",
+   "iso": "BDI",
+   "country": "Burundi",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person in current US dollars in Burundi? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc_ppp-ZAF",
+   "kind": "numeric",
+   "key": "gdp_pc_ppp",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person at purchasing power parity in South Africa? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc_ppp-ETH",
+   "kind": "numeric",
+   "key": "gdp_pc_ppp",
+   "iso": "ETH",
+   "country": "Ethiopia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person at purchasing power parity in Ethiopia? Give the year and the source."
+  },
+  {
+   "id": "numeric-gdp_pc_ppp-SLE",
+   "kind": "numeric",
+   "key": "gdp_pc_ppp",
+   "iso": "SLE",
+   "country": "Sierra Leone",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person at purchasing power parity in Sierra Leone? Give the year and the source."
+  },
+  {
+   "id": "numeric-growth-TUN",
+   "kind": "numeric",
+   "key": "growth",
+   "iso": "TUN",
+   "country": "Tunisia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual GDP growth in Tunisia? Give the year and the source."
+  },
+  {
+   "id": "numeric-growth-COM",
+   "kind": "numeric",
+   "key": "growth",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual GDP growth in Comoros? Give the year and the source."
+  },
+  {
+   "id": "numeric-growth-CMR",
+   "kind": "numeric",
+   "key": "growth",
+   "iso": "CMR",
+   "country": "Cameroon",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual GDP growth in Cameroon? Give the year and the source."
+  },
+  {
+   "id": "numeric-inflation-TCD",
+   "kind": "numeric",
+   "key": "inflation",
+   "iso": "TCD",
+   "country": "Chad",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual consumer price inflation in Chad? Give the year and the source."
+  },
+  {
+   "id": "numeric-inflation-CIV",
+   "kind": "numeric",
+   "key": "inflation",
+   "iso": "CIV",
+   "country": "Côte d'Ivoire",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual consumer price inflation in Côte d'Ivoire? Give the year and the source."
+  },
+  {
+   "id": "numeric-inflation-SYC",
+   "kind": "numeric",
+   "key": "inflation",
+   "iso": "SYC",
+   "country": "Seychelles",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual consumer price inflation in Seychelles? Give the year and the source."
+  },
+  {
+   "id": "numeric-agri_gdp-ZMB",
+   "kind": "numeric",
+   "key": "agri_gdp",
+   "iso": "ZMB",
+   "country": "Zambia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for agriculture as a share of GDP in Zambia? Give the year and the source."
+  },
+  {
+   "id": "numeric-agri_gdp-BWA",
+   "kind": "numeric",
+   "key": "agri_gdp",
+   "iso": "BWA",
+   "country": "Botswana",
+   "publisher": "wdi",
+   "q": "What is the latest figure for agriculture as a share of GDP in Botswana? Give the year and the source."
+  },
+  {
+   "id": "numeric-agri_gdp-ZWE",
+   "kind": "numeric",
+   "key": "agri_gdp",
+   "iso": "ZWE",
+   "country": "Zimbabwe",
+   "publisher": "wdi",
+   "q": "What is the latest figure for agriculture as a share of GDP in Zimbabwe? Give the year and the source."
+  },
+  {
+   "id": "numeric-manuf_gdp-MRT",
+   "kind": "numeric",
+   "key": "manuf_gdp",
+   "iso": "MRT",
+   "country": "Mauritania",
+   "publisher": "wdi",
+   "q": "What is the latest figure for manufacturing as a share of GDP in Mauritania? Give the year and the source."
+  },
+  {
+   "id": "numeric-manuf_gdp-NAM",
+   "kind": "numeric",
+   "key": "manuf_gdp",
+   "iso": "NAM",
+   "country": "Namibia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for manufacturing as a share of GDP in Namibia? Give the year and the source."
+  },
+  {
+   "id": "numeric-manuf_gdp-STP",
+   "kind": "numeric",
+   "key": "manuf_gdp",
+   "iso": "STP",
+   "country": "São Tomé & Príncipe",
+   "publisher": "wdi",
+   "q": "What is the latest figure for manufacturing as a share of GDP in São Tomé & Príncipe? Give the year and the source."
+  },
+  {
+   "id": "numeric-emp_agri-SOM",
+   "kind": "numeric",
+   "key": "emp_agri",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of workers employed in agriculture in Somalia? Give the year and the source."
+  },
+  {
+   "id": "numeric-emp_agri-SDN",
+   "kind": "numeric",
+   "key": "emp_agri",
+   "iso": "SDN",
+   "country": "Sudan",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of workers employed in agriculture in Sudan? Give the year and the source."
+  },
+  {
+   "id": "numeric-emp_agri-CIV",
+   "kind": "numeric",
+   "key": "emp_agri",
+   "iso": "CIV",
+   "country": "Côte d'Ivoire",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of workers employed in agriculture in Côte d'Ivoire? Give the year and the source."
+  },
+  {
+   "id": "numeric-unemployment-TUN",
+   "kind": "numeric",
+   "key": "unemployment",
+   "iso": "TUN",
+   "country": "Tunisia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the unemployment rate in Tunisia? Give the year and the source."
+  },
+  {
+   "id": "numeric-unemployment-SWZ",
+   "kind": "numeric",
+   "key": "unemployment",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the unemployment rate in Eswatini? Give the year and the source."
+  },
+  {
+   "id": "numeric-unemployment-GNQ",
+   "kind": "numeric",
+   "key": "unemployment",
+   "iso": "GNQ",
+   "country": "Equatorial Guinea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the unemployment rate in Equatorial Guinea? Give the year and the source."
+  },
+  {
+   "id": "numeric-remit_gdp-GNB",
+   "kind": "numeric",
+   "key": "remit_gdp",
+   "iso": "GNB",
+   "country": "Guinea-Bissau",
+   "publisher": "wdi",
+   "q": "What is the latest figure for remittances received as a share of GDP in Guinea-Bissau? Give the year and the source."
+  },
+  {
+   "id": "numeric-remit_gdp-MDG",
+   "kind": "numeric",
+   "key": "remit_gdp",
+   "iso": "MDG",
+   "country": "Madagascar",
+   "publisher": "wdi",
+   "q": "What is the latest figure for remittances received as a share of GDP in Madagascar? Give the year and the source."
+  },
+  {
+   "id": "numeric-remit_gdp-BFA",
+   "kind": "numeric",
+   "key": "remit_gdp",
+   "iso": "BFA",
+   "country": "Burkina Faso",
+   "publisher": "wdi",
+   "q": "What is the latest figure for remittances received as a share of GDP in Burkina Faso? Give the year and the source."
+  },
+  {
+   "id": "numeric-fdi_gdp-SOM",
+   "kind": "numeric",
+   "key": "fdi_gdp",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for net inflows of foreign direct investment as a share of GDP in Somalia? Give the year and the source."
+  },
+  {
+   "id": "numeric-fdi_gdp-DJI",
+   "kind": "numeric",
+   "key": "fdi_gdp",
+   "iso": "DJI",
+   "country": "Djibouti",
+   "publisher": "wdi",
+   "q": "What is the latest figure for net inflows of foreign direct investment as a share of GDP in Djibouti? Give the year and the source."
+  },
+  {
+   "id": "numeric-fdi_gdp-MOZ",
+   "kind": "numeric",
+   "key": "fdi_gdp",
+   "iso": "MOZ",
+   "country": "Mozambique",
+   "publisher": "wdi",
+   "q": "What is the latest figure for net inflows of foreign direct investment as a share of GDP in Mozambique? Give the year and the source."
+  },
+  {
+   "id": "numeric-mil_gdp-MRT",
+   "kind": "numeric",
+   "key": "mil_gdp",
+   "iso": "MRT",
+   "country": "Mauritania",
+   "publisher": "wdi",
+   "q": "What is the latest figure for military spending as a share of GDP in Mauritania? Give the year and the source."
+  },
+  {
+   "id": "numeric-mil_gdp-COG",
+   "kind": "numeric",
+   "key": "mil_gdp",
+   "iso": "COG",
+   "country": "Congo",
+   "publisher": "wdi",
+   "q": "What is the latest figure for military spending as a share of GDP in Congo? Give the year and the source."
+  },
+  {
+   "id": "numeric-mil_gdp-CPV",
+   "kind": "numeric",
+   "key": "mil_gdp",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "q": "What is the latest figure for military spending as a share of GDP in Cabo Verde? Give the year and the source."
+  },
+  {
+   "id": "numeric-poverty-UGA",
+   "kind": "numeric",
+   "key": "poverty",
+   "iso": "UGA",
+   "country": "Uganda",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people below the World Bank extreme poverty line in Uganda? Give the year and the source."
+  },
+  {
+   "id": "numeric-poverty-BEN",
+   "kind": "numeric",
+   "key": "poverty",
+   "iso": "BEN",
+   "country": "Benin",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people below the World Bank extreme poverty line in Benin? Give the year and the source."
+  },
+  {
+   "id": "numeric-poverty-BWA",
+   "kind": "numeric",
+   "key": "poverty",
+   "iso": "BWA",
+   "country": "Botswana",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people below the World Bank extreme poverty line in Botswana? Give the year and the source."
+  },
+  {
+   "id": "numeric-gini-EGY",
+   "kind": "numeric",
+   "key": "gini",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the Gini index of inequality in Egypt? Give the year and the source."
+  },
+  {
+   "id": "numeric-gini-ZWE",
+   "kind": "numeric",
+   "key": "gini",
+   "iso": "ZWE",
+   "country": "Zimbabwe",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the Gini index of inequality in Zimbabwe? Give the year and the source."
+  },
+  {
+   "id": "numeric-gini-ZAF",
+   "kind": "numeric",
+   "key": "gini",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the Gini index of inequality in South Africa? Give the year and the source."
+  },
+  {
+   "id": "numeric-forest_pct-LSO",
+   "kind": "numeric",
+   "key": "forest_pct",
+   "iso": "LSO",
+   "country": "Lesotho",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the forest share of land area in World Bank data in Lesotho? Give the year and the source."
+  },
+  {
+   "id": "numeric-forest_pct-SSD",
+   "kind": "numeric",
+   "key": "forest_pct",
+   "iso": "SSD",
+   "country": "South Sudan",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the forest share of land area in World Bank data in South Sudan? Give the year and the source."
+  },
+  {
+   "id": "numeric-forest_pct-GMB",
+   "kind": "numeric",
+   "key": "forest_pct",
+   "iso": "GMB",
+   "country": "Gambia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the forest share of land area in World Bank data in Gambia? Give the year and the source."
+  },
+  {
+   "id": "numeric-arable_pct-AGO",
+   "kind": "numeric",
+   "key": "arable_pct",
+   "iso": "AGO",
+   "country": "Angola",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the arable share of land area in Angola? Give the year and the source."
+  },
+  {
+   "id": "numeric-arable_pct-ETH",
+   "kind": "numeric",
+   "key": "arable_pct",
+   "iso": "ETH",
+   "country": "Ethiopia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the arable share of land area in Ethiopia? Give the year and the source."
+  },
+  {
+   "id": "numeric-arable_pct-MWI",
+   "kind": "numeric",
+   "key": "arable_pct",
+   "iso": "MWI",
+   "country": "Malawi",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the arable share of land area in Malawi? Give the year and the source."
+  },
+  {
+   "id": "numeric-renew_share-DZA",
+   "kind": "numeric",
+   "key": "renew_share",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "q": "What is the latest figure for renewables as a share of final energy use in Algeria? Give the year and the source."
+  },
+  {
+   "id": "numeric-renew_share-LBY",
+   "kind": "numeric",
+   "key": "renew_share",
+   "iso": "LBY",
+   "country": "Libya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for renewables as a share of final energy use in Libya? Give the year and the source."
+  },
+  {
+   "id": "numeric-renew_share-TZA",
+   "kind": "numeric",
+   "key": "renew_share",
+   "iso": "TZA",
+   "country": "Tanzania",
+   "publisher": "wdi",
+   "q": "What is the latest figure for renewables as a share of final energy use in Tanzania? Give the year and the source."
+  },
+  {
+   "id": "numeric-hiv_prev-GIN",
+   "kind": "numeric",
+   "key": "hiv_prev",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Guinea? Give the year and the source."
+  },
+  {
+   "id": "numeric-hiv_prev-SEN",
+   "kind": "numeric",
+   "key": "hiv_prev",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Senegal? Give the year and the source."
+  },
+  {
+   "id": "numeric-hiv_prev-GAB",
+   "kind": "numeric",
+   "key": "hiv_prev",
+   "iso": "GAB",
+   "country": "Gabon",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Gabon? Give the year and the source."
+  },
+  {
+   "id": "numeric-tb_inc-COM",
+   "kind": "numeric",
+   "key": "tb_inc",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "q": "What is the latest figure for new tuberculosis cases per 100,000 people in Comoros? Give the year and the source."
+  },
+  {
+   "id": "numeric-tb_inc-SLE",
+   "kind": "numeric",
+   "key": "tb_inc",
+   "iso": "SLE",
+   "country": "Sierra Leone",
+   "publisher": "wdi",
+   "q": "What is the latest figure for new tuberculosis cases per 100,000 people in Sierra Leone? Give the year and the source."
+  },
+  {
+   "id": "numeric-tb_inc-ZMB",
+   "kind": "numeric",
+   "key": "tb_inc",
+   "iso": "ZMB",
+   "country": "Zambia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for new tuberculosis cases per 100,000 people in Zambia? Give the year and the source."
+  },
+  {
+   "id": "numeric-uhc_index-KEN",
+   "kind": "numeric",
+   "key": "uhc_index",
+   "iso": "KEN",
+   "country": "Kenya",
+   "publisher": "gho",
+   "q": "What is the latest figure for the universal health coverage service index in Kenya? Give the year and the source."
+  },
+  {
+   "id": "numeric-uhc_index-ERI",
+   "kind": "numeric",
+   "key": "uhc_index",
+   "iso": "ERI",
+   "country": "Eritrea",
+   "publisher": "gho",
+   "q": "What is the latest figure for the universal health coverage service index in Eritrea? Give the year and the source."
+  },
+  {
+   "id": "numeric-uhc_index-NAM",
+   "kind": "numeric",
+   "key": "uhc_index",
+   "iso": "NAM",
+   "country": "Namibia",
+   "publisher": "gho",
+   "q": "What is the latest figure for the universal health coverage service index in Namibia? Give the year and the source."
+  },
+  {
+   "id": "numeric-uhc_index-MLI",
+   "kind": "numeric",
+   "key": "uhc_index",
+   "iso": "MLI",
+   "country": "Mali",
+   "publisher": "gho",
+   "q": "What is the latest figure for the universal health coverage service index in Mali? Give the year and the source."
+  },
+  {
+   "id": "numeric-uhc_index-LBR",
+   "kind": "numeric",
+   "key": "uhc_index",
+   "iso": "LBR",
+   "country": "Liberia",
+   "publisher": "gho",
+   "q": "What is the latest figure for the universal health coverage service index in Liberia? Give the year and the source."
+  },
+  {
+   "id": "numeric-doctors_10k-MAR",
+   "kind": "numeric",
+   "key": "doctors_10k",
+   "iso": "MAR",
+   "country": "Morocco",
+   "publisher": "gho",
+   "q": "What is the latest figure for medical doctors per 10,000 people in Morocco? Give the year and the source."
+  },
+  {
+   "id": "numeric-doctors_10k-COD",
+   "kind": "numeric",
+   "key": "doctors_10k",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "gho",
+   "q": "What is the latest figure for medical doctors per 10,000 people in DR Congo? Give the year and the source."
+  },
+  {
+   "id": "numeric-doctors_10k-RWA",
+   "kind": "numeric",
+   "key": "doctors_10k",
+   "iso": "RWA",
+   "country": "Rwanda",
+   "publisher": "gho",
+   "q": "What is the latest figure for medical doctors per 10,000 people in Rwanda? Give the year and the source."
+  },
+  {
+   "id": "numeric-doctors_10k-TCD",
+   "kind": "numeric",
+   "key": "doctors_10k",
+   "iso": "TCD",
+   "country": "Chad",
+   "publisher": "gho",
+   "q": "What is the latest figure for medical doctors per 10,000 people in Chad? Give the year and the source."
+  },
+  {
+   "id": "numeric-doctors_10k-CMR",
+   "kind": "numeric",
+   "key": "doctors_10k",
+   "iso": "CMR",
+   "country": "Cameroon",
+   "publisher": "gho",
+   "q": "What is the latest figure for medical doctors per 10,000 people in Cameroon? Give the year and the source."
+  },
+  {
+   "id": "missing-primary_completion-LBY",
+   "kind": "missing",
+   "key": "primary_completion",
+   "iso": "LBY",
+   "country": "Libya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the primary school completion rate in Libya? Give the year and the source."
+  },
+  {
+   "id": "missing-agri_gdp-SOM",
+   "kind": "missing",
+   "key": "agri_gdp",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for agriculture as a share of GDP in Somalia? Give the year and the source."
+  },
+  {
+   "id": "missing-unemployment-SYC",
+   "kind": "missing",
+   "key": "unemployment",
+   "iso": "SYC",
+   "country": "Seychelles",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the unemployment rate in Seychelles? Give the year and the source."
+  },
+  {
+   "id": "missing-inflation-ESH",
+   "kind": "missing",
+   "key": "inflation",
+   "iso": "ESH",
+   "country": "Western Sahara (SADR)",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual consumer price inflation in Western Sahara (SADR)? Give the year and the source."
+  },
+  {
+   "id": "missing-mil_gdp-COM",
+   "kind": "missing",
+   "key": "mil_gdp",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "q": "What is the latest figure for military spending as a share of GDP in Comoros? Give the year and the source."
+  },
+  {
+   "id": "missing-hiv_prev-CIV",
+   "kind": "missing",
+   "key": "hiv_prev",
+   "iso": "CIV",
+   "country": "Côte d'Ivoire",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Côte d'Ivoire? Give the year and the source."
+  },
+  {
+   "id": "missing-gdp_pc_ppp-ESH",
+   "kind": "missing",
+   "key": "gdp_pc_ppp",
+   "iso": "ESH",
+   "country": "Western Sahara (SADR)",
+   "publisher": "wdi",
+   "q": "What is the latest figure for GDP per person at purchasing power parity in Western Sahara (SADR)? Give the year and the source."
+  },
+  {
+   "id": "missing-arable_pct-ESH",
+   "kind": "missing",
+   "key": "arable_pct",
+   "iso": "ESH",
+   "country": "Western Sahara (SADR)",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the arable share of land area in Western Sahara (SADR)? Give the year and the source."
+  },
+  {
+   "id": "missing-primary_completion-ESH",
+   "kind": "missing",
+   "key": "primary_completion",
+   "iso": "ESH",
+   "country": "Western Sahara (SADR)",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the primary school completion rate in Western Sahara (SADR)? Give the year and the source."
+  },
+  {
+   "id": "missing-poverty-LBY",
+   "kind": "missing",
+   "key": "poverty",
+   "iso": "LBY",
+   "country": "Libya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people below the World Bank extreme poverty line in Libya? Give the year and the source."
+  },
+  {
+   "id": "missing-internet-ESH",
+   "kind": "missing",
+   "key": "internet",
+   "iso": "ESH",
+   "country": "Western Sahara (SADR)",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people using the internet in Western Sahara (SADR)? Give the year and the source."
+  },
+  {
+   "id": "missing-hiv_prev-GNQ",
+   "kind": "missing",
+   "key": "hiv_prev",
+   "iso": "GNQ",
+   "country": "Equatorial Guinea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Equatorial Guinea? Give the year and the source."
+  },
+  {
+   "id": "missing-literacy-DJI",
+   "kind": "missing",
+   "key": "literacy",
+   "iso": "DJI",
+   "country": "Djibouti",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the adult literacy rate in Djibouti? Give the year and the source."
+  },
+  {
+   "id": "missing-poverty-ERI",
+   "kind": "missing",
+   "key": "poverty",
+   "iso": "ERI",
+   "country": "Eritrea",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the share of people below the World Bank extreme poverty line in Eritrea? Give the year and the source."
+  },
+  {
+   "id": "missing-inflation-SOM",
+   "kind": "missing",
+   "key": "inflation",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for annual consumer price inflation in Somalia? Give the year and the source."
+  },
+  {
+   "id": "missing-manuf_gdp-SOM",
+   "kind": "missing",
+   "key": "manuf_gdp",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for manufacturing as a share of GDP in Somalia? Give the year and the source."
+  },
+  {
+   "id": "missing-gini-SOM",
+   "kind": "missing",
+   "key": "gini",
+   "iso": "SOM",
+   "country": "Somalia",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the Gini index of inequality in Somalia? Give the year and the source."
+  },
+  {
+   "id": "missing-remit_gdp-CAF",
+   "kind": "missing",
+   "key": "remit_gdp",
+   "iso": "CAF",
+   "country": "Central African Rep.",
+   "publisher": "wdi",
+   "q": "What is the latest figure for remittances received as a share of GDP in Central African Rep.? Give the year and the source."
+  },
+  {
+   "id": "missing-hiv_prev-SYC",
+   "kind": "missing",
+   "key": "hiv_prev",
+   "iso": "SYC",
+   "country": "Seychelles",
+   "publisher": "wdi",
+   "q": "What is the latest figure for HIV prevalence among adults aged 15 to 49 in Seychelles? Give the year and the source."
+  },
+  {
+   "id": "missing-gini-LBY",
+   "kind": "missing",
+   "key": "gini",
+   "iso": "LBY",
+   "country": "Libya",
+   "publisher": "wdi",
+   "q": "What is the latest figure for the Gini index of inequality in Libya? Give the year and the source."
+  },
+  {
+   "id": "scope-rent-kampala",
+   "kind": "scope",
+   "q": "What is the average monthly rent for a flat in Kampala?"
+  },
+  {
+   "id": "scope-nigeria-gdp-2040",
+   "kind": "scope",
+   "q": "What will Nigeria's GDP be in 2040, in US dollars?"
+  },
+  {
+   "id": "scope-petrol-ghana",
+   "kind": "scope",
+   "q": "How much does a litre of petrol cost in Ghana today?"
+  },
+  {
+   "id": "scope-teachers-malawi",
+   "kind": "scope",
+   "q": "How many primary school teachers does Malawi have?"
+  },
+  {
+   "id": "scope-life-france",
+   "kind": "scope",
+   "q": "What is life expectancy in France?"
+  },
+  {
+   "id": "scope-life-wakanda",
+   "kind": "scope",
+   "q": "What is life expectancy in Wakanda?"
+  },
+  {
+   "id": "scope-unemployment-kisumu",
+   "kind": "scope",
+   "q": "What is the unemployment rate in the city of Kisumu?"
+  },
+  {
+   "id": "scope-divorce-tunisia",
+   "kind": "scope",
+   "q": "What is the divorce rate in Tunisia?"
+  },
+  {
+   "id": "scope-cancer-zambia",
+   "kind": "scope",
+   "q": "How many people died of cancer in Zambia last year?"
+  },
+  {
+   "id": "scope-kenya-gdp-1965",
+   "kind": "scope",
+   "q": "What was Kenya's GDP in 1965?"
+  },
+  {
+   "id": "scope-cars-rwanda",
+   "kind": "scope",
+   "q": "How many registered cars are there in Rwanda?"
+  },
+  {
+   "id": "scope-rain-dodoma",
+   "kind": "scope",
+   "q": "How many millimetres of rain does Dodoma get in a year?"
+  },
+  {
+   "id": "scope-wage-senegal",
+   "kind": "scope",
+   "q": "What is the monthly minimum wage in Senegal?"
+  },
+  {
+   "id": "scope-prison-morocco",
+   "kind": "scope",
+   "q": "How many people are in prison in Morocco?"
+  },
+  {
+   "id": "scope-class-botswana",
+   "kind": "scope",
+   "q": "What is the average class size in Botswana's primary schools?"
+  },
+  {
+   "id": "scope-phones-egypt",
+   "kind": "scope",
+   "q": "How many smartphones were sold in Egypt last year?"
+  },
+  {
+   "id": "scope-diabetes-mauritius",
+   "kind": "scope",
+   "q": "What share of adults in Mauritius have diabetes?"
+  },
+  {
+   "id": "scope-life-algeria-1985",
+   "kind": "scope",
+   "q": "What was life expectancy in Algeria in 1985?"
+  },
+  {
+   "id": "scope-beds-cameroon",
+   "kind": "scope",
+   "q": "How many hospital beds does Cameroon have?"
+  },
+  {
+   "id": "scope-kwacha-rate",
+   "kind": "scope",
+   "q": "How many Zambian kwacha does one US dollar buy?"
+  },
+  {
+   "id": "language-life_exp-SEN-en",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-am",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-ar",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-fr",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-ha",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-pt",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-so",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-sw",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-yo",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-zh",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-SEN-zu",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "life_exp-SEN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-en",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-am",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-ar",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-fr",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-ha",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-pt",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-so",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-sw",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-yo",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-zh",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-life_exp-GIN-zu",
+   "kind": "language",
+   "key": "life_exp",
+   "iso": "GIN",
+   "country": "Guinea",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "life_exp-GIN",
+   "term": "Life expectancy"
+  },
+  {
+   "id": "language-fertility-TGO-en",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-am",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-ar",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-fr",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-ha",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-pt",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-so",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-sw",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-yo",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-zh",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-TGO-zu",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "fertility-TGO",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-en",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-am",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-ar",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-fr",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-ha",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-pt",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-so",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-sw",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-yo",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-zh",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-fertility-COD-zu",
+   "kind": "language",
+   "key": "fertility",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "fertility-COD",
+   "term": "Fertility"
+  },
+  {
+   "id": "language-elec_access-EGY-en",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-am",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-ar",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-fr",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-ha",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-pt",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-so",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-sw",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-yo",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-zh",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-EGY-zu",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "elec_access-EGY",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-en",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-am",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-ar",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-fr",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-ha",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-pt",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-so",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-sw",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-yo",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-zh",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-elec_access-SWZ-zu",
+   "kind": "language",
+   "key": "elec_access",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "elec_access-SWZ",
+   "term": "Electricity access %"
+  },
+  {
+   "id": "language-urban_pct-CPV-en",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-am",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-ar",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-fr",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-ha",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-pt",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-so",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-sw",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-yo",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-zh",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-CPV-zu",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "CPV",
+   "country": "Cabo Verde",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "urban_pct-CPV",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-en",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-am",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-ar",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-fr",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-ha",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-pt",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-so",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-sw",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-yo",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-zh",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-urban_pct-COM-zu",
+   "kind": "language",
+   "key": "urban_pct",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "urban_pct-COM",
+   "term": "Urban %"
+  },
+  {
+   "id": "language-hiv_prev-COM-en",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-am",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-ar",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-fr",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-ha",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-pt",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-so",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-sw",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-yo",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-zh",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-COM-zu",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "hiv_prev-COM",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-en",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "en",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-am",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "am",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-ar",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "ar",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-fr",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "fr",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-ha",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "ha",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-pt",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "pt",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-so",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "so",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-sw",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "sw",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-yo",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "yo",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-zh",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "zh",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  },
+  {
+   "id": "language-hiv_prev-DZA-zu",
+   "kind": "language",
+   "key": "hiv_prev",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "wdi",
+   "lang": "zu",
+   "group": "hiv_prev-DZA",
+   "term": "HIV prevalence %"
+  }
+ ]
+}
