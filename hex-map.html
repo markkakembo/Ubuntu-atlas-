@@ -130,6 +130,13 @@ select, input[type=search] { background: var(--panel-2); border: 1px solid var(-
 .chip { display: inline-block; font: 10px var(--f-data); padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 4px; vertical-align: 1px; cursor: pointer; }
 .chip:hover { border-color: var(--brass); color: var(--brass); }
 .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.routekey { font-size: 12px; line-height: 1.5; margin-top: 8px; }
+.routekey span { white-space: nowrap; margin-right: 8px; }
+.routekey svg { vertical-align: middle; }
+.routekey small { display: block; color: var(--muted); }
+.routekey a { color: inherit; }
+@media (max-width: 760px) { .routekey { font-size: 11px; line-height: 1.35; } .routekey .hints { display: none; } }
+ul.routes { margin: 6px 0 10px; padding-left: 18px; font-size: 12px; line-height: 1.5; max-height: 260px; overflow: auto; }
 .bars { display: grid; gap: 3px; }
 .barrow { display: grid; grid-template-columns: 92px 1fr 44px; gap: 6px; align-items: center; font-size: 12px; }
 .barrow .track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
@@ -334,7 +341,7 @@ let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
 const view = { cx: 0, cy: 0, s: 0.1 };
 let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
 const FLAGS = {};
-const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: false, rivers: true, lakes: true, rifts: false, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false };
+const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: false, rivers: true, lakes: true, rifts: false, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false, rail: false, sea: false, air: false, former: true };
 const canvas = $("#map"), ctx = canvas.getContext("2d");
 
 const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
@@ -723,6 +730,7 @@ function paint() {
   if (focus) strokeSegs(focus.edge, "#ffd77a", 2.2);
   drawLandmarks();
   if (view.s < 0.5 && META.labels) drawLabels();
+  drawRoutes();
   drawPoints();
   if (layersOn.water) drawWater();
   if (layersOn.flags && !focus) drawFlags();
@@ -1087,17 +1095,18 @@ function renderLegend() {
   const caution = L.id === "gold" ? "National GDP shared out by population, not measured locally."
     : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
-  $("#lgBar").innerHTML = bar; $("#lgBody").innerHTML = h;
+  $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
 }
 function renderLayers() {
   const groups = {
     "On the map": { flags: "Country flags", cities: "Cities", borders: "Borders", hotspots: "Crowded areas" },
     "Nature": { water: "Oceans & seas", neighbours: "Neighbouring lands", rivers: "Rivers", lakes: "Lakes", rifts: "Rift Valley", forests: "Forests" },
+    "Routes": { rail: "Railways", sea: "Sea routes", air: "Flights", former: "Include former routes" },
     "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Mines", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
   };
   const names = Object.assign({}, ...Object.values(groups));
   $("#layers").innerHTML = Object.entries(groups).map(([g, ks]) => `<span class="lhead">${t(g)}</span>` + Object.keys(ks).map(k => `<label><input type="checkbox" id="ly-${k}" ${layersOn[k] ? "checked" : ""}>${t(ks[k])}</label>`).join("")).join("");
-  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; draw(); };
+  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); draw(); };
 }
 
 // ------------------------------------------------------------------ inspector
@@ -1252,6 +1261,7 @@ function civView(c) {
     </dl>
     <p class="note">${gl(esc(c.pop_source || ""))}</p>
     ${freshBlock(c)}
+    ${routesBlock(c)}
     ${gblock}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
   $("#toAdv").onclick = () => openAdvisors(c.iso);
@@ -1595,6 +1605,8 @@ function zoomAt(px, py, f) {
 function hover(e) {
   const tp = $("#tip");
   if (e.pointerType !== "mouse") return;
+  const route = routeAt(e.clientX, e.clientY);
+  if (route) { tp.innerHTML = routeTip(route); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
   const [x, y] = toWorld(e.clientX, e.clientY), i = hexAt(x, y);
   if (i == null || (focus && !focus.mask[i])) { tp.hidden = true; return; }
   const ct = cityByHex.get(i);
@@ -1674,11 +1686,13 @@ async function boot() {
   window.addEventListener("resize", resize);
   openFromHash();
   $("#loading").hidden = true;
+  startRoutes();
 }
 </script>
 <script src="js/focus.js"></script>
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>
+<script src="js/routes.js"></script>
 <script>
 boot().catch(err => {
   const link = document.createElement("a");
