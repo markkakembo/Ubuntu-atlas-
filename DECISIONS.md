@@ -28,6 +28,10 @@ The public site opens without an account, so it cannot depend on claude.ai. GitH
 
 Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
 
+## National guide evidence · 23 December 2026
+
+Use the same national record for country lookups and rankings. Keep each ranking row's original first three fields and append its record. A deterministic panel lists what the tools consulted, including records the answer may omit. Never turn model text into a source link. The publisher query identifies a series, country and year. A publisher can revise it after the snapshot. Unmapped fields and web overrides get no inferred publisher. Revisit this when signed, versioned per-observation receipts are available.
+
 ## Earlier hosting choice
 
 Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
