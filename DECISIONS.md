@@ -10,6 +10,10 @@ Use [World Development Indicators](https://data.worldbank.org/) for annual perce
 
 Use [Natural Earth](https://www.naturalearthdata.com/) country shapes at 1:50m for the overview. Coordinates are longitude and latitude in a simple equirectangular display. Do not infer areas from this projection. Join by ISO, group the separate Somaliland feature with Somalia, and keep Western Sahara separate to match the atlas roster. This is a display convention, not a recognition claim. Revisit if the AU roster or boundary policy changes.
 
+## National coverage · 23 December 2026
+
+Count each AU member once for every year offered by the selected WDI series. A shared end year would add false gaps to shorter series. Filtering only changes the rows shown, so searching cannot silently inflate coverage. Latest refers to the last observation in the whole snapshot, distinct from the publisher retrieval date. Revisit the denominator if series with different reporting schedules enter the explorer.
+
 ## Working in Antigravity and ChatGPT as well as Claude · 23 December 2026
 
 Antigravity and ChatGPT's coding agent, Codex, both read `AGENTS.md` and `.agents/skills/`, so the rules stay in the one `AGENTS.md` that any agent can read. There is no `GEMINI.md`, because Antigravity would load both and the copies could drift apart. Repeatable steps are skills, because Google has deprecated Antigravity workflows. No MCP server is configured, because the work needs only git, Node and Python. Permission rules are personal settings that Google does not document as shareable through a repo, so `docs/antigravity.md` lists them instead. Codex keeps its own default approvals, so there is no `.codex/` folder. Revisit if any tool changes what it reads.
