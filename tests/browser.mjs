@@ -111,6 +111,24 @@ try {
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
   note('Four Start here links open their layers')
+  await page.goto(base+'hex-map.html?layer=el_turnout#kenya')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  assert.equal(await page.locator('#lens optgroup[label="Elections"] option').count(),4)
+  assert.equal(await page.inputValue('#lens'),'el_turnout')
+  assert.equal(await page.locator('#legend .caution').count(),1)
+  const figures=await page.evaluate(()=>{
+    const look=iso=>{ openCountry(iso,'civ'); return document.querySelector('#iBody').textContent }
+    return {kenya:look('KEN'),eritrea:look('ERI'),held:look('CIV'),tool:TOOLS[0].run({country:'Kenya',indicators:['el_win']}).figures.el_win}
+  })
+  const kenya=read('data/elections.json').countries.KEN.president
+  assert(figures.kenya.includes(format(kenya.winner)))
+  assert(figures.eritrea.includes('no national election'))
+  assert(figures.held.includes('Held back for review'))
+  assert.equal(figures.tool.year,kenya.year)
+  await page.evaluate(()=>{ clearFocus(); openCountry('KEN','civ') })
+  await page.locator('#elections').scrollIntoViewIfNeeded()
+  await page.screenshot({path:'test-results/elections.png'})
+  note('Elections layers, country results, gaps and held figures passed')
   await page.click('#openAsk')
   assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
   assert((await page.textContent('#askLog')).includes('claude.ai'))

@@ -36,3 +36,11 @@ Added `docs/antigravity.md`, `docs/chatgpt.md` and three skills in `.agents/skil
 # Public site · 2026-12-23
 
 Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, which shows the results of the run that published it, a row of links under the explorer, and a link to claude.ai where the chat is off. Local run: 14 unit, 8 agent and 11 browser checks passed, with the browser tests now served from the same subfolder as Pages. Not checked: the live site, which needs the Pages setting and a publish run.
+
+# Election results · 2026-12-24
+
+Added an Elections group to the full map: the president's first-round vote share, winning margin, voter turnout and the largest party's share of seats, with a results block in the country panel. `scripts/data/elections.py` downloads V-Dem v16 and writes `data/elections.json`: 93 elections in 51 countries, 2010 to 2025. Eritrea, Somalia, South Sudan and Western Sahara have none.
+
+- Compared with official announcements, or press reports of them: Ghana, Malawi, Cameroon and Côte d'Ivoire presidential shares, and Malawi, Ghana and South Africa turnout. Two disagreed and are withheld. Côte d'Ivoire's winner is 91.23% in V-Dem, which leaves out blank ballots, and 89.77% in the Constitutional Council's decision. Ghana's turnout is 60.88% in V-Dem and 63.97% in the Electoral Commission's later update. South Africa's turnout differs by 0.03 points from the government news agency and was kept.
+- Fixed rules withheld three more turnout figures: Mozambique and Tunisia repeat the previous election's figure, and Guinea-Bissau has no declared result beside it.
+- Not checked: the other countries against their electoral commissions, and anything held in 2026.

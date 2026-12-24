@@ -76,6 +76,7 @@ js/ask.js           the chat and the tools Claude may use
 js/crew.js          the Data updates panel and the web check
 agents/             the update crew, the malaria rebuild, and tests
 data/genomics.json  allele frequencies, F_ST results, migration corridors
+data/elections.json latest national election per country (written by scripts/data/elections.py)
 i18n/*.json         ten translations; English is in the page
 flags/*.svg         55 national flags
 ```
