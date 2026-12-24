@@ -9,12 +9,12 @@ export function load() {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
     outlines: read('data/outlines.json'), news: read('data/news.json'), elections: read('data/elections.json'),
-    routes: read('data/routes.json'),
+    routes: read('data/routes.json'), minerals: read('data/minerals.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, elections, news, routes, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, news, routes, minerals, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -71,6 +71,15 @@ export function validate({ countries, meta, sources, series, outlines, elections
     assert.equal(count, source.n_records)
     assert.deepEqual([...years].sort((a,b) => a-b), layer.years)
   }
+  const sites = ['deposits', 'mines', 'exploration'].flatMap(k => minerals[k])
+  assert.equal(cite(minerals.source).n_records, sites.length)
+  assert.equal(new Set(sites.map(p => p.id)).size, sites.length, 'Duplicate mineral site')
+  for (const p of sites) {
+    assert(codes.includes(p.iso) && p.name && p.metals.length, 'Mineral site ' + p.id)
+    assert(Math.abs(p.x) < 6000 && Math.abs(p.y) < 6000 && (p.h === null || p.h >= 0 && p.h < 55279), 'Mineral position ' + p.id)
+  }
+  for (const p of minerals.mines) for (const [m, , n] of p.output) assert(p.metals.includes(m) && (n === null || n >= 0), 'Mine capacity ' + p.id)
+  for (const p of minerals.deposits) assert(['2005', '2017'].includes(p.list), 'Deposit list ' + p.id)
   assert.equal(cite(news.source).n_records, Object.values(news.countries).flatMap(c => c.outlets).length)
   assert.deepEqual(Object.keys(news.countries).sort(), codes, 'News ISO mismatch')
   for (const [iso, { outlets, gap }] of Object.entries(news.countries)) {

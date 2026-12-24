@@ -87,3 +87,12 @@ Added a Minerals button with a filter by metal, a card for each deposit, and a 3
 - 97 unit tests, 8 agent tests and 12 browser checks passed. One browser check compares over 1,000 tiles of DR Congo with the tile found under the pointer, and requires more than 97% to match.
 - One 3D frame of the whole continent took about 0.32 s on a machine with no graphics card. Not measured on real hardware.
 - Unverified: a physical phone, Safari, and the claude.ai copy, which this repo cannot update.
+
+# Newer mineral data · 2026-12-24
+
+Added `scripts/data/minerals.py`, `data/minerals.json` (3,164 sites) and one ledger entry, from the [USGS compilation for Africa](https://doi.org/10.5066/P97EQWXP): 1,190 deposits, 881 mines and quarries, 1,093 exploration sites.
+
+- All 1,174 mine capacity rows, including the empty ones, match the USGS file one for one.
+- 770 deposits share a name with the earlier import of the 2005 list. Their median distance is 0.0 km. 21 are more than 1 km apart; most of the far ones are different places with the same name.
+- Seven sites have no tile: they lie offshore, or more than 40 km from a tile of the country the source names.
+- Unverified: whether any mine still operates, and a real answer from the guide using its new tool.

@@ -41,6 +41,17 @@ const TOOLS = [
       if (rows[0].v === rows[rows.length - 1].v) return { say: `Checked ${p.name}`, note: "One national figure: regions do not differ.", value: round(rows[0].v), unit: L.unit };
       if (a.order === "lowest") rows.reverse();
       return { say: `Ranked regions of ${p.name}`, unit: L.unit, regions: rows.length, source: L.src, rows: rows.slice(0, Math.min(15, +a.limit || 8)).map(x => [x.r.name, round(x.v)]) }; } },
+  { name: "find_minerals", description: "Known mineral deposits, mines (2018, with yearly capacity) and exploration sites from the USGS, by country and/or mineral. Returns how many of each, the countries with most, and up to 12 sites of one kind. Capacity is what a mine could produce in a year, not output; figures marked shared cover several sites and must not be added.",
+    inputSchema: { type: "object", properties: { country: { type: "string" }, mineral: { type: "string", description: "one mineral, e.g. Cobalt, Lithium, Rare earths, Platinum group, Gold, Diamond" }, kind: { type: "string", enum: ["deposits", "mines", "exploration"], description: "which sites to list (default deposits)" } } },
+    run: a => { readMinerals();
+      const iso = a.country ? onePlace(a.country, "country").iso : null, want = a.mineral ? mineralsOf(String(a.mineral))[0] : null, kind = a.kind in MIN_KINDS ? a.kind : "deposits";
+      if (want && !minAll.some(p => p.found.includes(want))) throw new Error(`No mineral called "${a.mineral}" in the atlas. It has: ${[...new Set(minAll.flatMap(p => p.found))].sort().join(", ")}`);
+      const hits = minAll.filter(p => (!iso || p.iso === iso) && (!want || p.found.includes(want))), rows = hits.filter(p => p.kind === kind), by = {};
+      for (const p of rows) by[p.iso] = (by[p.iso] || 0) + 1;
+      return { say: `Looked up ${want ? want.toLowerCase() : "minerals"}${iso ? " in " + civByIso[iso].name : ""}`, source: "U.S. Geological Survey, Africa compilation (2021)", limits: "Each site carries the year of its record: the list a deposit is on, the year a mine's capacity is for, or when exploration was last seen active. Later finds are missing. No reserves or tonnage.",
+        counts: Object.fromEntries(Object.keys(MIN_KINDS).map(k => [k, hits.filter(p => p.kind === k).length])), listed: kind, countries_with_most: iso ? undefined : Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => [civByIso[k].name, n]),
+        sites: rows.slice(0, 12).map(p => ({ name: p.name, country: civByIso[p.iso].name, minerals: p.metals, status: p.status, year: kind === "deposits" ? p.list : p.year,
+          capacity: p.output?.filter(o => !want || mineralsOf(o[0]).includes(want)).map(o => `${o[0]}: ${capacityWords(o)}`) })), not_listed: Math.max(0, rows.length - 12) }; } },
   { name: "show_on_map", description: "Change what the person sees: isolate a country or city, go back to all of Africa, and/or switch the map layer. Use it whenever a map would help the answer.",
     inputSchema: { type: "object", properties: { place: { type: "string", description: "country or city name, or 'Africa' for the whole continent" }, layer: { type: "string", description: "map layer id" } } },
     run: a => { const did = [];

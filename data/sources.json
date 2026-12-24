@@ -765,5 +765,17 @@
   "n_records": 157,
   "sha256": "25ca53176a2471075f362ef2322861bb3e3d191cda641cf30d90a33a674cd085",
   "notes": "Outlets RSF names on each country page. Being named is not an endorsement. Websites were opened and checked on 2026-12-24."
+ },
+ {
+  "id": "usgs_africa",
+  "name": "Compilation of Geospatial Data for the Mineral Industries and Related Infrastructure of Africa (2021)",
+  "publisher": "U.S. Geological Survey",
+  "kind": "international",
+  "url": "https://doi.org/10.5066/P97EQWXP",
+  "used_for": "Minerals layer: deposits, exploration sites, mines and their yearly capacity",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 3164,
+  "notes": "Deposits are from USGS lists of 2005 and 2017. Mines and capacities are for 2018 (Zambia 2017). Exploration sites carry the year they were last seen active."
  }
 ]
