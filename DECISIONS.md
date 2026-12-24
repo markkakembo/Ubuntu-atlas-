@@ -102,6 +102,17 @@ The owner asked for the criteria to grow with the atlas, before any model had be
 
 Use the existing national record reader in Ask when neither a sampler nor a server is available. English shortcuts and menus avoid model calls and expose the record year, publisher and unit. Decline unsupported queries, including local estimates. Keep the optional Worker from #6 disabled. Any future activation requires separate review. Refresh the guide prompt and benchmark hashes to include current tool metadata and mineral search. Keep the local pilot reproducible at its original commit.
 
+## "Show me" menu · 24 December 2026
+
+The owner found the list of 63 maps too long to use, and asked for tiers, categories and a better look.
+
+- **Maps are sorted by what a person wants to know, not by where the figures come from.** The nine "Household surveys (DHS)" maps now sit with health, population, money and schooling. Seven themes hold every map once. "At a glance" repeats eight of them as a starting point; that choice is ours, not based on use.
+- **Each map is shown as a small picture of itself**, drawn from the same tiles and colours as the full map and always at the scale for all of Africa. They are drawn one at a time when a theme is opened. Only Land & nature downloads anything for them: the weather figures, about 1 MB compressed.
+- **The switches of the Map layers panel also appear under "On the map"** and in the search. The menu reads them from that panel, so there is one list to keep.
+- **The hidden `#lens` select stays** as the record of the current map. Links, the chat's `setLens()` and the order of the layers are unchanged, so the guide's prompt and tools are too.
+- **Theme names reuse phrases that `i18n/` already translates.** The benchmark freeze covers `i18n/`, so no translation file was changed. Where a language lacks a phrase, it shows in English, as before.
+- **A new layer needs no change here.** `js/menu.js` places it by its group, or under "More" if the group is unknown.
+
 # Weather, drylands and hazards · 24 December 2026
 
 - **Rain comes from CHIRPS, not NASA POWER.** NASA's satellite averages gave Addis Ababa 1,942 mm a year and Kinshasa 2,215 mm; CHIRPS, which also uses rain gauges, gives 1,144 and 1,474. The cost is no figure for Cabo Verde, Mauritius and most of Seychelles. Filling them from the other source would mix two methods on one scale.

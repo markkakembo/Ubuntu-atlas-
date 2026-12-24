@@ -127,6 +127,14 @@ Added the guide server in `guide/`, switched off. Tested in Cloudflare's local r
 
 Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
 
+### 2026-12-24 · Themed "Show me" menu on the full map
+
+Replaced the 63-entry dropdown with a menu of eight themes, a search box and a small picture of every map (`js/menu.js`). No data, translation, guide prompt or tool changed.
+
+- The browser test checks that each layer (67 with the weather maps) has exactly one theme, that an unknown layer still appears, and that picking, searching, switches, Escape and a 390 px wide screen work. The guide prompt test still matches.
+- Looked at in English at 1280 × 800 and in English and Arabic at 390 × 844.
+- Unverified: a real phone, Safari, and a screen reader.
+
 # Weather, drylands and hazards · 2026-12-24
 
 Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.
@@ -155,4 +163,5 @@ Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now 
 
 - Build, unit, agent and browser tests passed. New browser checks compare the computed styles of both views and follow a country and figure from Trends to Map and back. Layout looked at from 320 to 1440 pixels wide.
 - No change to data, translations, or the guide's prompt and tools.
+- Retested with the Show me menu, weather, minerals and 3D view merged in, from 320 to 1440 pixels wide.
 - Unverified: physical phones, the live site and the claude.ai copy.

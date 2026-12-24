@@ -18,11 +18,52 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 #map { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
 #map.drag { cursor: grabbing; }
 
-#lens { max-width: 210px; }
+/* "Show me": themes on one side, small pictures of each map on the other */
+#lensBtn { display: flex; align-items: center; gap: 8px; width: 220px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 4px 6px; cursor: pointer; text-align: start; }
+#lensBtn:hover, #lensBtn[aria-expanded=true] { border-color: var(--brass); }
+.lico { display: grid; }
+.lname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lchev { width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+[aria-expanded=true] > .lchev { transform: translateY(2px) rotate(225deg); }
+#lensMenu { position: fixed; z-index: 9; box-sizing: border-box; width: 740px; max-width: calc(100vw - 32px); height: 560px; max-height: calc(100dvh - var(--bar-h, 56px) - 32px);
+  display: grid; grid-template: "find find" auto "rail pane" minmax(0, 1fr) "rail note" auto / 196px minmax(0, 1fr);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+.lfind { grid-area: find; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--muted); border-bottom: 1px solid var(--line); }
+#lensFind { flex: 1; background: none; border: 0; border-radius: 0; padding: 14px 0; font-size: 15px; color: var(--ink); outline: none; }
+.lfind:focus-within { box-shadow: inset 0 -2px var(--brass); }
+#lensRail { grid-area: rail; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--ocean) 45%, var(--panel)); }
+#lensRail button { display: flex; align-items: center; gap: 10px; background: none; border: 0; border-radius: 8px; padding: 9px 10px; text-align: start; font-size: 13px; line-height: 1.25; color: var(--muted); cursor: pointer; }
+#lensRail button span::first-letter { text-transform: uppercase; }
+#lensRail button span { display: block; min-width: 0; }
+#lensRail svg { flex: none; color: var(--hue); }
+#lensRail button:hover { color: var(--ink); background: color-mix(in srgb, var(--hue) 9%, transparent); }
+#lensRail button[aria-selected=true] { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--hue) 20%, transparent); }
+#lt-extras { margin-top: auto; }
+#lensPane { grid-area: pane; overflow-y: auto; padding: 14px 16px 16px; }
+#lensPane section + section { margin-top: 18px; }
+#lensPane h3 { margin: 0 0 8px; font: 600 13px/1.3 var(--f-body); color: var(--ink); }
+.lgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lcard { display: flex; flex-direction: column; min-width: 0; padding: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: start; }
+.lcard:hover { border-color: var(--muted); }
+.lcard[aria-current] { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+.lpic { display: grid; place-items: center; width: 100%; height: 92px; background: var(--ocean); }
+.lpic canvas { grid-area: 1 / 1; height: 88px; width: auto; display: block; }
+.lcap { padding: 7px 8px 8px; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+.lcard[aria-current] .lcap { color: var(--brass); font-weight: 600; }
+.lswitches { display: flex; flex-wrap: wrap; gap: 8px; }
+.lswitch { display: flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px 7px 9px; font-size: 13px; cursor: pointer; }
+.lswitch:hover { border-color: var(--muted); }
+.lswitch i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); box-sizing: border-box; }
+.lswitch[aria-pressed=true] { border-color: #5cc0b4; }
+.lswitch[aria-pressed=true] i { border-color: #5cc0b4; background: #5cc0b4; }
+.lnone { margin: 0; color: var(--muted); }
+#lensNote { grid-area: note; box-sizing: border-box; height: 58px; overflow: hidden; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--muted); }
+#lensNote b { color: var(--ink); margin-inline-end: 4px; }
 
 /* search results, menu */
 .find { position: relative; }
 #search { width: 240px; padding-left: 10px; }
+@media (max-width: 1240px) { #search { width: 190px; } }
 .hits { position: absolute; z-index: 9; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
 .hits button { display: flex; align-items: center; gap: 4px; width: 100%; background: none; border: 0; border-radius: 6px; padding: 8px; text-align: start; cursor: pointer; }
 .hits button small { color: var(--muted); margin-inline-start: auto; }
@@ -193,12 +234,23 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .ctl.lens label { display: none; }
   .bar { gap: 8px; }
   .find { order: 5; flex: 1 1 130px; } #search { width: 100%; box-sizing: border-box; font-size: 16px; }
-  .ctl.lens { order: 6; flex: 1 1 120px; } #lens { max-width: none; width: 100%; }
+  .ctl.lens { order: 6; flex: 1 1 120px; min-width: 0; } #lensBtn { width: 100%; min-width: 0; min-height: 36px; }
+  #lensMenu { left: 8px; right: 8px; width: auto; max-width: none; height: auto; max-height: calc(100dvh - var(--bar-h, 56px) - 24px - env(safe-area-inset-bottom, 0px)); grid-template: "find" auto "rail" auto "pane" minmax(0, 1fr) / minmax(0, 1fr); }
+  #lensFind { font-size: 16px; padding: 11px 0; }
+  #lensRail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid var(--line); }
+  #lensRail button { min-height: 44px; gap: 7px; padding: 4px 7px; font-size: 12px; } #lensRail span { overflow-wrap: anywhere; }
+  #lensPane { padding: 12px; } #lensNote { display: none; }
+  .lgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .lpic { height: 80px; } .lpic canvas { height: 72px; }
+  .lswitch { min-height: 40px; }
   .inspector { top: auto; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: auto; max-width: none; height: 48%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   body.panel .legend, body.panel .hint { display: none; }
   .hint { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 24px); }
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
+}
+@media (max-width: 359px) {   /* icon above its label, so long words stay whole */
+  #lensRail button { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; text-align: center; font-size: 11px; }
+  .lcap { padding: 6px; font-size: 11px; }
 }
 /* weather and hazards */
 .clmonth { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; } .clmonth select { flex: auto; }
@@ -253,7 +305,13 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   <a class="brand" href="index.html" title="Ubuntu Atlas: trends by country"><img src="icon.svg" width="34" height="34" alt=""><span>UBUNTU ATLAS<small data-i18n="Africa, in real data · all 55 countries">Africa, in real data · all 55 countries</small></span></a>
   <nav class="switch" aria-label="View"><a href="hex-map.html" aria-current="page">Map</a><a href="index.html" id="toTrends">Trends</a></nav>
   <div class="find"><input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" placeholder="Find a city or country" data-i18n-ph="Find a city or country"><div class="hits" id="hits" role="listbox" hidden></div></div>
-  <div class="ctl lens"><label for="lens" data-i18n="Show me">Show me</label><select id="lens" aria-label="Show me"></select></div>
+  <div class="ctl lens"><label for="lensBtn" data-i18n="Show me">Show me</label><button id="lensBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="lensMenu"></button><select id="lens" hidden></select>
+    <div id="lensMenu" role="dialog" aria-label="Show me" hidden>
+      <div class="lfind"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lensFind" type="search" autocomplete="off" placeholder="Show me" data-i18n-ph="Show me" aria-label="Show me"></div>
+      <div id="lensRail" role="tablist" aria-label="Themes" aria-orientation="vertical"></div>
+      <div id="lensPane" role="tabpanel"></div>
+      <div id="lensNote"></div>
+    </div></div>
   <div class="ctl" id="recCtl" hidden><label for="rec" data-i18n="Bloc">Bloc</label><select id="rec"></select></div>
   <div class="spacer"></div>
   <button class="btn primary" id="openAsk" data-i18n="Ask">Ask</button>
@@ -617,9 +675,9 @@ function faithColor(f) {
   return FAITH_C.other;
 }
 let LENSES = [];
-function colorFn(L) {
+function colorFn(L, dom = lensDomain(L).dom) {
   if (L.cat) return L.cat;
-  const r = ramp(L.ramp), [a, b] = lensDomain(L).dom;
+  const r = ramp(L.ramp), [a, b] = dom;
   const la = Math.log10(Math.max(a, 1e-3)), lb = Math.log10(b);
   return i => {
     const v = L.val(i);
@@ -1077,6 +1135,7 @@ function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.a
 function renderLegend() {
   const L = curLens, D0 = lensDomain(L);
   $("#lgTitle").textContent = L.name;
+  paintPictures();
   $("#lgSrc").innerHTML = t("Data:") + " " + gl(esc(L.src));
   let bar = "", h = L.desc ? `<div class="lgdesc">${gl(esc(L.desc))}</div>` : "";
   const cats = c => { bar = `<div class="strip">${Object.values(c).map(v => `<i style="background:${v}"></i>`).join("")}</div>`;
@@ -1706,7 +1765,8 @@ async function boot() {
   window.fillLensSelect = () => {
     const groups = [...new Set(LENSES.map(l => l.group))];
     $("#lens").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${LENSES.filter(l => l.group === g).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join("")}</optgroup>`).join("");
-    if (curLens) $("#lens").value = curLens.id;
+    if (curLens) { $("#lens").value = curLens.id; renderLensButton(); }
+    if (!$("#lensMenu").hidden) renderLensMenu();
   };
   fillLensSelect();
   $("#rec").innerHTML = Object.keys(META.recs).map(k => `<option>${k}</option>`).join("");
@@ -1716,7 +1776,7 @@ async function boot() {
   if (LENSES.some(l => l.id === asked)) start = asked;
   if (!LENSES.find(l => l.id === start)) start = "terrain";
   $("#lens").value = start; curLens = LENSES.find(l => l.id === start);
-  $("#lens").onchange = e => { curLens = LENSES.find(l => l.id === e.target.value); lensChanged(); try { localStorage.setItem("afciv-lens", curLens.id); } catch (er) { /* ignore */ } };
+  setupLensMenu(); renderLensButton();
   $("#recCtl").hidden = curLens.id !== "blocs";
   $("#rec").onchange = lensChanged;
   $("#openAdvisors").onclick = () => openAdvisors();
@@ -1754,6 +1814,7 @@ async function boot() {
 </script>
 <script src="js/news.js"></script>
 <script src="js/focus.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/relief.js"></script>
 <script src="js/minerals.js"></script>
 <script src="js/guide.js"></script>
