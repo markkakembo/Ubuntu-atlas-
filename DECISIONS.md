@@ -134,3 +134,7 @@ The owner found the list of 63 maps too long to use, and asked for tiers, catego
 - **The front page now names them.** Two "Start here" links open the land in 3D and the minerals. Before, nothing on the front page said that either existed.
 - **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
 - **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.
+
+# Logo · 24 December 2026
+
+- **The logo is a black Africa on green, gold and red bands, inside one hexagon of the map.** Mark chose it over Africa drawn in 55 hexagons and a U made of hexagon sides. The black brings in the red, black and green tradition too. The outline comes from `data/outlines.json`, simplified, with Madagascar as the only island. `icon.svg` has no background so that it stays large in the top bar; the two PNG icons sit on black because phones crop them. Replacing the three icon files reverses it.

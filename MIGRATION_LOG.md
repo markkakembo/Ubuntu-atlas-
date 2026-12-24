@@ -156,3 +156,7 @@ Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 3
 # Automatic publishing · 2026-12-24
 
 The Atlas workflow now also runs on every push to `main` and publishes if all tests pass. Not checked before the merge: the first automatic run, because it can only happen on `main`.
+
+# Logo · 2026-12-24
+
+Replaced `icon.svg`, `icon-192.png` and `icon-512.png`. Build, unit, 8 agent and browser tests passed, and both pages were viewed at 1300 and 390 px wide. The black outline reaches 4.3:1 or more against each band, and the bands 3.5:1 or more against the site's dark backgrounds. Unverified: the icon installed on a physical phone, and whether a similar mark is already registered.
