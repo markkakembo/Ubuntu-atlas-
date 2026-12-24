@@ -1,5 +1,9 @@
 # Migration log · 2026-12-12
 
+## 2026-12-24 · National Ask evidence
+
+Added one-turn follow-ups, a second-country selector and copyable citations. Checked 55 × 43 menu combinations for consistency between the answer and citation. Verified manual copying when clipboard access is unavailable at 390 and 1280 CSS pixels. These are software checks. Publisher accuracy and reader task completion remain separate questions.
+
 ## Reference
 
 Read the supplied instructions and the repository README. Checked out 1328bea. Added the supplied AGENTS.md first on a work branch. The unmodified `./fetch-hexes.sh` exited 22 with HTTP 404. No grid installed, no checksum success, no durable release. Original Gates 0–3 remain incomplete.

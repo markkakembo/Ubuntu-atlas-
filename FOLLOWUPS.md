@@ -1,5 +1,7 @@
 # Follow-ups
 
+- Run the [source verification study](docs/verify-a-number.md) before claiming that citations improve research outcomes. Preserve the original parser benchmark on its own revision when evaluating future changes.
+
 - The public site redistributes data under mixed terms. Afrobarometer, WHO and the Ibrahim Index allow non-commercial use; GeoEPR and EPR allow academic use. The ACLED, Pew and UN terms were not rechecked for this site.
 
 - Never fill missing cells from national statistics.

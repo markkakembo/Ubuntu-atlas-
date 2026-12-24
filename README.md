@@ -4,6 +4,10 @@
 
 Explore six World Bank time series across the 55 African Union members. Choose an indicator, move the year slider and select two countries. The searchable table includes small island states and missing observations. CSV exports contain every country and year for the selected indicator, including blank cells where no value was reported.
 
+### Check a number
+
+In **Map → Ask**, try “Life expectancy in Uganda”, then “And Kenya?”. Use **Compare with…** to select a second country and **Copy citation** to keep the measure, value, unit, observation year, publisher and source link together. A dated question, comparison or unsuccessful lookup clears the follow-up context. [Verify an answer or report a discrepancy](docs/verify-a-number.md).
+
 ## Run the site and app
 
 Use Node 24, npm and Python 3. From a fresh checkout run:
