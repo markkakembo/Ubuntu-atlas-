@@ -777,5 +777,89 @@
   "retrieved": "2026-12-24",
   "n_records": 3164,
   "notes": "Deposits are from USGS lists of 2005 and 2017. Mines and capacities are for 2018 (Zambia 2017). Exploration sites carry the year they were last seen active."
+ },
+ {
+  "id": "nasa_power_weather",
+  "name": "NASA POWER climatology 2001 to 2020: MERRA-2 temperature and wind",
+  "publisher": "NASA Langley Research Center, POWER Project",
+  "kind": "international",
+  "url": "https://power.larc.nasa.gov/",
+  "used_for": "Typical temperature and wind for each month, and the wind arrows",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 8463,
+  "notes": "Read from the project's public bucket on AWS. A weather model corrected by observations, in cells of about 55 by 65 km, so valleys, coasts and cities can differ. High and low are the warmest and coolest hour of the average day."
+ },
+ {
+  "id": "chirps",
+  "name": "CHIRPS v2.0 monthly rainfall, 2001 to 2020",
+  "publisher": "Climate Hazards Center, UC Santa Barbara, served by Digital Earth Africa",
+  "kind": "research",
+  "url": "https://registry.opendata.aws/deafrica-chirps/",
+  "used_for": "Typical rainfall for each month",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 55251,
+  "notes": "Satellite estimates blended with rain gauges, 5 km cells averaged over each tile. Few gauges report in much of Africa. This edition stops at 20 west and 55 east, so Cabo Verde, Mauritius and most of Seychelles have no figure."
+ },
+ {
+  "id": "dry_zones",
+  "name": "Global Climatic Moisture Index Zones, from the Global Aridity Index and ET0 Database v3.1",
+  "publisher": "Roeland Kindt, CIFOR-ICRAF, on Zenodo",
+  "kind": "research",
+  "url": "https://zenodo.org/records/21808912",
+  "used_for": "Drylands layer",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 55277,
+  "notes": "Climate of 1970 to 2000. Rain compared with the water the air could evaporate, in 1 km cells. Each tile takes the class that covers most of it. Zone limits match those of the UN Environment Programme."
+ },
+ {
+  "id": "natural_earth_deserts",
+  "name": "Natural Earth geography regions, 1:10m",
+  "publisher": "Natural Earth",
+  "kind": "reference",
+  "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/",
+  "used_for": "Names and approximate outlines of deserts",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 26,
+  "notes": "Outlines are drawn for labels, not surveyed. Smaller deserts lie inside larger ones."
+ },
+ {
+  "id": "wikipedia_tornadoes",
+  "name": "List of African tornadoes and tornado outbreaks",
+  "publisher": "Wikipedia contributors",
+  "kind": "tertiary",
+  "url": "https://en.wikipedia.org/wiki/List_of_African_tornadoes_and_tornado_outbreaks",
+  "used_for": "Tornadoes layer",
+  "license": "CC BY-SA 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 37,
+  "notes": "Notable tornadoes only, listed by volunteers from news and weather service reports. Most tornadoes in Africa are never recorded. Points are towns, not tracks."
+ },
+ {
+  "id": "noaa_tsunamis",
+  "name": "NCEI/WDS Global Historical Tsunami Database",
+  "publisher": "NOAA National Centers for Environmental Information",
+  "kind": "international",
+  "url": "https://doi.org/10.7289/V5PN93H7",
+  "used_for": "Tsunamis layer: places where a wave was recorded",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 300,
+  "notes": "Only events NOAA rates probable or definite. Records depend on who was there to write them down, so early centuries and thinly settled coasts are under-counted."
+ },
+ {
+  "id": "ibtracs",
+  "name": "International Best Track Archive for Climate Stewardship (IBTrACS) v04r01",
+  "publisher": "NOAA National Centers for Environmental Information",
+  "kind": "international",
+  "url": "https://doi.org/10.25921/82ty-9e16",
+  "used_for": "Cyclones layer: storms whose centre crossed African land",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 167,
+  "notes": "Since 1980. Winds are one-minute averages from United States agencies. Storms that passed offshore can do great damage too and are not counted."
  }
 ]

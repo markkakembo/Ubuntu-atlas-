@@ -126,3 +126,13 @@ Added the guide server in `guide/`, switched off. Tested in Cloudflare's local r
 ### 2026-12-24 · Integrate #6 with the national lookup
 
 Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
+
+# Weather, drylands and hazards · 2026-12-24
+
+Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.
+
+- 8,463 weather cells, 2,597 wind arrows, 26 named deserts, 167 cyclones since 1980, 300 tsunami measurements from 48 events, 37 tornadoes of which 27 have a position. 30 doubtful tsunami records were left out.
+- Against WorldClim 2.1 (1970 to 2000), over 55,264 tiles: average temperature differs by a median of 1.0 °C in January and 0.9 in July (correlation 0.97 and 0.98); the daily high by 1.0 and 1.1 °C. 5% of tiles differ by more than 2.8 to 4.4 °C.
+- Wind speed is about 1 m/s higher than WorldClim on average, with a correlation of 0.74. The sources disagree here, so read wind as a pattern rather than an exact speed.
+- WorldClim was used only to check. Its terms do not allow redistribution, so none of its figures are in the repo.
+- Unverified: wind direction against a second source, each tornado against its original report, a physical phone and Safari.

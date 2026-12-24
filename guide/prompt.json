@@ -67,6 +67,22 @@
    "Forest cover"
   ],
   [
+   "cl_temp",
+   "Temperature"
+  ],
+  [
+   "cl_rain",
+   "Rainfall"
+  ],
+  [
+   "cl_wind",
+   "Wind"
+  ],
+  [
+   "cl_dry",
+   "Deserts & drylands"
+  ],
+  [
    "density",
    "Population density"
   ],

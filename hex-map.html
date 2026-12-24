@@ -255,6 +255,10 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
 }
+/* weather and hazards */
+.clmonth { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; } .clmonth select { flex: auto; }
+.clchart { width: 100%; max-width: 420px; display: block; margin: 4px 0; } .clchart text { font: 10px var(--f-data); fill: var(--ink); text-anchor: middle; } .clchart .m { fill: var(--muted); }
+.cltable { width: 100%; font-size: 11.5px; border-collapse: collapse; margin-top: 6px; } .cltable th { text-align: left; font-weight: 500; } .cltable td, .cltable th { padding: 3px 6px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 /* 3D view and minerals */
 .views { position: fixed; z-index: 4; right: calc(max(12px, env(safe-area-inset-right, 0px)) + var(--panel-w, 0px)); top: calc(var(--bar-h, 56px) + 8px + env(safe-area-inset-top, 0px)); width: 236px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 .views > * { pointer-events: auto; }
@@ -366,7 +370,7 @@ let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
 const view = { cx: 0, cy: 0, s: 0.1 };
 let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
 const FLAGS = {};
-const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: false, rivers: true, lakes: true, rifts: false, forests: false, ebola: false, power: false, mines: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false, rail: false, sea: false, air: false, former: true };
+const layersOn = { water: true, neighbours: true, homelands: false, flags: true, cities: true, wonders: false, hotspots: false, rivers: true, lakes: true, rifts: false, forests: false, ebola: false, power: false, mines: false, winds: false, deserts: false, tornadoes: false, tsunamis: false, cyclones: false, airports: false, ports: false, quakes: false, institutions: false, borders: true, ancestry: false, rail: false, sea: false, air: false, former: true };
 const canvas = $("#map"), ctx = canvas.getContext("2d");
 
 const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
@@ -480,7 +484,7 @@ const GLOSSARY = {
 const GL_RE = new RegExp("(?<![\\w-])(" + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "g");
 // wrap known short forms in already-escaped text with a definition
 const gl = html => String(html).replace(GL_RE, m => `<abbr class="g" title="${esc(t(GLOSSARY[m]))}">${m}</abbr>`);
-const PLAIN_GROUPS = { "Political": "Countries & politics", "Elections": "Elections", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
+const PLAIN_GROUPS = { "Political": "Countries & politics", "Elections": "Elections", "Land": "Land & nature", "Climate": "Weather & climate", "People": "People", "Economy": "Money & work",
   "Production": "Energy & industry", "Science": "Learning & science", "Health": "Health", "Epidemics": "Disease outbreaks",
   "Household surveys (DHS)": "Household surveys (DHS)", "Faith & ethnicity (by region)": "Religion & ethnicity", "Hazards": "Risks & conflict",
   "Genomes": "Ancestry & genomes" };
@@ -498,6 +502,10 @@ const PLAIN = {
   elev: ["Height above sea level", "Lowlands in green, highlands in brown, peaks in white."],
   food: ["Farmland", "Share of each tile covered by crops, seen by satellite."],
   forest: ["Forest cover", "Share of each tile covered by trees, seen by satellite."],
+  cl_temp: ["Temperature", "Average temperature through day and night, for the whole year or one month."],
+  cl_rain: ["Rainfall", "How much rain falls in a typical year or month."],
+  cl_wind: ["Wind", "Average wind speed 10 metres above the ground. The arrows show the average direction."],
+  cl_dry: ["Deserts & drylands", "How rain compares with the water the hot air could dry up. In hyper-arid land rain covers under 5% of it, in arid land under 20%, in semi-arid under 50% and in dry sub-humid under 65%."],
   density: ["How crowded", "How many people live in each square kilometre. Brighter means more crowded."],
   youth: ["Young people", "Share of the population under 15 years old."],
   census: ["Census vs UN count", "How the country's own latest count compares with the UN's 2024 estimate. Red: the country counts fewer people; green: more."],
@@ -573,6 +581,7 @@ function buildLenses() {
   add({ id: "elev", group: "Land", name: "Elevation", val: i => HEX.e[i], ramp: R.elev, dom: [0, 3000], unit: " m", src: "AWS Terrain Tiles (SRTM/GMTED)" });
   add({ id: "food", group: "Land", name: "Food: cropland", val: i => HEX.crop[i], ramp: R.seq, dom: [0, 60], unit: "% crop", src: "ESA WorldCover 2021" });
   add({ id: "forest", group: "Land", name: "Forest cover", val: i => HEX.tree[i], ramp: ["#2a2a22", "#3f5a2f", "#3c7a3a", "#68ad55", "#bfe39a"], dom: [0, 100], unit: "%", src: "ESA WorldCover 2021" });
+  climateLenses(add);
   add({ id: "density", group: "People", name: "Population density", val: i => HEX.p[i] / 541, log: true, ramp: R.heat, dom: [1, 3000], unit: "/km²", src: "Meta HRSL calibrated to UN WPP 2024" });
   add({ id: "youth", group: "People", name: "Youth (age 0–14)", val: civNum("pop_0_14"), ramp: R.seq, dom: [15, 50], unit: "%", src: "World Bank WDI" });
   add({ id: "census", group: "People", name: "Census vs UN estimate", val: civNum("census_gap_pct"), ramp: R.div, dom: [-25, 25], unit: "%", src: "National statistics offices vs UN WPP 2024" });
@@ -766,6 +775,7 @@ function paint() {
   drawLandmarks();
   if (view.s < 0.5 && META.labels) drawLabels();
   drawRoutes();
+  drawClimate();
   drawPoints();
   if (layersOn.water) drawWater();
   if (layersOn.flags && !focus) drawFlags();
@@ -1132,19 +1142,20 @@ function renderLegend() {
     : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate."
     : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
-  $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
-  renderMinerals();
+  $("#lgBar").innerHTML = bar + climateKey() + routeKey(); $("#lgBody").innerHTML = h;
+  bindClimate(); renderMinerals();
 }
 function renderLayers() {
   const groups = {
     "On the map": { flags: "Country flags", cities: "Cities", borders: "Borders", hotspots: "Crowded areas" },
     "Nature": { water: "Oceans & seas", neighbours: "Neighbouring lands", rivers: "Rivers", lakes: "Lakes", rifts: "Rift Valley", forests: "Forests" },
     "Routes": { rail: "Railways", sea: "Sea routes", air: "Flights", former: "Include former routes" },
-    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Minerals", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
+    "Weather & hazards": { winds: "Winds", deserts: "Deserts", cyclones: "Cyclones", tsunamis: "Tsunamis", tornadoes: "Tornadoes", quakes: "Big earthquakes" },
+    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Minerals", airports: "Airports", ports: "Seaports", institutions: "Universities" },
   };
   const names = Object.assign({}, ...Object.values(groups));
   $("#layers").innerHTML = Object.entries(groups).map(([g, ks]) => `<span class="lhead">${t(g)}</span>` + Object.keys(ks).map(k => `<label><input type="checkbox" id="ly-${k}" ${layersOn[k] ? "checked" : ""}>${t(ks[k])}</label>`).join("")).join("");
-  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); else renderMinerals(); draw(); };
+  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former", "winds", "deserts", "tornadoes", "tsunamis", "cyclones"].includes(k)) renderLegend(); else renderMinerals(); draw(); };
 }
 
 // ------------------------------------------------------------------ inspector
@@ -1191,6 +1202,7 @@ function renderInspector() {
       <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
     </div>
     ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
+    ${climateBlock(i)}
     ${mineralBlock(i)}
     ${newsBlock(c)}
     ${peopleBlock(i)}
@@ -1341,6 +1353,7 @@ function civView(c) {
     ${freshBlock(c)}
     ${electionBlock(c)}
     ${newsBlock(c)}
+    ${hazardsBlock(c)}
     ${routesBlock(c)}
     ${gblock}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
@@ -1679,6 +1692,8 @@ const tileAt = (px, py) => relief ? reliefHit(px, py) : hexAt(...toWorld(px, py)
 const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
   if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = tileAt(e.clientX, e.clientY), ore = mineralAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 9 : 18);
     if (ore) return showMineral(ore);
+    const hazard = hazardAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 10 : 18);
+    if (hazard) return showHazard(hazard);
     if (focus) { if (i != null && focus.mask[i]) select(i); }
     else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
 canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -1692,6 +1707,8 @@ function hover(e) {
   const tp = $("#tip");
   if (e.pointerType !== "mouse") return;
   const ore = mineralAt(e.clientX, e.clientY);
+  const hazard = !ore && hazardAt(e.clientX, e.clientY);
+  if (hazard) { tp.innerHTML = hazardTip(hazard); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
   const route = !ore && routeAt(e.clientX, e.clientY);
   if (route) { tp.innerHTML = routeTip(route); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
   const i = ore ? ore.h : tileAt(e.clientX, e.clientY);
@@ -1789,6 +1806,7 @@ async function boot() {
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/routes.js"></script>
+<script src="js/climate.js"></script>
 <script>
 boot().catch(err => {
   const link = document.createElement("a");
