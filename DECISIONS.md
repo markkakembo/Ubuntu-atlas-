@@ -126,4 +126,4 @@ Use the existing national record reader in Ask when neither a sampler nor a serv
 
 # Logo · 24 December 2026
 
-- **The logo is Africa in 55 hexagons, on black, in green, gold and red.** The count matches the 55 countries, but a tile does not stand for a particular country. A tile is drawn where at least half of it is land in `data/outlines.json`, with Madagascar as one tile, so smaller islands are not drawn. The black ground brings in the red, black and green tradition too. Two others were drawn: a U made of hexagon sides, and a black Africa on three bands. Replacing the three icon files reverses it.
+- **The logo is a black Africa on green, gold and red bands, inside one hexagon of the map.** Mark chose it over Africa drawn in 55 hexagons and a U made of hexagon sides. The black brings in the red, black and green tradition too. The outline comes from `data/outlines.json`, simplified, with Madagascar as the only island. `icon.svg` has no background so that it stays large in the top bar; the two PNG icons sit on black because phones crop them. Replacing the three icon files reverses it.
