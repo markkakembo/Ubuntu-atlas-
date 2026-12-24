@@ -32,13 +32,13 @@ To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its
 
 ## Delivery
 
-The public site is on GitHub Pages. In the repository settings, under Pages, the source must be **GitHub Actions**. To publish, run the Atlas workflow on `main` with **publish** selected. It publishes the same files it tested, with their results at `checks.html`, then compares the live files with the tested ones. Merging alone does not publish. Keep the site non-commercial: some data, including Afrobarometer, is licensed only for that.
+The public site is on GitHub Pages. In the repository settings, under Pages, the source must be **GitHub Actions**. **Merging to `main` publishes the site**, as long as every test passes on the merged code. The Atlas workflow publishes the same files it tested, with their results at `checks.html`, then compares the live files with the tested ones. If a test fails, the site stays as it was. To undo a release, revert the merge on `main`. To publish again without a merge, run the workflow on `main` with **publish** selected. Keep the site non-commercial: some data, including Afrobarometer, is licensed only for that.
 
 Cloudflare Pages is a second, optional host.
 
 The Atlas workflow validates and tests every PR, and uploads the static site and screenshots. A same-repository PR can deploy a preview after the owner connects a Cloudflare Pages Direct Upload project whose production branch is `main`. Configure repository variables `CLOUDFLARE_PAGES_PROJECT` and `CLOUDFLARE_ACCOUNT_ID`, plus the restricted `CLOUDFLARE_API_TOKEN` in the GitHub environments. Protect the production environment with manual reviewers. Do not commit credentials.
 
-The deployment checks the uploaded page and data and reports Lighthouse scores without a budget. Only after explicit production approval, dispatch the workflow on main with **publish** selected. Merging alone does not deploy.
+The deployment checks the uploaded page and data and reports Lighthouse scores without a budget. Only after explicit production approval, dispatch the workflow on main with **publish** selected. Merging does not deploy to Cloudflare.
 
 ## Original hex atlas
 
