@@ -1,0 +1,5 @@
+{
+  "claude-opus-5-6": { "price": { "input": 4, "output": 20, "cache_write": 5, "cache_read": 0.2 }, "effort": "medium" },
+  "claude-sonnet-5-6": { "price": { "input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.1 }, "effort": "medium" },
+  "claude-haiku-5-5": { "price": { "input": 0.1, "output": 0.5, "cache_write": 0.125, "cache_read": 0.01 }, "effort": "medium" }
+}

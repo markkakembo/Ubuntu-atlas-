@@ -26,6 +26,10 @@ The committed snapshots build without contacting publishers. To refresh, run `np
 
 To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its WDI code and label. The same source ID powers the legend and the source panel. Review unit, coverage and licence, then add tests for the new data shape if it differs. Do not put another unit on the percentage scale.
 
+## AI guide benchmark
+
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank and WHO. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+
 ## Delivery
 
 The public site is on GitHub Pages. In the repository settings, under Pages, the source must be **GitHub Actions**. To publish, run the Atlas workflow on `main` with **publish** selected. It publishes the same files it tested, with their results at `checks.html`, then compares the live files with the tested ones. Merging alone does not publish. Keep the site non-commercial: some data, including Afrobarometer, is licensed only for that.
