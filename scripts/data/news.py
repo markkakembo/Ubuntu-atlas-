@@ -5,7 +5,7 @@ if a name is no longer there. The labels (state, private, independent...) follow
 blank where RSF gives none. Being named is not an endorsement: RSF also names state broadcasters it criticises.
 
 `site` is filled only after a person or agent has opened the address and seen the outlet's own current news.
-Leave it None otherwise. News domains lapse: lasemaineafricaine.net now holds a gambling blog.
+Leave it None otherwise, and where the page carries hidden or casino links. News domains lapse: lasemaineafricaine.net now holds a gambling blog.
 
 Writes data/news.json and the `rsf` record in data/sources.json. Review the diff, then run `npm run hash`.
 """
@@ -38,17 +38,17 @@ OUTLETS = {
                       ("Fraternité", "newspaper", "private", None), ("La Nation", "newspaper", "state", "https://lanation.bj/"), ("SRTB", "radio and TV", "state", None)]),
     "BFA": ("burkina-faso", [("LeFaso.net|faso.net", "website", None, "https://lefaso.net/"), ("Burkina 24", "website", None, "https://burkina24.com/"),
                              ("Omega FM", "radio", None, None), ("Sidwaya", "newspaper", None, "https://www.sidwaya.info/")]),
-    "BWA": ("botswana", [("The Botswana Gazette|Botswana Gazette", "newspaper", None, None), ("The Voice", "newspaper", None, None)]),
+    "BWA": ("botswana", [("The Botswana Gazette|Botswana Gazette", "newspaper", None, "https://www.thegazette.news/"), ("The Voice", "newspaper", None, "https://thevoicebw.com/")]),
     "CAF": ("central-african-republic", [("Radio Ndeke Luka", "radio", None, "https://www.radiondekeluka.org/")]),
     "CIV": ("ivory-coast", [("L'Eléphant déchaîné|L'Eléphant dechaîné", "newspaper", None, None), ("RTI", "radio and TV", "state", None)]),
     "CMR": ("cameroon", [("Le Messager", "newspaper", "private", None), ("Le Jour", "newspaper", "private", None), ("Equinoxe", "radio and TV", "private", None),
                          ("Cameroon Tribune", "newspaper", "state", "https://www.cameroon-tribune.cm/"), ("CRTV", "radio and TV", "state", "https://www.crtv.cm/")]),
     "COD": ("democratic-republic-congo", [("Radio Okapi", "radio", "un", "https://www.radiookapi.net/"), ("Actualité.cd", "website", None, "https://actualite.cd/"),
                                           ("7sur7.cd", "website", None, None), ("Top Congo", "radio", None, None), ("RTNC", "radio and TV", "state", None)]),
-    "COG": ("congo-brazzaville", [("La Semaine Africaine", "newspaper", None, None), ("Les Dépêches de Brazzaville", "newspaper", None, None), ("Radio Mucodec", "radio", "private", None)]),
-    "COM": ("comoros", [("La Gazette des Comores", "newspaper", "private", None), ("Al Watwan", "newspaper", "state", None), ("ORTC", "radio and TV", "state", None)]),
+    "COG": ("congo-brazzaville", [("La Semaine Africaine", "newspaper", None, None), ("Les Dépêches de Brazzaville", "newspaper", None, "https://www.adiac-congo.com/"), ("Radio Mucodec", "radio", "private", None)]),
+    "COM": ("comoros", [("La Gazette des Comores", "newspaper", "private", None), ("Al Watwan", "newspaper", "state", "https://alwatwan.net/"), ("ORTC", "radio and TV", "state", None)]),
     "CPV": ("cabo-verde", [("Infopress", "news agency", "state", None), ("Televisão de Cabo Verde", "TV", "state", None), ("Radio de Cabo Verde", "radio", "state", None)]),
-    "DJI": ("djibouti", [("La Voix de Djibouti", "radio", "exile", None), ("La Nation", "newspaper", "state", "https://www.lanation.dj/"), ("RTD", "radio and TV", "state", None)]),
+    "DJI": ("djibouti", [("La Voix de Djibouti", "radio", "exile", "https://lavoixdedjibouti.info/"), ("La Nation", "newspaper", "state", "https://www.lanation.dj/"), ("RTD", "radio and TV", "state", None)]),
     "DZA": ("algeria", [("El Watan", "newspaper", None, None), ("TSA", "website", None, "https://www.tsa-algerie.com/"), ("Interlignes", "website", None, None),
                         ("Echorouk TV", "TV", "private", None)]),
     "EGY": ("egypt", [("Al-Ahram", "newspaper", "state", "https://english.ahram.org.eg/"), ("Al-Akhbar", "newspaper", "state", None), ("Al-Gomhuriya", "newspaper", "state", None)]),
@@ -66,7 +66,7 @@ OUTLETS = {
     "LBR": ("liberia", [("New Dawn", "newspaper", "private", "https://thenewdawnliberia.com/"), ("Spoon Network", "radio and TV", "independent", None)]),
     "LBY": ("libya", [("Libyan News Agency (LANA)|LANA", "news agency", None, "https://lana.gov.ly/")]),
     "LSO": ("lesotho", [("Newsday", "newspaper", None, None)]),
-    "MAR": ("morocco-western-sahara", [("Lakome", "website", "independent", None), ("Badil", "website", "independent", "https://badil.info/"), ("Enass", "website", "independent", "https://enass.ma/")]),
+    "MAR": ("morocco-western-sahara", [("Lakome", "website", "independent", "https://lakome2.com/"), ("Badil", "website", "independent", "https://badil.info/"), ("Enass", "website", "independent", "https://enass.ma/")]),
     "MDG": ("madagascar", [("RNM", "radio", "state", None), ("TVM", "TV", "state", None)]),
     "MLI": ("mali", [("L'Essor", "newspaper", "state", "https://www.lessor.ml/"), ("ORTM", "radio and TV", "state", None)]),
     "MOZ": ("mozambique", [("O País", "newspaper", "independent", None), ("Savana", "newspaper", "independent", None), ("Canal de Moçambique", "newspaper", "independent", None),
@@ -76,7 +76,7 @@ OUTLETS = {
     "MUS": ("mauritius", [("Mauritius Broadcasting Corporation", "radio and TV", "state", None)]),
     "MWI": ("malawi", [("Zodiak Broadcasting Station", "radio", "private", None), ("Platform for Investigative Journalism", "website", None, None),
                        ("Malawi Broadcasting Corporation", "radio and TV", "state", "https://mbc.mw/")]),
-    "NAM": ("namibia", [("The Namibian", "newspaper", "independent", None), ("One Africa TV", "TV", "private", None), ("New Era", "newspaper", "state", None),
+    "NAM": ("namibia", [("The Namibian", "newspaper", "independent", None), ("One Africa TV", "TV", "private", None), ("New Era", "newspaper", "state", "https://neweralive.na/"),
                         ("Namibian Broadcasting Corporation", "radio and TV", "state", None)]),
     "NER": ("niger", [("Haské", "newspaper", "independent", None), ("Le Républicain", "newspaper", "independent", None), ("Le Démocrate", "newspaper", "independent", None)]),
     "NGA": ("nigeria", [("Premium Times", "newspaper", None, None), ("The Punch", "newspaper", None, None), ("The Guardian|Guardian", "newspaper", None, "https://guardian.ng/"),
@@ -85,12 +85,12 @@ OUTLETS = {
     "SEN": ("senegal", [("Sud Communication", "media group", None, None), ("Futurs Médias", "media group", None, None), ("Emedia", "media group", None, None)]),
     "SLE": ("sierra-leone", [("Awoko", "newspaper", "private", None), ("AYV", "TV", "private", None), ("Radio Democracy|Democracy", "radio", "private", None), ("SLBC", "radio and TV", "state", None)]),
     "SOM": ("somalia", [("Universal TV", "TV", "private", None)]),
-    "SSD": ("south-sudan", [("Eye Radio", "radio", None, None), ("City Review", "newspaper", "independent", None), ("Catholic Radio Network", "radio", None, None),
+    "SSD": ("south-sudan", [("Eye Radio", "radio", None, "https://www.eyeradio.org/"), ("City Review", "newspaper", "independent", None), ("Catholic Radio Network", "radio", None, None),
                             ("South Sudan Broadcasting Corporation", "TV", "state", None)]),
-    "SWZ": ("eswatini", [("Times of Swaziland", "newspaper", None, None), ("Swaziland News", "website", None, None)]),
-    "SYC": ("seychelles", [("Today in Seychelles", "newspaper", "private", None), ("TéléSesel", "TV", "private", None), ("Nation", "newspaper", "state", None), ("SBC", "radio and TV", "state", None)]),
+    "SWZ": ("eswatini", [("Times of Swaziland", "newspaper", None, "https://www.times.co.sz/"), ("Swaziland News", "website", None, None)]),
+    "SYC": ("seychelles", [("Today in Seychelles", "newspaper", "private", None), ("TéléSesel", "TV", "private", None), ("Nation", "newspaper", "state", "https://www.nation.sc/"), ("SBC", "radio and TV", "state", None)]),
     "TCD": ("chad", [("FM/Liberté", "radio", None, None), ("N'Djaména Hebdo", "newspaper", None, None), ("L'Observateur", "newspaper", None, None)]),
-    "TGO": ("togo", [("L'Alternative", "newspaper", "independent", None), ("Liberté", "newspaper", "private", None), ("L'Union pour la Patrie", "newspaper", None, None),
+    "TGO": ("togo", [("L'Alternative", "newspaper", "independent", "https://lalternative.info/"), ("Liberté", "newspaper", "private", None), ("L'Union pour la Patrie", "newspaper", None, None),
                      ("Télévision Togolaise", "TV", "state", None)]),
     "TUN": ("tunisia", [("Nawaat", "website", None, "https://nawaat.org/"), ("Alqatiba", "website", None, None), ("Mosaïque FM", "radio", None, None), ("Diwan FM", "radio", None, None),
                         ("Al Wataniya 1", "TV", "state", None)]),
