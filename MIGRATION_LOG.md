@@ -29,6 +29,10 @@ Added a "Start here" row that opens four map layers by link (`hex-map.html?layer
 
 Prepared the claude.ai page. In that frame the explorer hides Install and Copy link, skips the service worker and saves CSV through the host. The full map links back to the explorer, and older place links (`#uganda`) still open the full map. Checked in a private copy: the explorer loads, a Start here link opens its layer, and the chat is switched on. Not checked: a chat answer, a CSV save, and the public page.
 
+# National guide evidence · 23 December 2026
+
+On 2f975f6, added source records and a lookup panel in the guide. The built page returned 2,156 national snapshot entries, 8 held for review and 201 missing across 43 indicators and 55 members. In Chromium a simulated exchange displayed both individual and ranked lookups at 390 and 1280 pixels. Two 2024 Uganda queries (SP.DYN.LE00.IN and HWF_0001) each returned one matching record at tool precision. The build, 106 unit tests and 8 update tests passed. No real model answer was evaluated. No data files changed.
+
 # Antigravity and ChatGPT setup · 2026-12-23
 
 Added `docs/antigravity.md`, `docs/chatgpt.md` and three skills in `.agents/skills/`. Corrected the architecture section of `AGENTS.md`, which still described `index.html` as the whole application with no `package.json` and no tests. No site code, data or test changed. Codex CLI 0.180.0, signed out, put `AGENTS.md` and all three skills in the prompt it builds. Not checked: a task run in Codex, which needs a ChatGPT sign-in, or loading the setup in Antigravity, which needs a Google sign-in.
