@@ -52,7 +52,7 @@ function freshBlock(c, brief) {
 let focus = null, localScale = true, cityKm = 150;
 const DIM = "#1a333d";
 const AX = [[1, 0, 0], [0, 1, 60], [-1, 1, 120], [-1, 0, 180], [0, -1, 240], [1, -1, 300]];
-const lensKey = () => [curLens.id, $("#rec").value, focus ? focus.key : "", localScale].join("|");
+const lensKey = () => [curLens.id, $("#rec").value, focus ? focus.key : "", localScale, climateKeyPart()].join("|");
 const maskColor = f => focus ? i => focus.mask[i] ? f(i) : DIM : f;
 const hereIso = () => focus?.iso || panelIso || (sel != null ? civ(sel).iso : null);
 function seen(x, y) {
@@ -155,7 +155,7 @@ let domMemo = {};
 function lensDomain(L) {
   if (L.cat || !L.val) return { dom: L.dom };
   if (!focus || !localScale) return { dom: L.dom };
-  const key = L.id + "|" + focus.key;
+  const key = L.id + "|" + focus.key + "|" + climateKeyPart();
   if (domMemo.key === key) return domMemo.val;
   const v = focus.ids.map(L.val).filter(x => x != null && isFinite(x) && (!L.log || x > 0)).sort((a, b) => a - b);
   let out;
@@ -238,7 +238,7 @@ function busiest(ok) { let best = -1, bp = -1; for (let i = 0; i < N; i++) if (H
 // ------------------------------------------------------------------ camera
 function insets() {
   const wide = W > 760, open = document.body.classList.contains("panel");
-  return { l: 16, r: wide && open ? 388 : 16, t: (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 56) + (focus ? $("#crumb").offsetHeight + 18 : 14), b: !wide && open ? H * .48 + 16 : !wide ? 90 : focus ? 84 : 24 };
+  return { l: 16, r: wide && open ? 388 : 16, t: (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 56) + (focus ? $("#crumb").offsetHeight + 18 : 14) + (relief && !wide ? $(".views").offsetHeight : 0), b: !wide && open ? H * .48 + 16 : !wide ? 90 : focus ? 84 : 24 };
 }
 let flight = 0;
 function stopFly() { cancelAnimationFrame(flight); flight = 0; }

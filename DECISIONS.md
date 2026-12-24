@@ -30,7 +30,7 @@ A static progressive web app serves browsers and can be installed from supportin
 
 The public site opens without an account, so it cannot depend on claude.ai. GitHub Pages needs no new account or stored credential, and the site is static, so it replaces Cloudflare Pages as the main host. The Cloudflare job stays off until its variables are set. The cost is no preview address for each pull request. The chat needs a server that holds an API key, which Pages cannot run. Revisit the host if that server and the site should share an address.
 
-Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
+Publishing first needed a manual run on `main`. Since 24 December 2026 the owner has every merge that passes all tests publish by itself, because they were starting a run by hand after each merge. Approving a merge now also approves the release. Return to manual runs if merges start to need a separate release date. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
 
 ## National guide evidence · 23 December 2026
 
@@ -101,6 +101,28 @@ The owner asked for the criteria to grow with the atlas, before any model had be
 ### 2026-12-24 · Free national lookup on Pages
 
 Use the existing national record reader in Ask when neither a sampler nor a server is available. English shortcuts and menus avoid model calls and expose the record year, publisher and unit. Decline unsupported queries, including local estimates. Keep the optional Worker from #6 disabled. Any future activation requires separate review. Refresh the guide prompt and benchmark hashes to include current tool metadata and mineral search. Keep the local pilot reproducible at its original commit.
+
+# Weather, drylands and hazards · 24 December 2026
+
+- **Rain comes from CHIRPS, not NASA POWER.** NASA's satellite averages gave Addis Ababa 1,942 mm a year and Kinshasa 2,215 mm; CHIRPS, which also uses rain gauges, gives 1,144 and 1,474. The cost is no figure for Cabo Verde, Mauritius and most of Seychelles. Filling them from the other source would mix two methods on one scale.
+- **High and low are the warmest and coolest hour of the average day.** NASA's `T2M_MAX_AVG` is described as the average daily high, but behaves like the average of each month's hottest day (about 42 °C for Cairo in July), so it is not used.
+- **Dryness comes from zones made with the Global Aridity Index database v3.1.** An open 2003 to 2022 raster (Zenodo 10074189) was tried and dropped: it put 88% of the atlas in drylands, against 71% here, and left much of the Congo Basin's surroundings dry.
+- **Wind direction is shown with its steadiness.** An average direction means little where winds cancel out, so arrows are faint, and the panel says "no steady direction", when the average pull is under 40% of the average speed.
+- **Tornadoes come from Wikipedia**, because no list that covers the continent may be reused. The Tornado Archive holds more for South Africa but its data states no licence. Entries whose town has no position are listed, not placed.
+- **Cyclones start in 1980** and count only storms whose centre crossed a tile. Earlier tracks depend on ships and would make old decades look calm.
+- **The guide is told the same as before.** The new layers are left out of its instructions (`quiet` in `js/climate.js`) until the first benchmark run is recorded. The new data files change the frozen data hash, so `node bench/run.mjs freeze` is needed after merging.
+
+# Benchmark frozen again · 24 December 2026
+
+- **Frozen for the weather and hazard files.** Only the data hash changed. The guide's instructions, tools and tool code are the same, and so are the questions and answers.
+- **Two scoring rules were corrected before any model was asked.** National records now carry a source block. Digits in its links and units no longer count as figures the guide was given, and a publisher counts as supported only when it is on the record for the country and measure asked about.
+- **No weather or hazard questions yet.** The guide is not told about those layers until the first run is recorded.
+
+# Minerals and 3D view on phones · 24 December 2026
+
+- **The front page now names them.** Two "Start here" links open the land in 3D and the minerals. Before, nothing on the front page said that either existed.
+- **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
+- **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.
 
 ## One interface, two views · 24 December 2026
 

@@ -55,7 +55,7 @@ Say what you want in plain words, and name a skill if you want to be sure it is 
 | Repeatable steps | Yes, from `.agents/skills/` |
 | Decisions, log and open issues | Yes, from `DECISIONS.md`, `MIGRATION_LOG.md` and `FOLLOWUPS.md` |
 | Unmerged work | Only through its branch or pull request |
-| Publishing the public site | After a merge, by a person running the Atlas workflow with **publish** selected |
+| Publishing the public site | Happens by itself after a merge that passes every test, so a person approves each merge |
 | The atlas page on claude.ai, its chat and its web check | No. They run on claude.ai and are updated from there |
 | Claude's chats, memory and connected accounts | No. Put anything Antigravity needs in the task or in this repo, if it can be public |
 

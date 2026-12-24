@@ -127,6 +127,28 @@ Added the guide server in `guide/`, switched off. Tested in Cloudflare's local r
 
 Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
 
+# Weather, drylands and hazards · 2026-12-24
+
+Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.
+
+- 8,463 weather cells, 2,597 wind arrows, 26 named deserts, 167 cyclones since 1980, 300 tsunami measurements from 48 events, 37 tornadoes of which 27 have a position. 30 doubtful tsunami records were left out.
+- Against WorldClim 2.1 (1970 to 2000), over 55,264 tiles: average temperature differs by a median of 1.0 °C in January and 0.9 in July (correlation 0.97 and 0.98); the daily high by 1.0 and 1.1 °C. 5% of tiles differ by more than 2.8 to 4.4 °C.
+- Wind speed is about 1 m/s higher than WorldClim on average, with a correlation of 0.74. The sources disagree here, so read wind as a pattern rather than an exact speed.
+- WorldClim was used only to check. Its terms do not allow redistribution, so none of its figures are in the repo.
+- Unverified: wind direction against a second source, each tornado against its original report, a physical phone and Safari.
+
+# Benchmark frozen again · 2026-12-24
+
+Re-froze `bench/freeze.json` after the weather and hazard files. Only `data_sha256` changed. Corrected how the scorer reads source records. A scripted answer built from each of the 100 numeric questions' own records scored a supported publisher and no invented figure on all 100. The repeated data check gave the same 1,658 of 1,668. Build, 128 unit tests and 8 agent tests passed. No model was called, and the guide is still unscored.
+
+# Minerals and 3D view on phones · 2026-12-24
+
+Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 390 × 664 the buttons worked but were 29 px high, and the panels covered most of the land. The browser run now taps both, the side view, the sliders and the options at both sizes. Unverified: a physical phone and Safari.
+
+# Automatic publishing · 2026-12-24
+
+The Atlas workflow now also runs on every push to `main` and publishes if all tests pass. Not checked before the merge: the first automatic run, because it can only happen on `main`.
+
 # One interface for Map and Trends · 24 December 2026
 
 Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now called Trends, on them. Trends projects its country outlines to the map's grid; all 500 cities in `data/cities.json` land within 0.2 km of their stored grid positions. Existing addresses, including `#uganda`, `?layer=` and the explorer's own shared links, are unchanged.

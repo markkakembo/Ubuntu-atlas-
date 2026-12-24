@@ -10,11 +10,12 @@ export function load() {
     sources: read('data/sources.json'), series: read('data/series.json'),
     outlines: read('data/outlines.json'), news: read('data/news.json'), elections: read('data/elections.json'),
     routes: read('data/routes.json'), minerals: read('data/minerals.json'),
+    climate: read('data/climate.json'), hazards: read('data/hazards.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, elections, news, routes, minerals, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, news, routes, minerals, climate, hazards, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -131,6 +132,21 @@ export function validate({ countries, meta, sources, series, outlines, elections
   for (const [id, n] of Object.entries({ afts: from('afts') + ports.length + lanes.length, osm_overture: from('osm') + ferries.length,
     eurostat_air: from('eurostat'), openflights: from('openflights'), cliwoc: sailing.length,
     wdi_transport: Object.values(routes.countries).reduce((a, c) => a + Object.keys(c).length, 0) })) assert.equal(cite(id).n_records, n, 'Route records ' + id)
+  const tileCount = 55279, cells = climate.mean[0].length, within = (rows, n, lo, hi) => rows.length === 12 && rows.every(r => r.length === n && r.every(v => v === null || Number.isInteger(v) && v >= lo && v <= hi))
+  assert(climate.cell.length === tileCount && climate.cell.every(k => k >= 0 && k < cells), 'Climate cells')
+  assert(climate.dry.length === tileCount && climate.dry.every(k => k === null || climate.classes[k]), 'Dryness class')
+  for (const key of ['mean', 'high', 'low']) assert(within(climate[key], cells, -30, 60), 'Climate ' + key)
+  assert(climate.high.every((r, m) => r.every((v, k) => v >= climate.mean[m][k] && climate.mean[m][k] >= climate.low[m][k])), 'High below low')
+  assert(within(climate.wind, cells, 0, 300) && within(climate.u, cells, -300, 300) && within(climate.v, cells, -300, 300), 'Wind')
+  assert(within(climate.rain, tileCount, 0, 3000), 'Rain')
+  assert.equal(climate.arrows.length % climate.arrow_cols, 0)
+  const [weather, rain, dry, deserts] = climate.sources.map(cite)
+  assert.deepEqual([weather, rain, dry, deserts].map(s => s.n_records), [cells, climate.rain[0].filter(v => v !== null).length, climate.dry.filter(v => v !== null).length, climate.deserts.length], 'Climate records')
+  for (const [kind, { source, placed, unplaced }] of Object.entries(hazards)) {
+    assert.equal(cite(source).n_records, placed.length + unplaced.length, 'Hazard records ' + kind)
+    for (const h of [...placed, ...unplaced]) assert(h.year && known(h.over ? Object.keys(h.over) : [h.iso]), 'Hazard ' + kind + ' ' + h.name)
+    for (const h of placed) assert(h.c ? path(h.c) : Number.isFinite(h.x) && Number.isFinite(h.y), 'Hazard position ' + h.name)
+  }
   return warnings
 }
 

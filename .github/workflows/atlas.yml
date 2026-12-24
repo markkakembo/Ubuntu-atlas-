@@ -1,15 +1,22 @@
 name: Atlas
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       publish:
-        description: Deploy approved main to production
+        description: Publish main again
         type: boolean
         default: false
 
 permissions:
   contents: read
+
+# Runs on main take turns, so an older merge cannot replace a newer one on the public site.
+# If several wait, only the newest runs. Pull requests do not wait for each other.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'atlas-main' || github.run_id }}
 
 jobs:
   check:
@@ -42,7 +49,7 @@ jobs:
 
   pages:
     needs: check
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
