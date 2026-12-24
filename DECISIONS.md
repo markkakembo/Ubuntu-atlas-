@@ -64,3 +64,11 @@ An outlet is listed only if Reporters Without Borders (RSF) names it on that cou
 - **Heights are exaggerated, and the panel always says by how much.** At true scale the continent looks flat.
 - **Coastal tiles below zero are drawn at sea level.** 135 of them average in the sea floor, down to −1,923 m. Inland tiles below the sea keep their depth. The stored figures are unchanged and the tile panel still shows them.
 - **Nothing is drawn underground.** No source in the atlas gives depth or rock layers, so the cut faces are plain.
+
+# Newer mineral data · 24 December 2026
+
+- **The map shows the USGS compilation for Africa (2021) instead of the 2005 list.** It holds 936 deposits carried over from 2005 and 254 critical-mineral deposits from 2017. `data/points.json` keeps the 2005 list, because tile scores, city facts and the country count of "Major mineral deposits" were built from it. Rebuild those together or not at all.
+- **Deposits, mines and exploration sites stay apart**, with their own marks, and only deposits show at first. A company looking for a metal is weaker evidence than a known deposit.
+- **"Rare metals" was widened** to include beryllium, caesium, gallium, germanium, hafnium, indium, selenium and tellurium, which the newer lists cover. The grouping is the atlas's own.
+- **Capacities are copied, never added up.** The source repeats one figure for every site that shares it. "Assumed active" is the source's own wording and is shown.
+- **The guide has a tool, `find_minerals`,** that returns the publisher and the year of each record.

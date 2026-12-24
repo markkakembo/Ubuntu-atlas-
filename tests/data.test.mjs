@@ -25,6 +25,15 @@ test('detects ISO drift', () => {
   data.flags.pop()
   expect(() => validate(data)).toThrow('Flag ISO mismatch')
 })
+test('rejects a mineral site with a missing country or an invented negative capacity', () => {
+  const data = load()
+  data.minerals.deposits[0].iso = 'XXX'
+  expect(() => validate(data)).toThrow('Mineral site')
+  const mine = load()
+  mine.minerals.mines[0].output[0][2] = -999
+  expect(() => validate(mine)).toThrow('Mine capacity')
+})
+
 test('rejects a news country with neither outlets nor a stated gap', () => {
   const data = load()
   data.news.countries.TZA.gap = ''

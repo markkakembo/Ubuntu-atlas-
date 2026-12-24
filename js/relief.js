@@ -253,6 +253,7 @@ function setupViews() {
   $("#v3dBtn").onclick = () => setRelief(!relief);
   $("#minBtn").onclick = () => setMinerals(!layersOn.mines);
   const q = new URLSearchParams(location.search), want = q.get("minerals");      // a link can open either one
-  if (want) { readMinerals(); setMinerals(true, want === "rare" ? "g:rare" : MIN_COUNT[want] ? want : "all"); }
+  if (want) { readMinerals(); const kind = q.get("kind"); if (minKinds[kind] != null) for (const k in minKinds) minKinds[k] = k === kind;
+    setMinerals(true, want === "rare" ? "g:rare" : minAll.some(p => p.found.includes(want)) ? want : "all"); }
   if (q.get("view") === "3d") setRelief(true);
 }

@@ -5,20 +5,21 @@ import { test } from 'vitest'
 import { read } from '../scripts/hash-data.mjs'
 
 const { mineralsOf, mineralGroup } = runInNewContext(readFileSync('js/minerals.js', 'utf8') + ';({ mineralsOf, mineralGroup })', {})
-const { mines } = read('data/points.json')
+const data = read('data/minerals.json')
 const names = text => Array.from(mineralsOf(text))
 
-test('reads the USGS commodity lists', () => {
-  assert.deepEqual(names('Columbium (Niobium), REE,'), ['Niobium', 'Rare earths'])
-  assert.deepEqual(names('Gem (ruby, sapphire), Gold'), ['Gem', 'Gold'])
-  assert.deepEqual(names('Cooper, Gold)'), ['Copper', 'Gold'])
+test('one mineral has one name, whatever the source calls it', () => {
+  assert.deepEqual(names('Rare Earth elements (REE)'), ['Rare earths'])
+  assert.deepEqual(names('Tantalum and niobium (columbium)'), ['Tantalum', 'Niobium'])
+  assert.deepEqual(names('Heavy minerals (ilmenite, rutile, zircon)'), ['Heavy mineral sands'])
+  assert.deepEqual([names('Iron Ore'), names('Iron ore'), names('Colbalt')], [['Iron'], ['Iron'], ['Cobalt']])
 })
 
-test('every deposit has a named mineral, and rare earths match the source text', () => {
-  for (const p of mines) assert(names(p.commodity).length && names(p.commodity).every(m => /^[A-Z][A-Za-z ]+$/.test(m)), p.name + ': ' + p.commodity)
-  const count = m => mines.filter(p => names(p.commodity).includes(m)).length
-  assert.equal(count('Rare earths'), mines.filter(p => /\bREE\b/.test(p.commodity)).length)
-  assert.equal(count('Niobium'), mines.filter(p => /Niobium/.test(p.commodity)).length)
+test('every site has a mineral the filter can find', () => {
+  const all = [...data.deposits, ...data.mines, ...data.exploration]
+  for (const p of all) for (const m of p.metals) assert(names(m).length && names(m).every(n => /^[A-Z][a-z -]+$/.test(n)), p.name + ': ' + m)
+  const count = m => all.filter(p => p.metals.flatMap(names).includes(m)).length
+  assert.equal(count('Rare earths'), all.filter(p => p.metals.some(m => /REE/.test(m))).length)
   assert.equal(mineralGroup('Lithium'), 'rare')
   assert.equal(mineralGroup('Limestone'), 'other')
 })
