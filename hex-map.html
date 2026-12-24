@@ -532,7 +532,7 @@ function buildLenses() {
   add({ id: "blocs", group: "Political", name: "Trade blocs (RECs)", cat: i => (META.recs[$("#rec").value] || []).includes(civ(i).iso) ? "#d9a441" : "#33424a", legend: "blocs", src: "African Union; REC treaties" });
   add({ id: "afcfta", group: "Political", name: "AfCFTA status", cat: i => AFCFTA_C[civ(i).afcfta] || NODATA, legend: { cats: AFCFTA_C }, src: "AfCFTA Secretariat deposits (compiled)" });
   add({ id: "governance", group: "Political", name: "Governance (Ibrahim Index)", val: civNum("iiag"), ramp: R.seq, dom: [25, 75], unit: "/100", src: "Mo Ibrahim Foundation IIAG 2022" });
-  const EL = "Elections", ESRC = `IFES ElectionGuide and IPU Parline; V-Dem v16 where they have no result. Checked ${ELECT.checked}`;
+  const EL = "Elections", ESRC = `IFES ElectionGuide and IPU Parline; election commissions and courts or V-Dem v16 where they have no final result. Checked ${ELECT.checked}`;
   add({ id: "el_win", group: EL, name: "Winner's vote share", val: civNum("el_win"), ramp: R.seq, dom: [30, 100], unit: "%", src: ESRC });
   add({ id: "el_margin", group: EL, name: "Winning margin", val: civNum("el_margin"), ramp: R.blue, dom: [0, 100], unit: " pts", src: ESRC });
   add({ id: "el_turnout", group: EL, name: "Voter turnout", val: civNum("el_turnout"), ramp: R.seq, dom: [20, 100], unit: "%", src: ESRC });

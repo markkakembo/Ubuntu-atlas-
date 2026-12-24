@@ -1,7 +1,7 @@
 {
   "data/cities.json": "993e75349c15403b749a1cfc8c7b02bcbde7d97807d4d2a6c0583669b36b717d",
   "data/countries.json": "847f279bf78c4a2e67e50cdf8cb83c10954b0a516ac4ef33bde254073bf778cf",
-  "data/elections.json": "6771d0ee6db0b3a79019513ae67d1b80db9dcd40bb7bf639ac0495d2264e7649",
+  "data/elections.json": "93086cb3d0f2a00d3bb428f50bf0b4382dae3c4b6832691db76659b9f433ae19",
   "data/genomics.json": "566053fc581b13edc02be6dbaea40b40599c78898f163f9eab74f11ab74ab138",
   "data/hexes.json": "1947ea66fd6f9d2c182a9ece8f5236d8234697b47e449bd8f2bc0d6f05296cc8",
   "data/landmarks.json": "6490c6648b095ed50a64f750fb27a9c802e8eff6407b135f334190eb5dc012e8",
@@ -12,7 +12,7 @@
   "data/points.json": "bb4c82f3bfe23f8fb48f99621ab4bee30ca9b381cf953c970fe94e5d1916a686",
   "data/regions.json": "94cf1bd98408c2cc74cc61f858b46457598f3e7c0b6c31a59af6de96856323a2",
   "data/series.json": "d73a30bb889b729d8147ed42b8f7edda110836703575f5bf7490c90b4f39562b",
-  "data/sources.json": "d71349b9beb7da04ae9603157d2890578f58493cc5fa69b28887b38643c2ebf9",
+  "data/sources.json": "c9e6e37f9e28ca2178e1abe5151cd131f6c95cb956efeb091bd4f6ad9540bc05",
   "i18n/am.json": "11cc6a6624bdbcb364ec919565dcc2bd90e717fb3604f9e1629cd72430558b87",
   "i18n/ar.json": "52bea52cf8f9a110c02e64f76e6d6d9ded58e33098dca503e1393cd4cc6241e9",
   "i18n/fr.json": "2591a60b3ff4ac7d4c3e303002e60c31a092dbb99a0d5e1245ad59fafa417c6f",

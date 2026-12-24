@@ -118,13 +118,14 @@ try {
   assert.equal(await page.locator('#legend .caution').count(),1)
   const figures=await page.evaluate(()=>{
     const look=iso=>{ openCountry(iso,'civ'); return document.querySelector('#iBody').textContent }
-    return {kenya:look('KEN'),eritrea:look('ERI'),held:look('CIV'),runoff:look('LBR'),tool:TOOLS[0].run({country:'Kenya',indicators:['el_win']}).figures.el_win}
+    return {kenya:look('KEN'),eritrea:look('ERI'),held:look('COD'),official:look('CIV'),runoff:look('LBR'),tool:TOOLS[0].run({country:'Kenya',indicators:['el_win']}).figures.el_win}
   })
   const kenya=read('data/elections.json').countries.KEN.president
   assert(figures.kenya.includes(kenya.names[0]) && figures.kenya.includes(kenya.votes[0].toLocaleString('en')))
   assert(figures.eritrea.includes('No direct national election'))
   assert(figures.runoff.includes('first round'))
   assert(figures.held.includes('Held back for review'))
+  assert(figures.official.includes('Conseil constitutionnel') && !figures.official.includes('Held back'))
   assert.equal(figures.tool.year,+kenya.date.slice(0,4))
   assert.equal(figures.tool.value,+kenya.first[0].toPrecision(5))
   await page.evaluate(()=>{ clearFocus(); openCountry('KEN','civ') })
