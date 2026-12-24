@@ -102,26 +102,38 @@ const nationalAsk = (() => {
 
   function lookup(text, previous) {
     const query = resolve(text, CIVS, previous);
-    if (!query) return { html: render(null), context: null };
+    if (!query) return { html: "Choose one listed indicator and one or two AU countries. For Congo, specify COD or COG. City, regional and forecast questions are outside this lookup.", context: null, citation: null };
     const rows = query.countries.map(c => nationalFigure(c, query.key));
     const context = rows.length === 1 && query.year === null && rows[0].source
       ? { iso: rows[0].iso, key: query.key } : null;
-    return { html: render(query, rows), context };
-  }
-
-  function render(query, rows) {
-    if (!query) return "Choose one listed indicator and one or two AU countries. For Congo, specify COD or COG. City, regional and forecast questions are outside this lookup.";
     const { key, year } = query;
-    const mixed = year === null && new Set(rows.filter(r => r.value !== null).map(r => r.year)).size > 1;
-    return rows.map(r => {
-      const name = esc(r.country);
-      if (r.value === null || (year !== null && r.year !== year))
-        return `<p><b>${name}</b> · No ${esc(terms[key].split("|")[0])} observation in this national snapshot${year === null ? "" : " for " + year}.</p>`;
-      if (!r.source) return `<p><b>${name}</b> · Source or year unavailable. No figure shown.</p>`;
+    const evidence = [], years = new Set();
+    const paragraphs = rows.map(r => {
+      const missing = r.value === null || (year !== null && r.year !== year);
+      if (missing || !r.source) {
+        const reason = missing
+          ? `No ${terms[key].split("|")[0]} observation in this national snapshot${year === null ? "" : " for " + year}.`
+          : "Source or year unavailable. No figure shown.";
+        evidence.push(r.country + " · " + reason);
+        return `<p><b>${esc(r.country)}</b> · ${esc(reason)}</p>`;
+      }
+      years.add(r.year);
       const { measure, unit, url, code, publisher } = r.source;
-      const warning = r.status === "update under review" ? "<br><strong>Revision under review. This is the earlier Atlas value.</strong>" : "";
-      return `<p><b>${name} · ${r.year}</b><br>${esc(measure)}<br><b>${r.value.toLocaleString("en-US", { maximumSignificantDigits: 5 })} ${esc(unit)}</b>${warning}<br><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(publisher)} · ${esc(code)}</a></p>`;
-    }).join("") + (mixed ? "<p>Different observation years. Compare with care.</p>" : "");
+      const title = r.country + " · " + r.year;
+      const value = r.value.toLocaleString("en-US", { maximumSignificantDigits: 5 }) + " " + unit;
+      const source = publisher + " · " + code;
+      const warning = r.status === "update under review" ? "Revision under review. This is the earlier Atlas value." : "";
+      evidence.push([title, measure, value, warning, source, url].filter(Boolean).join("\n"));
+      return `<p><b>${esc(title)}</b><br>${esc(measure)}<br><b>${esc(value)}</b>${warning ? "<br><strong>" + warning + "</strong>" : ""}<br><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(source)}</a></p>`;
+    });
+    if (years.size > 1) {
+      const caution = "Different observation years. Compare with care.";
+      paragraphs.push("<p>" + caution + "</p>");
+      evidence.push(caution);
+    }
+    const citation = years.size ? ["Ubuntu Atlas · National snapshot", ...evidence,
+      "Publisher records may have changed since this snapshot."].join("\n\n") : null;
+    return { html: paragraphs.join(""), context, citation };
   }
   return { labels, parse, lookup, answer: text => lookup(text).html };
 })();

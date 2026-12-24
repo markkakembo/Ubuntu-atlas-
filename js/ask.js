@@ -203,6 +203,31 @@ const ASK_ERR = { not_granted: "Claude was not allowed for this page, so chat is
 const askErr = e => ASK_ERR[e?.code] || "The answer was interrupted. Try again.";
 
 let localContext = null;
+function citationButton(answer, text) {
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "btn";
+  copy.textContent = "Copy citation";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+      setTimeout(() => { copy.textContent = "Copy citation"; }, 2000);
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Citation to copy manually");
+      manual.rows = 5;
+      manual.style.width = "100%";
+      manual.style.boxSizing = "border-box";
+      manual.value = text;
+      copy.replaceWith(manual);
+      manual.focus();
+      manual.select();
+    }
+  };
+  answer.append(copy, " ");
+}
 function nationalIntro() {
   $("#askSub").textContent = "National snapshots · English · Runs on this device";
   $("#askText").placeholder = "Life expectancy in Uganda";
@@ -265,6 +290,7 @@ async function ask(q) {
       picker.append(compare);
       answer.append(picker);
     }
+    if (result.citation) citationButton(answer, result.citation);
     const again = document.createElement("button");
     again.type = "button";
     again.className = "btn";
@@ -272,7 +298,7 @@ async function ask(q) {
     again.onclick = () => { localContext = null; $("#askText").placeholder = "Life expectancy in Uganda"; log.scrollTop = 0; log.querySelector("select").focus(); };
     answer.append(again);
     answer.scrollIntoView({ block: "nearest" });
-    $("#askText").placeholder = localContext ? "Try “And Ghana?” or “And inflation?”" : "Life expectancy in Uganda";
+    $("#askText").placeholder = localContext ? "Try “And Ghana?”" : "Life expectancy in Uganda";
     $("#askText").value = "";
     $("#askText").style.height = "";
     return;

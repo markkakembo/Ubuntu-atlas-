@@ -44,3 +44,32 @@ test('new standalone queries override previous context and comparisons retain in
   expect(html).toMatch(/Uganda.*Kenya/)
   expect(lookup('GDP in Kenya and UGA').html).toMatch(/Kenya.*Uganda/)
 })
+
+test('citations retain the publisher query, revision status and scope',()=>{
+  const held = lookup('GDP in CAF')
+  expect(held.citation).toContain('Revision under review')
+  expect(held.citation).toContain('country/CAF/indicator/NY.GDP.MKTP.CD?date=')
+  const who = lookup('Doctors per 10,000 people in Kenya')
+  expect(who.citation).toContain('World Health Organization')
+  expect(who.citation).toContain('HWF_0001')
+  for(const question of ['GDP in Uganda in 1901','GDP in Kampala','GDP in France'])
+    expect(lookup(question).citation).toBeNull()
+})
+test('all menu citations agree with the answer, including suppressed records',()=>{
+  let sourced = 0
+  for (const c of CIVS) for(const [,label] of labels){
+    const {html,citation} = lookup(label+' in '+c.iso)
+    const url = html.match(/href="([^"]+)"/)?.[1]
+    if (!url) { expect(citation).toBeNull(); continue }
+    sourced++
+    expect(citation).toContain(url)
+    for (const part of html.replace(/<[^>]+>/g,'\n').split('\n').filter(Boolean))
+      expect(citation).toContain(part)
+  }
+  expect(sourced).toBeGreaterThan(0)
+})
+test('different years are visible in both the comparison and its citation',()=>{
+  const pair = CIVS.map(c=>lookup('Doctors per 10000 people in Kenya and '+c.iso)).find(r=>r.html.includes('Different observation years'))
+  expect(pair.citation).toContain('Different observation years')
+  expect(pair.citation.match(/https:/g)).toHaveLength(2)
+})
