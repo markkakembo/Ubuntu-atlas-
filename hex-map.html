@@ -1166,6 +1166,7 @@ function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.a
 function renderLegend() {
   const L = curLens, D0 = lensDomain(L);
   $("#lgTitle").textContent = L.name;
+  paintPictures();
   $("#lgSrc").innerHTML = t("Data:") + " " + gl(esc(L.src));
   let bar = "", h = L.desc ? `<div class="lgdesc">${gl(esc(L.desc))}</div>` : "";
   const cats = c => { bar = `<div class="strip">${Object.values(c).map(v => `<i style="background:${v}"></i>`).join("")}</div>`;
@@ -1187,7 +1188,6 @@ function renderLegend() {
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
   renderMinerals();
-  paintPictures();
 }
 function renderLayers() {
   const groups = {
