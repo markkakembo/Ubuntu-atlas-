@@ -38,3 +38,11 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **The freeze covers what the guide is told, its tools, its data and the runner, but not the rest of the page's code.** Other changes to the page can then merge without a new freeze. One run still refuses to continue on different page code.
 - **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
 - **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
+
+# Rail, sea and air routes · 2026-12-24
+
+- **Three switches on the full map, off by default**, instead of a "Show me" map: routes are lines that belong on top of any map. `data/routes.json` loads after the map is ready, so a failure there does not stop the map.
+- **"In use" needs more than volunteer mapping.** Railway status comes from the African Transport Systems Database. A line that only OpenStreetMap shows as running is "not confirmed", because it also maps Libyan lines with no known service. This leaves some lines that have really opened, such as Tanzania's new Dar es Salaam railway, as "not confirmed". A second open source for openings would change this.
+- **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
+- **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
+- The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.

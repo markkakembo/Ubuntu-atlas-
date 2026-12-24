@@ -53,3 +53,12 @@ Reworked the scoring, accounting and reports in `bench/` before any model was as
 - Added: unit and citation checks, a frozen setup, a record of every request, a 12-question pilot with a cost estimate, a report with ranked failures, and a review file with 24 successes drawn by seed.
 - Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
 - Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
+
+# Rail, sea and air routes · 2026-12-24
+
+Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.
+
+- Four Eurostat figures were fetched again one at a time and matched: Paris CDG to Algiers 2024 (1,346,914 seats), Lisbon to Luanda 2024 (644,266), Istanbul to Cairo 2024 (874,957) and Rome to Tripoli 2010 (292,410).
+- Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
+- The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
+- Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.
