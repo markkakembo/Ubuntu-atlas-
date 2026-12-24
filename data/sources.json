@@ -545,5 +545,18 @@
   "n_records": 1318,
   "notes": "World Development Indicators, updated 2026-11-11. Missing observations omitted.",
   "sha256": "974a8e883f65b8b4d2def1922fbf8d146c7ef5dbc91be197e4125b30db360e02"
+ },
+ {
+  "id": "rsf",
+  "name": "World Press Freedom Index 2026: country pages and ranks",
+  "publisher": "Reporters Without Borders (RSF)",
+  "kind": "international",
+  "url": "https://rsf.org/en/index",
+  "used_for": "News sources in each country",
+  "license": "All rights reserved; outlet names and ranks cited with a link",
+  "retrieved": "2026-12-24",
+  "n_records": 157,
+  "sha256": "b72d7294b6e2f1efabc091d2b8aa6961dc0c01d0b11f04e2c8fb9bf190744415",
+  "notes": "Outlets RSF names on each country page. Being named is not an endorsement. Websites were opened and checked on 2026-12-24."
  }
 ]

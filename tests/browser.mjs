@@ -111,6 +111,26 @@ try {
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
   note('Four Start here links open their layers')
+  const news=read('data/news.json').countries
+  const shown=await page.evaluate(()=>{
+    const text=()=>document.querySelector('#iBody .news').textContent
+    const links=()=>[...document.querySelectorAll('#iBody .news li a')].map(a=>a.href)
+    openCountry('BEN','civ'); const country=text(), sites=links()
+    openCountry('TZA','civ'); const gap=text()
+    select(CITIES.find(c=>c.iso==='GHA').h); const city=text()
+    select([...HEX.c].findIndex((c,i)=>CIVS[c].iso==='COD'&&!cityByHex.get(i)),'hex'); const tile=text()
+    return {country,sites,gap,city,tile}
+  })
+  for (const o of news.BEN.outlets) assert(shown.country.includes(o.name))
+  assert.deepEqual(shown.sites,news.BEN.outlets.flatMap(o=>o.site?[o.site]:[]))
+  assert(shown.country.includes('state-controlled'))
+  assert(shown.gap.includes(news.TZA.gap))
+  assert(shown.city.includes('Myjoyonline'))
+  assert(shown.tile.includes('Radio Okapi') && shown.tile.includes('run by the UN'))
+  await page.locator('#iBody .news').scrollIntoViewIfNeeded()
+  await page.screenshot({path:'test-results/news.png'})
+  await page.evaluate(()=>closePanels())
+  note('News sources on tiles, cities and countries passed')
   await page.click('#openAsk')
   assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
   assert((await page.textContent('#askLog')).includes('claude.ai'))

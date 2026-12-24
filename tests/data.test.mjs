@@ -25,6 +25,16 @@ test('detects ISO drift', () => {
   data.flags.pop()
   expect(() => validate(data)).toThrow('Flag ISO mismatch')
 })
+test('rejects a news country with neither outlets nor a stated gap', () => {
+  const data = load()
+  data.news.countries.TZA.gap = ''
+  expect(() => validate(data)).toThrow('News outlets or a stated gap TZA')
+})
+test('rejects a news link that is not https', () => {
+  const data = load()
+  data.news.countries.BEN.outlets[0].site = 'javascript:alert(1)'
+  expect(() => validate(data)).toThrow('News website BEN')
+})
 test('preserves array order and values, ignores object key order', () => {
   expect(canonical({z:[1,2],a:false})).toBe(canonical({a:false,z:[1,2]}))
   expect(canonical([1,2])).not.toBe(canonical([2,1]))
