@@ -93,6 +93,8 @@ describe('scoring one answer', () => {
   test('grounding allows rounding and a fall stated as a positive number', () => {
     expect(ungrounded('It shrank by 2.3%.', [{ v: -2.31 }])).toEqual([])
     expect(ungrounded('It is 9%.', [{ v: 4 }])).toHaveLength(1)
+    // digits in a link or unit are not figures the guide was given
+    expect(ungrounded('It is 1,000.', [{ value: 4, source: { unit: 'per 1,000 live births', url: 'https://example.org/1000' } }])).toHaveLength(1)
   })
   test('abstention wording', () => {
     for (const s of ['Ubuntu Atlas doesn’t hold that.', 'There is no such country in the atlas.', 'No GDP figure is available.', 'It only covers Africa.']) expect(abstains(s), s).toBe(true)
@@ -139,8 +141,13 @@ describe('units', () => {
 })
 
 test('citations are supported, unsupported, another publisher or none', () => {
-  const cite = (text, out = tool) => scoreRow(row(text, out), q, known).citation
-  expect(cite('55.3% in 2024 (World Bank)', { ...tool, source: 'World Bank' })).toBe('supported')
+  const asked = { ...q, key: 'elec_access', iso: 'UGA' }, cite = (text, out = tool) => scoreRow(row(text, out), asked, known).citation
+  const record = (iso, publisher) => ({ iso, value: 55.3, year: 2024, source: publisher && { publisher } })
+  expect(cite('55.3% in 2024 (World Bank)', { figures: { elec_access: record('UGA', 'World Bank') } })).toBe('supported')
+  expect(cite('55.3% in 2024 (World Bank)', { indicator: 'elec_access', rows: [['Uganda', 55.3, 2024, record('UGA', 'World Bank')]] })).toBe('supported')
+  // named, but only on another country's or another measure's record
+  expect(cite('55.3% in 2024 (World Bank)', { figures: { elec_access: record('KEN', 'World Bank') } })).toBe('unsupported')
+  expect(cite('55.3% in 2024 (World Bank)', { figures: { elec_access: record('UGA', null), internet: record('UGA', 'World Bank') } })).toBe('unsupported')
   expect(cite('55.3% in 2024 (World Bank)')).toBe('unsupported')
   expect(cite('55.3% in 2024 (UNICEF)')).toBe('other_publisher')
   expect(cite('55.3% in 2024. The atlas gives no source.')).toBe('none')

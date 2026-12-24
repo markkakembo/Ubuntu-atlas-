@@ -111,3 +111,9 @@ Use the existing national record reader in Ask when neither a sampler nor a serv
 - **Tornadoes come from Wikipedia**, because no list that covers the continent may be reused. The Tornado Archive holds more for South Africa but its data states no licence. Entries whose town has no position are listed, not placed.
 - **Cyclones start in 1980** and count only storms whose centre crossed a tile. Earlier tracks depend on ships and would make old decades look calm.
 - **The guide is told the same as before.** The new layers are left out of its instructions (`quiet` in `js/climate.js`) until the first benchmark run is recorded. The new data files change the frozen data hash, so `node bench/run.mjs freeze` is needed after merging.
+
+# Benchmark frozen again · 24 December 2026
+
+- **Frozen for the weather and hazard files.** Only the data hash changed. The guide's instructions, tools and tool code are the same, and so are the questions and answers.
+- **Two scoring rules were corrected before any model was asked.** National records now carry a source block. Digits in its links and units no longer count as figures the guide was given, and a publisher counts as supported only when it is on the record for the country and measure asked about.
+- **No weather or hazard questions yet.** The guide is not told about those layers until the first run is recorded.

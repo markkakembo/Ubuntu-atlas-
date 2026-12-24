@@ -136,3 +136,7 @@ Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json
 - Wind speed is about 1 m/s higher than WorldClim on average, with a correlation of 0.74. The sources disagree here, so read wind as a pattern rather than an exact speed.
 - WorldClim was used only to check. Its terms do not allow redistribution, so none of its figures are in the repo.
 - Unverified: wind direction against a second source, each tornado against its original report, a physical phone and Safari.
+
+# Benchmark frozen again · 2026-12-24
+
+Re-froze `bench/freeze.json` after the weather and hazard files. Only `data_sha256` changed. Corrected how the scorer reads source records. A scripted answer built from each of the 100 numeric questions' own records scored a supported publisher and no invented figure on all 100. The repeated data check gave the same 1,658 of 1,668. Build, 128 unit tests and 8 agent tests passed. No model was called, and the guide is still unscored.
