@@ -13,17 +13,20 @@
     "test:agents": "python3 agents/test_update.py",
     "build": "npm run validate && node scripts/build.mjs",
     "checks": "node scripts/checks.mjs",
+    "guide:prompt": "node tests/browser.mjs --update-guide",
     "test:browser": "node tests/browser.mjs",
     "bench:reference": "python3 scripts/data/bench_reference.py",
     "bench:data": "node bench/run.mjs data",
     "bench": "node bench/run.mjs ask"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.25.0",
     "@sparticuz/chromium": "158.0.1",
     "lighthouse": "13.8.0",
     "playwright": "1.66.0",
     "vitest": "5.1.2",
     "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
   }
 }

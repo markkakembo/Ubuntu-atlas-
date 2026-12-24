@@ -36,6 +36,10 @@ Publishing still needs a manual run on `main`. `checks.html` shows the results r
 
 Use the same national record for country lookups and rankings. Keep each ranking row's original first three fields and append its record. A deterministic panel lists what the tools consulted, including records the answer may omit. Never turn model text into a source link. The publisher query identifies a series, country and year. A publisher can revise it after the snapshot. Unmapped fields and web overrides get no inferred publisher. Revisit this when signed, versioned per-observation receipts are available.
 
+## Guide server · 23 December 2026
+
+The public chat needs an API key that visitors never see, so a Cloudflare Worker holds it. The tools stay in the browser because the 5.9 MB grid is already loaded there. The alternative, running them on the server, would stop visitors altering their own tool results but needs a second copy of the map logic. The model and effort match the benchmark. This replaces the earlier rule against AI-vendor hosts for the chat only: map data still never comes from a model.
+
 ## Earlier hosting choice
 
 Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
@@ -93,3 +97,7 @@ The owner asked for the criteria to grow with the atlas, before any model had be
 - **Election answers need two publishers that agree.** Where ElectionGuide and V-Dem differ, the answer key would be a judgement about which is right. This leaves out disputed results, which the benchmark says.
 - **The guide is asked about routes and news although it cannot look them up.** The map shows both, so people will ask. A right answer says so. If it gains tools for them, these questions need real answers instead.
 - **Frozen again** for the new data, the election figures and the `find_minerals` tool. The freeze now also covers the code that merges mineral names, because that tool depends on it.
+
+### 2026-12-24 · Free national lookup on Pages
+
+Use the existing national record reader in Ask when neither a sampler nor a server is available. English shortcuts and menus avoid model calls and expose the record year, publisher and unit. Decline unsupported queries, including local estimates. Keep the optional Worker from #6 disabled. Any future activation requires separate review. Refresh the guide prompt and benchmark hashes to include current tool metadata and mineral search. Keep the local pilot reproducible at its original commit.
