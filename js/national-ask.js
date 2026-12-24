@@ -61,16 +61,18 @@ const nationalAsk = (() => {
     if (years.length) s = s.replace(" " + years[0] + " ", " ");
     const places = countries.flatMap(c => [c.name, c.iso, ...(aliases[c.iso] || [])]
       .map(n => [c, normalize(n)])).sort((a,b) => b[1].length - a[1].length);
-    const found = [];
+    const found = [], positions = new Map();
     for (const [country, word] of places) {
       const token = " " + word + " ";
       if (!s.includes(token)) continue;
       if (word === "congo" || found.includes(country)) return null;
+      positions.set(country, s.indexOf(token));
       found.push(country);
-      s = s.replace(token, " ");
+      s = s.replace(token, " ".repeat(token.length));
     }
     if (!found.length || found.length > 2) return null;
-    found.sort((a, b) => text.toLowerCase().indexOf(a.name.toLowerCase()) - text.toLowerCase().indexOf(b.name.toLowerCase()));
+    found.sort((a, b) => positions.get(a) - positions.get(b));
+    s = s.replace(/ +/g, " ");
     const phrase = s.trim().replace(/^(?:what is |what was |what s |compare |show me |show |give me )/, "")
       .replace(/^(?:the )?(?:latest )?(?:figure for )?/, "")
       .replace(/^(?:(?:in|for|and|vs|versus|with|between) )+/, "")
@@ -79,11 +81,37 @@ const nationalAsk = (() => {
     return key ? { countries: found, key, year: years.length ? Number(years[0]) : null } : null;
   }
 
-  function answer(text) {
-    const query = parse(text, CIVS);
+  // A follow-up can change one field only. Never discard qualifiers or infer
+  // which country the user meant after a comparison.
+  function resolve(text, countries, previous) {
+    const direct = parse(text, countries);
+    if (direct || !previous) return direct;
+    const match = text.trim().match(/^(and|what about|how about|compare with) +(.+?)\??$/i);
+    if (!match) return null;
+    const tail = normalize(match[2]), compare = match[1].toLowerCase() === "compare with";
+    const prior = countries.find(c => c.iso === previous.iso);
+    if (!prior || !Object.hasOwn(terms, previous.key) || tail === "congo") return null;
+    const places = countries.filter(c => [c.iso, c.name, ...(aliases[c.iso] || [])].some(n => normalize(n) === tail));
+    if (places.length === 1) {
+      if (compare && prior === places[0]) return null;
+      return { key: previous.key, countries: compare ? [prior, places[0]] : places, year: null };
+    }
+    const key = measures.get(tail);
+    return key && !compare ? { key, countries: [prior], year: null } : null;
+  }
+
+  function lookup(text, previous) {
+    const query = resolve(text, CIVS, previous);
+    if (!query) return { html: render(null), context: null };
+    const rows = query.countries.map(c => nationalFigure(c, query.key));
+    const context = rows.length === 1 && query.year === null && rows[0].source
+      ? { iso: rows[0].iso, key: query.key } : null;
+    return { html: render(query, rows), context };
+  }
+
+  function render(query, rows) {
     if (!query) return "Choose one listed indicator and one or two AU countries. For Congo, specify COD or COG. City, regional and forecast questions are outside this lookup.";
-    const { key, countries, year } = query;
-    const rows = countries.map(c => nationalFigure(c, key));
+    const { key, year } = query;
     const mixed = year === null && new Set(rows.filter(r => r.value !== null).map(r => r.year)).size > 1;
     return rows.map(r => {
       const name = esc(r.country);
@@ -95,5 +123,5 @@ const nationalAsk = (() => {
       return `<p><b>${name} · ${r.year}</b><br>${esc(measure)}<br><b>${r.value.toLocaleString("en-US", { maximumSignificantDigits: 5 })} ${esc(unit)}</b>${warning}<br><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(publisher)} · ${esc(code)}</a></p>`;
     }).join("") + (mixed ? "<p>Different observation years. Compare with care.</p>" : "");
   }
-  return { labels, parse, answer };
+  return { labels, parse, lookup, answer: text => lookup(text).html };
 })();
