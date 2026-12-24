@@ -28,7 +28,7 @@ To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its
 
 ## AI guide benchmark
 
-[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank and WHO. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank, WHO, USGS and three election sources. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
 
 ## Delivery
 

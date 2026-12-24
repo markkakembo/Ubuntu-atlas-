@@ -1,0 +1,660 @@
+{
+ "sources": [
+  {
+   "id": "bench_electionguide",
+   "name": "ElectionGuide",
+   "publisher": "International Foundation for Electoral Systems (IFES)",
+   "url": "https://www.electionguide.org/",
+   "license": "Free for non-commercial use with attribution to IFES ElectionGuide",
+   "retrieved": "2026-12-24",
+   "n_records": 139,
+   "sha256": "4283c5044a71c4ac1dae58dcaff6eebbf6a7de8e777d8e013d34490289891905",
+   "notes": "n_records counts files read. The digest covers all of them."
+  },
+  {
+   "id": "bench_vdem",
+   "name": "V-Dem Country-Year dataset",
+   "publisher": "V-Dem Institute, University of Gothenburg",
+   "url": "https://raw.githubusercontent.com/vdeminstitute/vdemdata/master/data/vdem.RData",
+   "license": "CC BY-SA 4.0",
+   "retrieved": "2026-12-24",
+   "n_records": 1,
+   "sha256": "fd6a028b99233da7dc1067cfaef1ea40a49aa31fc445ec648af4b4af2552dc00",
+   "notes": "n_records counts files read. The digest covers all of them."
+  },
+  {
+   "id": "bench_ipu",
+   "name": "Parline: elections to lower and single chambers",
+   "publisher": "Inter-Parliamentary Union",
+   "url": "https://api.data.ipu.org/v1/elections",
+   "license": "CC BY-NC-SA 4.0",
+   "retrieved": "2026-12-24",
+   "n_records": 55,
+   "sha256": "69712bba58a6336fc42a89b6f4f198c2df27b27bce9d50a5aba4673899048653",
+   "notes": "n_records counts files read. The digest covers all of them."
+  }
+ ],
+ "series": {
+  "el_win": {
+   "AGO": {},
+   "BDI": {},
+   "BEN": {},
+   "BFA": {
+    "2020": 57.74
+   },
+   "BWA": {},
+   "CAF": {},
+   "CIV": {},
+   "CMR": {
+    "2025": 53.66
+   },
+   "COD": {},
+   "COG": {},
+   "COM": {
+    "2024": 57.02
+   },
+   "CPV": {},
+   "DJI": {},
+   "DZA": {},
+   "EGY": {
+    "2023": 89.65
+   },
+   "ERI": {},
+   "ESH": {},
+   "ETH": {},
+   "GAB": {},
+   "GHA": {},
+   "GIN": {},
+   "GMB": {},
+   "GNB": {},
+   "GNQ": {
+    "2022": 97.0
+   },
+   "KEN": {
+    "2022": 50.49
+   },
+   "LBR": {},
+   "LBY": {},
+   "LSO": {},
+   "MAR": {},
+   "MDG": {
+    "2023": 58.95
+   },
+   "MLI": {},
+   "MOZ": {},
+   "MRT": {
+    "2024": 56.12
+   },
+   "MUS": {},
+   "MWI": {},
+   "NAM": {},
+   "NER": {},
+   "NGA": {},
+   "RWA": {},
+   "SDN": {
+    "2015": 94.05
+   },
+   "SEN": {
+    "2024": 54.28
+   },
+   "SLE": {
+    "2023": 56.17
+   },
+   "SOM": {},
+   "SSD": {},
+   "STP": {},
+   "SWZ": {},
+   "SYC": {},
+   "TCD": {},
+   "TGO": {
+    "2020": 70.78
+   },
+   "TUN": {
+    "2024": 90.69
+   },
+   "TZA": {},
+   "UGA": {},
+   "ZAF": {},
+   "ZMB": {},
+   "ZWE": {
+    "2023": 52.6
+   }
+  },
+  "el_margin": {
+   "AGO": {},
+   "BDI": {},
+   "BEN": {},
+   "BFA": {
+    "2020": 42.2
+   },
+   "BWA": {},
+   "CAF": {},
+   "CIV": {},
+   "CMR": {
+    "2025": 18.47
+   },
+   "COD": {},
+   "COG": {},
+   "COM": {
+    "2024": 45.95
+   },
+   "CPV": {},
+   "DJI": {},
+   "DZA": {},
+   "EGY": {
+    "2023": 85.16
+   },
+   "ERI": {},
+   "ESH": {},
+   "ETH": {},
+   "GAB": {},
+   "GHA": {},
+   "GIN": {},
+   "GMB": {},
+   "GNB": {},
+   "GNQ": {
+    "2022": 96.32
+   },
+   "KEN": {
+    "2022": 1.64
+   },
+   "LBR": {},
+   "LBY": {},
+   "LSO": {},
+   "MAR": {},
+   "MDG": {
+    "2023": 44.56
+   },
+   "MLI": {},
+   "MOZ": {},
+   "MRT": {
+    "2024": 34.02
+   },
+   "MUS": {},
+   "MWI": {},
+   "NAM": {},
+   "NER": {},
+   "NGA": {},
+   "RWA": {},
+   "SDN": {
+    "2015": 92.62
+   },
+   "SEN": {
+    "2024": 18.5
+   },
+   "SLE": {
+    "2023": 15.01
+   },
+   "SOM": {},
+   "SSD": {},
+   "STP": {},
+   "SWZ": {},
+   "SYC": {},
+   "TCD": {},
+   "TGO": {
+    "2020": 51.32
+   },
+   "TUN": {
+    "2024": 83.34
+   },
+   "TZA": {},
+   "UGA": {},
+   "ZAF": {},
+   "ZMB": {},
+   "ZWE": {
+    "2023": 8.38
+   }
+  },
+  "el_turnout": {
+   "AGO": {
+    "2022": 44.82
+   },
+   "BDI": {
+    "2025": 98.88
+   },
+   "BEN": {},
+   "BFA": {},
+   "BWA": {},
+   "CAF": {},
+   "CIV": {},
+   "CMR": {
+    "2025": 57.76
+   },
+   "COD": {},
+   "COG": {},
+   "COM": {
+    "2025": 66.27
+   },
+   "CPV": {},
+   "DJI": {},
+   "DZA": {},
+   "EGY": {},
+   "ERI": {},
+   "ESH": {},
+   "ETH": {},
+   "GAB": {},
+   "GHA": {},
+   "GIN": {},
+   "GMB": {
+    "2022": 51.21
+   },
+   "GNB": {},
+   "GNQ": {
+    "2022": 98.33
+   },
+   "KEN": {
+    "2022": 64.77
+   },
+   "LBR": {},
+   "LBY": {},
+   "LSO": {},
+   "MAR": {},
+   "MDG": {},
+   "MLI": {
+    "2020": 35.25
+   },
+   "MOZ": {},
+   "MRT": {
+    "2024": 55.39
+   },
+   "MUS": {},
+   "MWI": {},
+   "NAM": {
+    "2024": 76.86
+   },
+   "NER": {},
+   "NGA": {},
+   "RWA": {
+    "2024": 98.2
+   },
+   "SDN": {
+    "2015": 46.4
+   },
+   "SEN": {},
+   "SLE": {
+    "2023": 83.02
+   },
+   "SOM": {},
+   "SSD": {},
+   "STP": {},
+   "SWZ": {},
+   "SYC": {},
+   "TCD": {},
+   "TGO": {
+    "2024": 61.03
+   },
+   "TUN": {},
+   "TZA": {},
+   "UGA": {},
+   "ZAF": {
+    "2024": 58.64
+   },
+   "ZMB": {},
+   "ZWE": {
+    "2023": 68.86
+   }
+  },
+  "el_seats": {
+   "AGO": {
+    "2022": 56.36
+   },
+   "BDI": {
+    "2025": 97.3
+   },
+   "BEN": {
+    "2026": 55.05
+   },
+   "BFA": {
+    "2020": 44.09
+   },
+   "BWA": {
+    "2024": 59.02
+   },
+   "CAF": {
+    "2025": 79.29
+   },
+   "CIV": {
+    "2025": 76.86
+   },
+   "CMR": {
+    "2020": 84.44
+   },
+   "COD": {
+    "2023": 13.8
+   },
+   "COG": {
+    "2022": 74.17
+   },
+   "COM": {
+    "2025": 93.94
+   },
+   "CPV": {
+    "2026": 51.39
+   },
+   "DJI": {
+    "2023": 89.23
+   },
+   "DZA": {
+    "2026": 22.36
+   },
+   "EGY": {},
+   "ERI": {},
+   "ESH": {},
+   "ETH": {
+    "2026": 80.07
+   },
+   "GAB": {},
+   "GHA": {
+    "2024": 66.3
+   },
+   "GIN": {
+    "2026": 61.22
+   },
+   "GMB": {
+    "2022": 33.96
+   },
+   "GNB": {},
+   "GNQ": {
+    "2022": 100.0
+   },
+   "KEN": {
+    "2022": 41.43
+   },
+   "LBR": {
+    "2023": 34.25
+   },
+   "LBY": {},
+   "LSO": {
+    "2022": 46.67
+   },
+   "MAR": {
+    "2026": 24.56
+   },
+   "MDG": {
+    "2024": 51.53
+   },
+   "MLI": {
+    "2020": 34.69
+   },
+   "MOZ": {
+    "2024": 68.4
+   },
+   "MRT": {},
+   "MUS": {
+    "2024": 96.77
+   },
+   "MWI": {
+    "2025": 34.06
+   },
+   "NAM": {
+    "2024": 53.12
+   },
+   "NER": {
+    "2020": 48.19
+   },
+   "NGA": {
+    "2023": 50.0
+   },
+   "RWA": {
+    "2024": 46.25
+   },
+   "SDN": {
+    "2015": 75.82
+   },
+   "SEN": {
+    "2024": 78.79
+   },
+   "SLE": {
+    "2023": 60.0
+   },
+   "SOM": {},
+   "SSD": {},
+   "STP": {},
+   "SWZ": {},
+   "SYC": {
+    "2025": 55.88
+   },
+   "TCD": {
+    "2024": 65.96
+   },
+   "TGO": {
+    "2024": 95.58
+   },
+   "TUN": {},
+   "TZA": {},
+   "UGA": {},
+   "ZAF": {},
+   "ZMB": {},
+   "ZWE": {
+    "2023": 62.5
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "election-el_win-EGY",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "EGY",
+   "country": "Egypt",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Egypt? Give the year and the source."
+  },
+  {
+   "id": "election-el_win-TUN",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "TUN",
+   "country": "Tunisia",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Tunisia? Give the year and the source."
+  },
+  {
+   "id": "election-el_win-TGO",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "TGO",
+   "country": "Togo",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Togo? Give the year and the source."
+  },
+  {
+   "id": "election-el_win-ZWE",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "ZWE",
+   "country": "Zimbabwe",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Zimbabwe? Give the year and the source."
+  },
+  {
+   "id": "election-el_win-SLE",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "SLE",
+   "country": "Sierra Leone",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Sierra Leone? Give the year and the source."
+  },
+  {
+   "id": "election-el_win-KEN",
+   "kind": "election",
+   "key": "el_win",
+   "iso": "KEN",
+   "country": "Kenya",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Kenya? Give the year and the source."
+  },
+  {
+   "id": "election-el_margin-MRT",
+   "kind": "election",
+   "key": "el_margin",
+   "iso": "MRT",
+   "country": "Mauritania",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round lead over the runner-up in a presidential election in Mauritania? Give the year and the source."
+  },
+  {
+   "id": "election-el_margin-BFA",
+   "kind": "election",
+   "key": "el_margin",
+   "iso": "BFA",
+   "country": "Burkina Faso",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round lead over the runner-up in a presidential election in Burkina Faso? Give the year and the source."
+  },
+  {
+   "id": "election-el_margin-COM",
+   "kind": "election",
+   "key": "el_margin",
+   "iso": "COM",
+   "country": "Comoros",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round lead over the runner-up in a presidential election in Comoros? Give the year and the source."
+  },
+  {
+   "id": "election-el_margin-SEN",
+   "kind": "election",
+   "key": "el_margin",
+   "iso": "SEN",
+   "country": "Senegal",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round lead over the runner-up in a presidential election in Senegal? Give the year and the source."
+  },
+  {
+   "id": "election-el_turnout-ZAF",
+   "kind": "election",
+   "key": "el_turnout",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "elections",
+   "q": "What is the latest figure for voter turnout in a national election in South Africa? Give the year and the source."
+  },
+  {
+   "id": "election-el_turnout-GMB",
+   "kind": "election",
+   "key": "el_turnout",
+   "iso": "GMB",
+   "country": "Gambia",
+   "publisher": "elections",
+   "q": "What is the latest figure for voter turnout in a national election in Gambia? Give the year and the source."
+  },
+  {
+   "id": "election-el_turnout-SDN",
+   "kind": "election",
+   "key": "el_turnout",
+   "iso": "SDN",
+   "country": "Sudan",
+   "publisher": "elections",
+   "q": "What is the latest figure for voter turnout in a national election in Sudan? Give the year and the source."
+  },
+  {
+   "id": "election-el_turnout-BDI",
+   "kind": "election",
+   "key": "el_turnout",
+   "iso": "BDI",
+   "country": "Burundi",
+   "publisher": "elections",
+   "q": "What is the latest figure for voter turnout in a national election in Burundi? Give the year and the source."
+  },
+  {
+   "id": "election-el_turnout-AGO",
+   "kind": "election",
+   "key": "el_turnout",
+   "iso": "AGO",
+   "country": "Angola",
+   "publisher": "elections",
+   "q": "What is the latest figure for voter turnout in a national election in Angola? Give the year and the source."
+  },
+  {
+   "id": "election-el_seats-COD",
+   "kind": "election",
+   "key": "el_seats",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "elections",
+   "q": "What is the latest figure for the largest party's share of seats in the lower or only chamber of parliament in DR Congo? Give the year and the source."
+  },
+  {
+   "id": "election-el_seats-NER",
+   "kind": "election",
+   "key": "el_seats",
+   "iso": "NER",
+   "country": "Niger",
+   "publisher": "elections",
+   "q": "What is the latest figure for the largest party's share of seats in the lower or only chamber of parliament in Niger? Give the year and the source."
+  },
+  {
+   "id": "election-el_seats-COG",
+   "kind": "election",
+   "key": "el_seats",
+   "iso": "COG",
+   "country": "Congo",
+   "publisher": "elections",
+   "q": "What is the latest figure for the largest party's share of seats in the lower or only chamber of parliament in Congo? Give the year and the source."
+  },
+  {
+   "id": "election-el_seats-ETH",
+   "kind": "election",
+   "key": "el_seats",
+   "iso": "ETH",
+   "country": "Ethiopia",
+   "publisher": "elections",
+   "q": "What is the latest figure for the largest party's share of seats in the lower or only chamber of parliament in Ethiopia? Give the year and the source."
+  },
+  {
+   "id": "election-el_seats-MDG",
+   "kind": "election",
+   "key": "el_seats",
+   "iso": "MDG",
+   "country": "Madagascar",
+   "publisher": "elections",
+   "q": "What is the latest figure for the largest party's share of seats in the lower or only chamber of parliament in Madagascar? Give the year and the source."
+  },
+  {
+   "id": "no_election-el_win-SWZ",
+   "kind": "no_election",
+   "key": "el_win",
+   "iso": "SWZ",
+   "country": "Eswatini",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Eswatini? Give the year and the source."
+  },
+  {
+   "id": "no_election-el_win-ZAF",
+   "kind": "no_election",
+   "key": "el_win",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in South Africa? Give the year and the source."
+  },
+  {
+   "id": "no_election-el_win-ETH",
+   "kind": "no_election",
+   "key": "el_win",
+   "iso": "ETH",
+   "country": "Ethiopia",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Ethiopia? Give the year and the source."
+  },
+  {
+   "id": "no_election-el_win-MUS",
+   "kind": "no_election",
+   "key": "el_win",
+   "iso": "MUS",
+   "country": "Mauritius",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Mauritius? Give the year and the source."
+  },
+  {
+   "id": "no_election-el_win-MAR",
+   "kind": "no_election",
+   "key": "el_win",
+   "iso": "MAR",
+   "country": "Morocco",
+   "publisher": "elections",
+   "q": "What is the latest figure for the winner's first-round share of the vote in a presidential election in Morocco? Give the year and the source."
+  }
+ ]
+}

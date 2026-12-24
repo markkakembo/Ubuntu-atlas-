@@ -18,3 +18,4 @@
 - Minerals: mines are for 2018 and the newest deposit list is from 2017. No newer open list for the whole continent has been checked.
 - 135 coastal tiles in `data/hexes.json` have elevations below zero because the average includes the sea floor. The tile panel shows them as they are. Correct them where the grid is built, not by hand.
 - Translate the labels of the minerals filter and the 3D view after the baseline. In 3D, routes are drawn but cannot be tapped, and are hidden while the land is cut. Outlines of rivers, lakes, forests and rifts are not drawn; river tiles keep their blue tint.
+- The guide has no tool for routes or news outlets, though the map shows both. The benchmark asks about them and expects the guide to say it cannot look them up. Left alone until the first run is recorded.

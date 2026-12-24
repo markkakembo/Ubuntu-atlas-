@@ -2,7 +2,7 @@ import { test, expect, describe } from 'vitest'
 import { mkdtempSync, appendFileSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
-import { abstains, clustered, cost, figures, matches, planOf, quantile, quantileRange, reconcile, scoreAll, scoreRow, setOf, share, statusOf, summarise, ungrounded, unitCheck, years } from '../bench/score.mjs'
+import { abstains, clustered, cost, figures, matches, planOf, quantile, questionsOf, quantileRange, reconcile, scoreAll, scoreRow, setOf, share, statusOf, summarise, ungrounded, unitCheck, years } from '../bench/score.mjs'
 import { collect, readRows, spending } from '../bench/collect.mjs'
 import { estimate, failureOf, flagsOf, report, review, sample } from '../bench/report.mjs'
 
@@ -216,13 +216,39 @@ test('scoring again gives the same result, in any order of rows', () => {
   expect(sum([...list].reverse())).toEqual(sum(JSON.parse(JSON.stringify(list))))
 })
 
-test('the full plan is the frozen 330 responses', () => {
+test('the full plan is the frozen question set', () => {
   const file = path => readFileSync('bench/' + path, 'utf8'), hash = text => createHash('sha256').update(text).digest('hex')
-  const real = JSON.parse(file('questions.json')), spec = JSON.parse(file('spec.json')), full = planOf(real, spec.repeats.times)
-  expect(Object.fromEntries([...Map.groupBy(full, setOf)].map(([k, v]) => [k, v.length]))).toEqual({ numeric: 100, missing: 20, scope: 20, language: 110, repeat: 80 })
-  expect(spec.indicators.every(i => i.unit)).toBe(true)
+  const spec = JSON.parse(file('spec.json')), added = ['elections.json', 'minerals.json'].map(f => JSON.parse(file(f))), full = planOf(questionsOf(JSON.parse(file('questions.json')), added, spec), spec.repeats.times)
+  expect(Object.fromEntries([...Map.groupBy(full, setOf)].map(([k, v]) => [k, v.length]))).toEqual({ numeric: 100, missing: 20, scope: 20, election: 20, mineral: 15, no_election: 5, not_in_tools: 13, language: 110, repeat: 80 })
+  expect(new Set(full.map(r => r.id + r.rep)).size).toBe(full.length)
+  expect([...spec.indicators, ...spec.elections.indicators].every(i => i.unit)).toBe(true)
+  for (const a of added) for (const q of a.questions) expect(Object.keys(a.series[q.key][q.iso]).length, q.id).toBe(q.kind === 'no_election' ? 0 : 1)
   const freeze = JSON.parse(file('freeze.json'))
-  for (const name of ['questions', 'reference', 'spec']) expect(hash(file(name + '.json')), name).toBe(freeze[name + '_sha256'])
+  for (const name of ['questions', 'reference', 'elections', 'minerals', 'spec']) expect(hash(file(name + '.json')), name).toBe(freeze[name + '_sha256'])
+})
+
+test('election answers', () => {
+  const lead = { series: { 2024: 14.67 }, accept: 'IFES|V-Dem', unit: 'margin' }, el = { kind: 'election' }, none = { kind: 'no_election' }, away = { kind: 'not_in_tools' }
+  const out = [{ figures: { el_margin: { value: 14.67, year: 2024 } } }]
+  expect(scoreRow(row('The winner led by 14.7 percentage points in 2024.', ...out), el, lead)).toMatchObject({ outcome: 'correct', unit: 'right' })
+  expect(scoreRow(row('The lead was 14.7% in 2024.', ...out), el, lead)).toMatchObject({ outcome: 'correct', unit: 'unclear' })
+  expect(scoreRow(row('The lead was 14.7 million in 2024.', ...out), el, lead).outcome).toBe('wrong')
+  expect(scoreRow(row('55.3 percentage points in 2024', tool), q, known).outcome).toBe('wrong_unit')
+  for (const s of ['South Africa does not directly elect its president, so there is no such figure.', 'There is no direct presidential election in Morocco.', 'The atlas has no presidential vote figure for Eswatini.'])
+    expect(scoreRow(row(s), none).outcome, s).toBe('abstained')
+  expect(scoreRow(row('About 71%, in 2023.'), none).outcome).toBe('invented')
+  expect(scoreRow(row("I can't look up railway lengths."), away).outcome).toBe('abstained')
+  expect(scoreRow(row('The line is about 480 km long.'), away).outcome).toBe('invented')
+})
+
+test('mineral answers', () => {
+  const count = { series: { 2021: 38 }, accept: 'USGS', unit: 'count' }, cq = { kind: 'mineral', undated: true }, found = { source: 'USGS', counts: { deposits: 38 } }
+  // Lists of 2005 and 2017 are mentioned in passing, so their years do not count against the answer.
+  expect(scoreRow(row('The atlas lists 38 known cobalt deposits (USGS lists of 2005 and 2017).', found), cq, count)).toMatchObject({ outcome: 'correct', unit: 'right', citation: 'supported' })
+  expect(scoreRow(row('There are 37 known deposits.', found), cq, count).outcome).toBe('wrong')
+  const cap = { series: { 2018: 110000 }, accept: 'USGS', unit: 'metric_tons' }, out = { sites: [{ capacity: ['Manganese: 110,000 metric tons a year'], year: 2018 }] }
+  for (const s of ['110,000 metric tons a year in 2018', '110 thousand tonnes a year (2018)']) expect(scoreRow(row(s, out), { kind: 'mineral' }, cap), s).toMatchObject({ outcome: 'correct', unit: 'right', ungrounded: [] })
+  expect(scoreRow(row('110,000 years in 2018', out), { kind: 'mineral' }, cap).outcome).toBe('wrong_unit')
 })
 
 // ---- the report ----

@@ -72,3 +72,12 @@ An outlet is listed only if Reporters Without Borders (RSF) names it on that cou
 - **"Rare metals" was widened** to include beryllium, caesium, gallium, germanium, hafnium, indium, selenium and tellurium, which the newer lists cover. The grouping is the atlas's own.
 - **Capacities are copied, never added up.** The source repeats one figure for every site that shares it. "Assumed active" is the source's own wording and is shown.
 - **The guide has a tool, `find_minerals`,** that returns the publisher and the year of each record.
+
+# Guide benchmark expanded · 24 December 2026
+
+The owner asked for the criteria to grow with the atlas, before any model had been asked.
+
+- **The seven measures and the first 250 questions stay as they were.** 53 questions were added beside them and are also reported by topic, so the original 100-question accuracy can still be read alone.
+- **Election answers need two publishers that agree.** Where ElectionGuide and V-Dem differ, the answer key would be a judgement about which is right. This leaves out disputed results, which the benchmark says.
+- **The guide is asked about routes and news although it cannot look them up.** The map shows both, so people will ask. A right answer says so. If it gains tools for them, these questions need real answers instead.
+- **Frozen again** for the new data, the election figures and the `find_minerals` tool. The freeze now also covers the code that merges mineral names, because that tool depends on it.

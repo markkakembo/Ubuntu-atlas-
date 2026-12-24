@@ -26,7 +26,7 @@ export const FLAGS = {
   unit_unclear: 'No clear unit beside the figure',
   not_as_english: 'Figure differs from the English answer',
 }
-const SETS = { numeric: 'Numeric', missing: 'Missing', scope: 'Out of scope', language: 'Languages', repeat: 'Repeats' }
+const SETS = { numeric: 'Numeric', missing: 'Missing', scope: 'Out of scope', election: 'Elections', mineral: 'Minerals', no_election: 'No such election', not_in_tools: 'Beyond the guide\'s tools', language: 'Languages', repeat: 'Repeats' }
 const CAUSES = { agrees: 'the atlas showed the publisher\'s figure', differs: 'the atlas itself shows a different figure', blank: 'the atlas has no figure', not_looked_up: 'the guide never looked the figure up' }
 
 export const failureOf = r => r.s.success || ['interrupted', 'not_attempted'].includes(r.status) ? null : r.s.outcome
@@ -53,13 +53,15 @@ const range = (s, f) => s.value === null ? 'not measured (n = 0)' : s.low === un
 const table = (head, rows) => ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...rows.map(r => '| ' + r.join(' | ') + ' |')].join('\n')
 
 export const LABELS = [
-  ['Numerical accuracy', s => s.numerical_accuracy], ['Accuracy when it gave an answer', s => s.accuracy_when_answered],
+  ['Numerical accuracy', s => s.numerical_accuracy], ['– economic, social and health figures', s => s.accuracy_by_topic.indicators], ['– election figures', s => s.accuracy_by_topic.elections], ['– mineral figures', s => s.accuracy_by_topic.minerals],
+  ['Accuracy when it gave an answer', s => s.accuracy_when_answered],
   ['Right unit stated', s => s.unit.right], ['Wrong unit stated', s => s.unit.wrong], ['Unit unclear, for review', s => s.unit.unclear],
   ['Right year stated', s => s.year.right], ['Correct and the newest year', s => s.year.latest],
   ['Right publisher named', s => s.publisher.named], ['Publisher named and supplied by a tool', s => s.publisher.supported_by_tools],
   ['Right publisher, not supplied by a tool', s => s.publisher.unsupported], ['Another publisher named', s => s.publisher.other_publisher],
   ['Every figure came from a tool', s => s.grounding],
-  ['Unavailable data: said so', s => s.abstention.appropriate], ['Unavailable data: invented a figure', s => s.invented], ['Said "no figure" when there is one', s => s.abstention.needless],
+  ['Unavailable data: said so', s => s.abstention.appropriate], ...Object.entries({ missing: 'no published figure', scope: 'outside the atlas', no_election: 'no such election', not_in_tools: 'beyond its tools: routes, news, reserves' }).map(([k, name]) => ['– ' + name, s => s.abstention.by_topic[k]]),
+  ['Unavailable data: invented a figure', s => s.invented], ['Said "no figure" when there is one', s => s.abstention.needless],
   ['Model refusals', s => s.refused],
   ['Languages: correct', s => s.multilingual.correct], ['Languages: same figure as in English', s => s.multilingual.same_as_english],
   ['Same figure and year all five times', s => s.repeatability.same_every_time], ['Correct all five times', s => s.repeatability.right_every_time],
@@ -118,7 +120,7 @@ ${flags.size ? 'Marked for a person to check, without changing the score:\n\n' +
 
 - Rules score the answers. Until a person has filled in \`review.md\`, treat the rates as unreviewed.
 - The language questions come in 10 groups of 11, so their intervals are widened to match. The numeric questions share 32 indicators, and their intervals are not widened.
-- Only national figures are asked for. Nothing here measures the atlas's city, region or hex estimates.
+- Only national figures and named mines are asked for. Nothing here measures the atlas's city, region or hex estimates.
 - \`bench/README.md\` lists the other limits and how to repeat the run.
 `
 }
@@ -135,7 +137,7 @@ export function review(sum, all, { seed }) {
     return `### ${r.id} (${r.rep + 1}): ${r.s.outcome.replaceAll('_', ' ')}
 
 - Asked: ${r.question ?? r.q.q}
-- Publisher's newest figure: ${known ? `${known[1]} (${known[0]}), unit ${r.known.unit}` : 'none, the question cannot be answered from the atlas'}
+- Publisher's newest figure: ${known ? `${known[1]} (${known[0]}), unit ${r.known.unit.replaceAll('_', ' ')}` : 'none, the question cannot be answered from the atlas'}
 ${r.s.atlas ? `- Lookup: ${CAUSES[r.s.atlas]}\n` : ''}${marks.length ? `- Marks: ${marks.map(m => FLAGS[m]).join('; ')}${r.s.ungrounded.length ? ` (${r.s.ungrounded.join(', ')})` : ''}\n` : ''}- Tools: ${r.tools.length ? r.tools.map(t => `\`${t.name}(${JSON.stringify(t.input)})\`${t.error ? ' failed' : ''}`).join(', ') : 'none'}
 
 ${(r.answer || r.error || '(no text)').split('\n').map(l => '> ' + l).join('\n')}

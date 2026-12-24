@@ -96,3 +96,11 @@ Added `scripts/data/minerals.py`, `data/minerals.json` (3,164 sites) and one led
 - 770 deposits share a name with the earlier import of the 2005 list. Their median distance is 0.0 km. 21 are more than 1 km apart; most of the far ones are different places with the same name.
 - Seven sites have no tile: they lie offshore, or more than 40 km from a tile of the country the source names.
 - Unverified: whether any mine still operates, and a real answer from the guide using its new tool.
+
+# Guide benchmark expanded · 2026-12-24
+
+Added 20 election, 15 mineral and 18 unanswerable questions, for 303 questions and 383 responses. Expected answers come from `scripts/data/bench_elections.py` and `bench_minerals.py`, which read the publishers and never the atlas's figures.
+
+- All 83 election figures on which the two scripts overlap match `data/elections.json`. The 35 new questions with a figure were answered correctly by a scripted stand-in that reads the guide's tools.
+- Eleven election figures were left out because ElectionGuide and V-Dem differ by more than 0.5 points.
+- Unverified: every score of the real guide. No model has been asked.
