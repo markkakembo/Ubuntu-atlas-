@@ -85,7 +85,7 @@ details .scroll{max-height:40vh}
 .page li{margin:6px 0}
 .page .total{font:600 26px var(--f-body);color:var(--brass);margin:8px 0}
 
-@media(max-width:1459px){
+@media(max-width:1720px){
   .start{padding-right:20px;-webkit-mask-image:linear-gradient(to left,transparent,#000 36px);mask-image:linear-gradient(to left,transparent,#000 36px)} /* more to scroll to */
 }
 @media(max-width:940px){
