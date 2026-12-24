@@ -38,3 +38,13 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **The freeze covers what the guide is told, its tools, its data and the runner, but not the rest of the page's code.** Other changes to the page can then merge without a new freeze. One run still refuses to continue on different page code.
 - **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
 - **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
+
+# Minerals and 3D land · 24 December 2026
+
+- **No new data and no new "Show me" layer.** The 970 USGS deposits and the tile elevations were already in the atlas, only hard to see. Leaving `data/`, `i18n/`, `LENSES` and the chat tools alone keeps the benchmark freeze valid, so this can merge before the first run. The cost is that the new labels are in English only and the guide cannot filter minerals. Reverse both after the baseline is recorded.
+- **"Rare metals" here means rare earths, lithium, tantalum and niobium.** The grouping is the atlas's, not the source's, so every metal can also be picked alone. Cobalt and platinum-group metals have their own groups.
+- **A deposit takes the colour of the metal you filter for, or else the first one the source lists.** The source does not say here that its first metal is the most valuable one.
+- **Parallel projection, not perspective.** Equal heights look equal everywhere, so one height scale is true for the whole picture. Raw WebGL 2 avoids a 3D library for one shape drawn 55,279 times.
+- **Heights are exaggerated, and the panel always says by how much.** At true scale the continent looks flat.
+- **Coastal tiles below zero are drawn at sea level.** 135 of them average in the sea floor, down to −1,923 m. Inland tiles below the sea keep their depth. The stored figures are unchanged and the tile panel still shows them.
+- **Nothing is drawn underground.** No source in the atlas gives depth or rock layers, so the cut faces are plain.

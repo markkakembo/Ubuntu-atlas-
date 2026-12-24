@@ -53,3 +53,12 @@ Reworked the scoring, accounting and reports in `bench/` before any model was as
 - Added: unit and citation checks, a frozen setup, a record of every request, a 12-question pilot with a cost estimate, a report with ranked failures, and a review file with 24 successes drawn by seed.
 - Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
 - Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
+
+# Minerals and 3D land · 2026-12-24
+
+Added a Minerals button with a filter by metal, a card for each deposit, and a 3D view of any layer with side view, cut, turn and height controls (`js/minerals.js`, `js/relief.js`). Links can open them: `hex-map.html?view=3d&minerals=rare#ethiopia`.
+
+- Data hashes are unchanged, and `node bench/run.mjs freeze` reproduced `bench/freeze.json` exactly.
+- 97 unit tests, 8 agent tests and 12 browser checks passed. One browser check compares over 1,000 tiles of DR Congo with the tile found under the pointer, and requires more than 97% to match.
+- One 3D frame of the whole continent took about 0.32 s on a machine with no graphics card. Not measured on real hardware.
+- Unverified: a physical phone, Safari, and the claude.ai copy, which this repo cannot update.
