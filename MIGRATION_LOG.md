@@ -184,3 +184,19 @@ Added `js/street.js` and a Street map button. On the grid projection, all 500 ci
 # Publishing can be tried again · 24 December 2026
 
 The run for the street map (51616028027) passed its tests, but the publish step looked for its upload 0.3 seconds after it finished and did not find it. The second attempt failed because two uploads then had the same name. Each attempt now uses its own name and waits 15 seconds first. Not checked before the merge: the publish step runs only on `main`.
+
+# Western Sahara shown whole · 24 December 2026
+
+Ran `scripts/data/western_sahara.py` once. 324 tiles moved from Morocco to Western Sahara.
+
+| | Western Sahara | Morocco |
+| --- | --- | --- |
+| Tiles | 168 → 492 | 1,085 → 761 |
+| Area on the grid, km² | 90,933 → 266,304 | 587,273 → 411,905 |
+| Population | 579,729, unchanged | 38,430,765, unchanged |
+| Airports · ports | 1 · 1 → 3 · 2 | 18 · 8 → 16 · 7 |
+| Major mineral deposits | 0 → 1 | 43 → 42 |
+| Mapped power stations, MW | 0 → 50 | 8,557 → 8,507 |
+| Cropland · forest · bare desert, % | 0 · 0 · 99.6 → 0 · 0 · 99.0 | 11.2 · 2.8 · 63.7 → 16.0 · 4.0 · 48.8 |
+
+The land-cover method was checked first against the four regions as they stood: it gave 96.6, 97.4, 98.9 and 99.6% bare ground where the atlas had 96.8, 97.5, 99.0 and 99.6%. The new hash of `data/hexes.json` is in `scripts/validate.mjs` and `AGENTS.md`. `npm run refresh` keeps the new outlines; it was not run. Not tried on a physical phone or in Safari.

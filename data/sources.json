@@ -861,5 +861,18 @@
   "retrieved": "2026-12-24",
   "n_records": 167,
   "notes": "Since 1980. Winds are one-minute averages from United States agencies. Storms that passed offshore can do great damage too and are not counted."
+ },
+ {
+  "id": "ne_disputed",
+  "name": "Natural Earth 1:10m disputed areas",
+  "publisher": "Natural Earth",
+  "kind": "open-geo",
+  "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_disputed_areas.geojson",
+  "used_for": "Western Sahara: the whole territory, and the sand wall that divides it",
+  "license": "Public domain",
+  "retrieved": "2026-12-24",
+  "n_records": 2,
+  "notes": "Two areas: the west, administered by Morocco, and the east, held by the Sahrawi Republic. Shown whole as an African Union member and marked as disputed. Boundaries do not imply recognition.",
+  "sha256": "9cafef8b7dfb6b164dc58f218f981f4ace9f716f6c03795d4c62d1ac9f3d50f5"
  }
 ]

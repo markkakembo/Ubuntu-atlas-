@@ -126,6 +126,7 @@ function paintStreet() {
   streetTint();
   const near = view.s < STREET_LINES, was = { rivers: layersOn.rivers, lakes: layersOn.lakes };
   if (near) {
+    drawDisputed();
     if (focus) strokeSegs(focus.edge, "#d9541e", 2.4);
     layersOn.rivers = layersOn.lakes = false;                     // the street map has its own
     drawLandmarks();
@@ -161,7 +162,7 @@ function streetActs() {
   return `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)}%2C${lon.toFixed(5)}">${t("Open in Google Maps")}</a>`;
 }
 
-// The street map leaves Western Sahara without a name. The atlas has 55 members, so it is named here.
+// The street map leaves Western Sahara without a name (its outline is in drawDisputed). The atlas has 55 members, so it is named here.
 function nameWesternSahara(map) {
   const like = map.getStyle().layers.find(l => l.id === "label_country_3"), m = META.countries.find(m => m.iso === "ESH");
   if (!like || !m) return;

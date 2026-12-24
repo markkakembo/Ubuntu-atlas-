@@ -6,6 +6,8 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from western_sahara import shapes as western_sahara
+
 DATA = Path("data")
 COUNTRIES = json.loads((DATA / "meta.json").read_text())["countries"]
 CODES = {c["iso"] for c in COUNTRIES}
@@ -75,10 +77,13 @@ def boundaries():
         elif geometry["type"] != "MultiPolygon":
             raise ValueError(iso)
         outlines[iso].extend(coords)
+    # Natural Earth draws these two by control on the ground. The atlas shows the whole of Western Sahara.
+    whole = western_sahara()
+    outlines.update(ESH=[[whole["ESH"]]], MAR=[[whole["MAR"]]])
     if not all(outlines.values()):
         raise ValueError("Missing country geometry")
     source = entry("ne50", "ne", "Natural Earth 1:50m Admin 0 countries", SHAPES, sha, len(outlines),
-                   "AU units. Somaliland grouped with Somalia. Western Sahara shown separately. Boundaries do not imply recognition.")
+                   "AU units. Somaliland grouped with Somalia. Western Sahara shown whole, from the 1:10m disputed areas. Boundaries do not imply recognition.")
     return outlines, source
 
 

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import { load, validate } from '../scripts/validate.mjs'
-import { canonical } from '../scripts/hash-data.mjs'
+import { canonical, read } from '../scripts/hash-data.mjs'
 
 test('clean data passes and Wikipedia warns', () => {
   expect(validate(load())).toContain('afcfta')
@@ -87,4 +87,22 @@ test('results read from a commission or court link to its document', () => {
     expect(p.source).toBe('election_' + iso.toLowerCase())
     expect(p.official[1]).toBe(sources.find(s => s.id === p.source).url)
   }
+})
+test('Western Sahara is whole, marked as disputed, and every tile sits in a region of its own country', () => {
+  const [hexes, regions, meta, countries, cities] = ['hexes', 'regions', 'meta', 'countries', 'cities'].map(f => read(`data/${f}.json`))
+  const home = Object.fromEntries(regions.map(r => [r.id, r.iso])), n = {}, people = {}
+  hexes.c.forEach((c, i) => {
+    const iso = countries[c].iso
+    if (hexes.a[i] in home && home[hexes.a[i]] !== iso) throw new Error('Tile ' + i)
+    n[iso] = (n[iso] || 0) + 1
+    people[iso] = (people[iso] || 0) + hexes.p[i]
+  })
+  for (const iso of ['ESH', 'MAR']) {
+    const c = countries.find(c => c.iso === iso)
+    expect(n[iso]).toBe(c.hexes)
+    expect(Math.abs(people[iso] / c.pop - 1)).toBeLessThan(0.001)
+  }
+  expect(countries.find(c => c.iso === 'ESH').area_km2).toBeGreaterThan(250000)
+  expect(cities.filter(c => c.iso === 'ESH').map(c => c.name)).toEqual(['Laayoune', 'Ad Dakhla'])
+  expect(meta.disputed.map(d => d.iso)).toEqual(['ESH'])
 })

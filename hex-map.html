@@ -805,6 +805,7 @@ function paint() {
     if (focus) { strokeSegs(BORD, "rgba(250,240,215,.13)", 1); strokeSegs(focus.inner, "rgba(255,245,220,.34)", 0.9); }
     else { if (view.s > 0.45) strokeSegs(ADMB, "rgba(255,245,220,.22)", 0.8); strokeSegs(BORD, "rgba(250,240,215,.75)", view.s > 0.5 ? 1.8 : 1.1); }
   }
+  drawDisputed();
   if (focus) strokeSegs(focus.edge, "#ffd77a", 2.2);
   drawLandmarks();
   if (view.s < 0.5 && META.labels) drawLabels();
@@ -838,6 +839,44 @@ function clusterSegs(groups) {
   }
   return new Float32Array(out);
 }
+// Western Sahara is shown whole, as an African Union member, and marked as disputed: stripes over the
+// territory and a dashed line along the sand wall between the two parts.
+function drawDisputed() {
+  const ink = street ? "60,30,20" : "255,245,220";
+  for (const d of META.disputed) {
+    if (!visible(d.area)) continue;
+    ctx.save(); clipFocus(); ctx.save();
+    ctx.beginPath();
+    if (street) polyline(d.area, true);
+    else for (let i = 0; i < N; i++) if (civ(i).iso === d.iso) hexPath(ctx, ...toScreen(HX[i], HY[i]), D / S3 * view.s + 0.5);
+    ctx.clip();
+    const xs = [], ys = [], rim = D * view.s;
+    for (let k = 0; k < d.area.length; k += 2) { const [x, y] = toScreen(d.area[k], d.area[k + 1]); xs.push(x); ys.push(y); }
+    const x0 = Math.min(...xs) - rim, x1 = Math.max(...xs) + rim, y0 = Math.min(...ys) - rim, y1 = Math.max(...ys) + rim;
+    ctx.strokeStyle = `rgba(${ink},${street ? .3 : .26})`; ctx.lineWidth = 1; ctx.beginPath();
+    // Stripes keep their place on the land while the map moves, and are drawn only where the screen shows them.
+    const gap = Math.max(7, Math.min(14, view.s * 50)), h = y1 - y0;
+    const from = x0 - h + gap * Math.max(0, Math.floor((h - x0 - y1) / gap)), to = Math.min(x1, W + H - y1);
+    for (let x = from; x < to; x += gap) { ctx.moveTo(x, y1); ctx.lineTo(x + h, y0); }
+    ctx.stroke(); ctx.restore();
+    if (street) {                                            // its own map draws the wall as a full border, and none towards Morocco
+      ctx.strokeStyle = `rgba(${ink},.6)`; ctx.lineWidth = 1; ctx.beginPath(); polyline(d.area, true); ctx.stroke();
+      ctx.strokeStyle = "#fbf3e6"; ctx.lineWidth = 4; ctx.beginPath(); polyline(d.wall); ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${ink},.95)`; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]); ctx.beginPath(); polyline(d.wall); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    if (focus && focus.iso !== d.iso) continue;
+    const m = META.countries.find(m => m.iso === d.iso), [sx, sy] = toScreen(m.lx, m.ly);
+    if (view.s > 0.09 && (street || focus || !layersOn.flags)) {      // otherwise the name under the flag says it
+      ctx.save();
+      ctx.textAlign = "center"; ctx.font = "italic 600 11px Inter, sans-serif"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      ctx.strokeStyle = street ? "rgba(255,255,255,.9)" : "rgba(10,20,26,.85)"; ctx.fillStyle = street ? "#5a2a1a" : "#fff3d6";
+      ctx.strokeText(t("disputed"), sx, sy + 34); ctx.fillText(t("disputed"), sx, sy + 34); ctx.restore();
+    }
+  }
+}
+const disputedNote = iso => iso === "ESH"
+  ? `<p class="note"><b>${t("Disputed territory.")}</b> ${t("Morocco and the Sahrawi Republic both claim it. Morocco administers the larger part, west of the dashed line (a sand wall), and the Sahrawi Republic holds the east. It is an African Union member, so the atlas shows the whole territory. This does not take a side.")}</p>`
+  : iso === "MAR" ? `<p class="note">${t("Western Sahara, which Morocco claims and mostly administers, is counted separately here. Morocco's national statistics are shown as published and may include it.")}</p>` : "";
 function drawLandmarks() {
   ctx.save(); clipFocus();
   if (layersOn.rifts) {
@@ -1144,8 +1183,9 @@ function drawFlags() {
     ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 0.8; ctx.strokeRect(sx - w / 2, sy - h / 2, w, h);
     if (view.s > 0.09) {
       ctx.font = "600 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(10,16,20,.75)";
-      const tw = ctx.measureText(m.name).width + 8; roundRect(sx - tw / 2, sy + h / 2 + 2, tw, 13, 6); ctx.fill();
-      ctx.fillStyle = "#f6efdc"; ctx.fillText(m.name, sx, sy + h / 2 + 12);
+      const name = m.name + (META.disputed.some(d => d.iso === m.iso) ? " · " + t("disputed") : "");
+      const tw = ctx.measureText(name).width + 8; roundRect(sx - tw / 2, sy + h / 2 + 2, tw, 13, 6); ctx.fill();
+      ctx.fillStyle = "#f6efdc"; ctx.fillText(name, sx, sy + h / 2 + 12);
     }
     ctx.restore();
   }
@@ -1237,6 +1277,7 @@ function renderInspector() {
       <div class="fact"><b>${HEX.crop[i]}%</b><span>${t("farmland")}</span></div>
       <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
     </div>
+    ${disputedNote(c.iso === "ESH" ? "ESH" : "")}
     ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
     ${climateBlock(i)}
     ${mineralBlock(i)}
@@ -1366,6 +1407,7 @@ function civView(c) {
       <dl class="kv">${row(gl(t("APOL1 kidney-risk allele")), pc(gr.layers.apol1))}${row(t("Expected to carry two risk copies"), gr.layers.apol1_hr_pct.toFixed(1) + "%")}${row(gl(t("Sickle allele (HbS)")), pc(gr.layers.hbs))}${row(gl(t("Duffy-null (FY*O)")), pc(gr.layers.duffy))}${row(gl(t("G6PD A- deficiency")), pc(gr.layers.g6pd))}${row(t("Lactase persistence (-14010)"), pc(gr.layers.lct))}</dl>`
     : `<p class="note">${gl(t("No population from this country is in the 1000 Genomes reference panel, so there are no allele frequencies to show here. Four of 55 African countries are covered."))}</p>`);
   $("#iBody").innerHTML = `
+    ${disputedNote(c.iso)}
     <dl class="kv">
       ${row(t("People (UN estimate, 2024)"), people(c.pop))}
       ${row(t("Country's own latest count"), c.census_pop ? people(c.census_pop) + " <span class='chip'>" + esc(c.census_date) + "</span>" : "—")}
@@ -1616,7 +1658,7 @@ const EXP = {
     indep_year: "Independence year", leaders_hos: "Heads of state (count)", epr_groups: "Ethnic groups (EPR)", languages: "Languages",
     pop_2050: "Population 2050", pop_change_2050: "Pop. change to 2050 %", growth_fcst: "GDP growth forecast 2026–28", diaspora: "Diaspora (emigrants)", diaspora_pct: "Diaspora % of pop", remit_usd: "Remittances US$" },
   },
-  regions: { label: "Regions (859)", rows: () => focusRegions() || REGS, name: r => `${r.name}, ${civByIso[r.iso]?.name || r.iso}`, cols: {
+  regions: { label: "Regions", rows: () => focusRegions() || REGS, name: r => `${r.name}, ${civByIso[r.iso]?.name || r.iso}`, cols: {
     pop: "Population", density: "Density /km²", area_km2: "Area km²", gdp_musd: "Modelled GDP US$m", elev_m: "Elevation m",
     crop_pct: "Cropland %", forest_pct: "Forest %", desert_pct: "Desert %", built_pct: "Built-up %", power_mw: "Power MW",
     mines: "Major deposits", airports: "Airports", health_fac: "Health facilities", health_per_100k: "Facilities /100k",
@@ -1629,7 +1671,7 @@ const EXP = {
 let expState = { set: "civs", x: "gdp_pc_ppp", y: "life_exp", sort: "pop", dir: -1 };
 function openExplorer() {
   const st = expState, E = EXP[st.set];
-  EXP.regions.label = focusRegions() ? tf("Regions of {p}", { p: civByIso[focus.iso].name }) : "Regions (859)";
+  EXP.regions.label = focusRegions() ? tf("Regions of {p}", { p: civByIso[focus.iso].name }) : `Regions (${REGS.length})`;
   if (!E.cols[st.x]) st.x = Object.keys(E.cols)[1];
   if (!E.cols[st.y]) st.y = Object.keys(E.cols)[0];
   if (!E.cols[st.sort]) st.sort = "pop";
@@ -1755,7 +1797,7 @@ function hover(e) {
   const ct = cityByHex.get(i);
   let v = "";
   if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
-  tp.innerHTML = `<b>${esc(ct ? ct.name : META.terrain[HEX.t[i]])}</b> · ${esc(civ(i).name)}<br><span style="color:var(--muted)">${esc(reg(i)?.name || "")}</span>${v}`;
+  tp.innerHTML = `<b>${esc(ct ? ct.name : META.terrain[HEX.t[i]])}</b> · ${esc(civ(i).name)}<br><span style="color:var(--muted)">${esc(reg(i)?.name || "")}${META.disputed.some(d => d.iso === civ(i).iso) ? " · " + t("disputed") : ""}</span>${v}`;
   if (ore) tp.innerHTML = mineralTip(ore);
   tp.style.left = e.clientX + 14 + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false;
 }
