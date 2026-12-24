@@ -165,3 +165,7 @@ Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now 
 - No change to data, translations, or the guide's prompt and tools.
 - Retested with the Show me menu, weather, minerals and 3D view merged in, from 320 to 1440 pixels wide.
 - Unverified: physical phones, the live site and the claude.ai copy.
+
+# Logo · 2026-12-24
+
+Replaced `icon.svg`, `icon-192.png` and `icon-512.png`. Build, unit, 8 agent and browser tests passed, and both pages were viewed at 1300 and 390 px wide. The black outline reaches 4.3:1 or more against each band, and the bands 3.5:1 or more against the site's dark backgrounds. Unverified: the icon installed on a physical phone, and whether a similar mark is already registered.
