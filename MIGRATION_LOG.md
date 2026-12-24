@@ -15,6 +15,12 @@ After scope expanded, split the entry point from the original map. The viewer at
 - Local mobile Lighthouse 13.8.0 measured performance 87, accessibility 100, best practices 100 and SEO 100. Local transfer was 529 KiB. These are not hosted measurements.
 - [GitHub Actions run 49007936620](https://github.com/markkakembo/Ubuntu-atlas-/actions/runs/49007936620) passed the build, unit and browser steps and uploaded the site and screenshots. The deployment job was skipped. No configured host preview or live install test. The original map's pixel and numeric parity, legacy free-text source mapping, required PR checks and branch protection remain unverified.
 
+# Data quality observatory · 23 December 2026
+
+Added an offline coverage report at `quality.html` with links to the national explorer and WDI source entries. Across six series, 8,016 of 8,305 possible country-year observations are present. The remaining 289 cells stay missing. The report measures availability only.
+
+On base 2f975f6 the build, 102 unit tests and 8 update tests passed. Chromium checks at widths of 320, 390 and 1280 pixels covered year fallback, source changes, missing records, search, country links and offline access from the installed explorer cache. Physical devices and production deployment remain unverified. No changes to data, guide or benchmark files.
+
 # Combined build · 2026-12-23
 
 Merged the country explorer (0f244a5) with the local focus, chat and update-crew work. The country explorer opens first; the updated map is `hex-map.html`. One conflict, in the map's start-up code, was resolved by keeping the explorer's recovery link and loading the new scripts first.

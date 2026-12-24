@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data quality observatory · Ubuntu Atlas</title>
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="icon" href="icon.svg">
+  <style>
+    main{display:block;max-width:1060px;padding:32px 4vw}
+    p,small{color:var(--dim)}
+    .controls,.metrics{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}
+    .controls>div{min-width:0}
+    select,input{margin-top:6px}
+    .metrics>div{flex:1 1 140px;border-top:1px solid var(--line);padding-top:12px}
+    strong{display:block;font-size:clamp(23px,3.6vw,34px);color:var(--mint)}
+    #source{background:var(--panel);padding:16px;border-radius:10px;overflow-wrap:anywhere}
+    th,td{text-align:left}
+    th{font-weight:500;color:var(--dim)}
+    td:first-child{width:32%}
+    .strip{display:flex;gap:2px;height:16px}
+    .strip i{flex:1;background:var(--mint);border-radius:1px}
+    .strip .gap{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--gold) 3px 4px)}
+    .selected{outline:1px solid var(--text);outline-offset:1px}
+    .missing{color:var(--gold)}
+    @media(max-width:620px){
+      .history{display:none}
+      td,th{padding:10px 3px;font-size:13px;overflow-wrap:anywhere}
+      .metrics{gap:10px}
+      .metrics>div{flex-basis:110px}
+      .metrics>div:last-child{flex-basis:100%}
+      .metrics strong{font-size:21px}
+    }
+  </style>
+  <script type="module" src="quality.js"></script>
+</head>
+<body>
+  <header><a href="index.html">← Ubuntu Atlas</a><a href="checks.html">Release checks</a></header>
+  <main>
+    <h1>Data quality observatory</h1>
+    <p>Which AU members have a national observation for the year you need? Coverage measures availability only. A reported zero counts. Local estimates and AI answers are outside this report.</p>
+    <p id="status" role="status">Loading national series…</p>
+    <div id="report" hidden>
+      <div class="controls">
+        <div><label for="layer">Indicator</label><select id="layer"></select></div>
+        <div><label for="year">Year</label><select id="year"></select></div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div><strong id="reported"></strong><span id="period"></span></div>
+        <div><strong id="missing" class="missing"></strong>Missing that year</div>
+        <div><strong id="total"></strong><span id="range"></span></div>
+      </div>
+      <p id="source"><a id="publisher"></a><br><span id="details"></span></p>
+      <h2>Country records</h2>
+      <p>Latest shows the last year available anywhere in this snapshot. Select a country to open the explorer at the chosen year.</p>
+      <div class="controls">
+        <div><label for="search">Country or ISO code</label><input type="search" id="search"></div>
+        <div><label for="filter">Show</label><select id="filter"><option value="all">All countries</option><option value="missing">Missing in selected year</option><option value="none">No years available</option></select></div>
+      </div>
+      <p id="matches" role="status"></p>
+      <table aria-label="National observation coverage">
+        <thead><tr><th>Country</th><th id="chosen"></th><th class="history" id="timeline"></th><th>Years</th><th>Latest</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
