@@ -33,7 +33,7 @@ The numeric diagnostic compares the first parsed figure to the latest publisher 
 
 ## Reproduce locally
 
-Use Node 24, Python 3, git, tar and a fresh checkout of this evaluation commit. The pinned commits must be present. Run the following from the repository root on Linux x64. The runtime installs outside the application. The model is [Qwen2.5-0.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67). Download once, then run without any API key.
+Use Node 24, Python 3, git, tar and a fresh checkout of the original evaluation commit (run `git worktree add --detach ../atlas-pilot 8a387f8bb7d48c34d8f42c1862382225f7d5742e` and then `cd ../atlas-pilot`). The pinned commits must be present. Run the following from the repository root on Linux x64. The runtime installs outside the application. The model is [Qwen2.5-0.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67). Download once, then run without any API key.
 
 ```sh
 npm ci

@@ -1,6 +1,6 @@
 # Ubuntu Atlas
 
-**[Open the public site](https://markkakembo.github.io/Ubuntu-atlas-/)**, no account needed. It has the country explorer, the full hex map, the sources and the [test results](https://markkakembo.github.io/Ubuntu-atlas-/checks.html) for the published version. The chat works on [claude.ai](https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1) for signed-in visitors.
+**[Open the public site](https://markkakembo.github.io/Ubuntu-atlas-/)**, no account needed. It has the country explorer, the full hex map, the sources and the [test results](https://markkakembo.github.io/Ubuntu-atlas-/checks.html) for the published version. Open [the full map](https://markkakembo.github.io/Ubuntu-atlas-/hex-map.html) and choose **Ask** for free, on-device national lookups. Pick a country and measure or try “Life expectancy in Uganda and Kenya”. This uses fixed English phrases and the Atlas snapshot. It cannot look up city values or choose historical years. The separate AI chat works on [claude.ai](https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1) for signed-in visitors.
 
 Explore six World Bank time series across the 55 African Union members. Choose an indicator, move the year slider and select two countries. The searchable table includes small island states and missing observations. CSV exports contain every country and year for the selected indicator, including blank cells where no value was reported.
 
@@ -28,7 +28,7 @@ To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its
 
 ## AI guide benchmark
 
-[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank, WHO, USGS and three election sources. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank, WHO, USGS and three election sources. `npm run bench:data` checks the guide's data without a key. The full hosted guide remains unscored. A [separate local pilot](bench/local/README.md) compares how a small model uses two versions of the national records.
 
 ## Delivery
 

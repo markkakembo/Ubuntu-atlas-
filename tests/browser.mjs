@@ -8,6 +8,8 @@ import binary from '@sparticuz/chromium'
 import { chromium } from 'playwright'
 import { read } from '../scripts/hash-data.mjs'
 import { format } from '../logic.js'
+import { readPrompt, save } from '../scripts/guide-prompt.mjs'
+import { rules } from '../guide/logic.js'
 
 const data=read('data/series.json')
 // GitHub Pages serves the site from a subfolder, so the tests do too.
@@ -175,10 +177,22 @@ try {
   await page.evaluate(()=>{ Object.assign(layersOn,{rail:false,sea:false,air:false}); renderLayers(); renderLegend(); clearFocus() })
   note('Rail, sea and air routes, former routes and capacities passed')
   await page.click('#openAsk')
-  assert(await page.isDisabled('#askText')) // chat needs claude.ai, and the panel says so
-  assert((await page.textContent('#askLog')).includes('claude.ai'))
+  await page.waitForSelector('#askLog .lookup')
+  assert.equal(await page.locator('#askLog select').last().locator('option').count(),43)
+  await page.selectOption('#askLog select[aria-label="Country"]','UGA')
+  await page.click('#askLog .lookup > button')
+  const reply=page.locator('#askLog .msg').last()
+  assert.match(await reply.innerText(), /Uganda.*[0-9]{4}/)
+  assert.match(await reply.locator('a').getAttribute('href'), /country\/UGA\/indicator\/SP.DYN.LE00.IN/)
+  await page.fill('#askText','Doctors per 10,000 people in Kenya')
+  await page.click('#askSend')
+  assert.match(await reply.innerText(), /World Health Organization/)
+  await page.fill('#askText','GDP in Kampala in 2040')
+  await page.click('#askSend')
+  assert.match(await reply.innerText(), /outside this lookup/)
+  assert.equal(await reply.locator('a').count(),0)
   await page.screenshot({path:'test-results/hex-map.png'})
-  note('Full map link, grid and signed-out chat passed')
+  note('Signed-out national lookup, publisher links and unsupported query passed')
   await page.goto(base+'hex-map.html?minerals=rare&view=3d#dr-congo')
   await page.waitForSelector('#loading',{state:'hidden'})
   assert.equal(await page.inputValue('#minSel'),'g:rare')
@@ -215,6 +229,14 @@ try {
   await page.click('#v3dBtn')
   assert(await page.isHidden('#v3dBox'))
   note('Minerals filter, 3D view, cut and deposit card passed')
+  await page.evaluate(()=>{ setLens('political'); clearFocus() })
+  const prompt=await readPrompt(page)
+  if (process.argv.includes('--update-guide')) save(prompt)
+  assert.deepEqual(prompt,read('guide/prompt.json'),'Run npm run guide:prompt and review the change')
+  const same=await page.evaluate(()=>{ setFocus({iso:'CIV'},{quiet:true}); setLens('dhs_vacc'); LANG='fr'
+    return {rules:askRules(),context:{place:askPlace(),layer:curLens.id,language:askLanguage()}} })
+  assert.equal(rules(same.context),same.rules)
+  note('Guide server uses the same instructions and tools as the page')
   await page.goto('about:blank')
   await page.goto(base+'#uganda')
   await page.waitForSelector('#loading',{state:'hidden'})
@@ -223,6 +245,41 @@ try {
   await page.click('a.brand')
   await page.waitForSelector('#globe')
   note('Old place links and the way back passed')
+  const guided=await context.newPage()
+  guided.setDefaultTimeout(60000)
+  guided.on('pageerror',err=>errors.push(err.message))
+  const asked=[]
+  const lines=(...parts)=>({headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/x-ndjson',body:parts.map(p=>JSON.stringify(p)+'\n').join('')})
+  const uses=[{type:'thinking',thinking:'',signature:'kept'},{type:'tool_use',id:'t1',name:'show_on_map',input:{place:'Uganda',layer:'dhs_vacc'}},{type:'tool_use',id:'t2',name:'get_country',input:{country:'Atlantis'}}]
+  await guided.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+  await guided.route('**/js/guide.js',async r=>r.fulfill({contentType:'text/javascript',body:readFileSync('js/guide.js','utf8').replace(/GUIDE_URL = "[^"]*"/,'GUIDE_URL = "https://guide.test"')}))
+  await guided.route('https://guide.test/ask',r=>{
+    if (r.request().method()==='OPTIONS') return r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type'}})
+    const body=r.request().postDataJSON()
+    asked.push(body)
+    if (body.messages.at(-1).content==='Again') return r.fulfill({...lines(),status:429,body:'{"error":"budget_spent"}'})
+    return r.fulfill(asked.length===1?lines({message:{content:uses,stop_reason:'tool_use'}})
+      :lines({text:'It is on '},{text:'the **map**.'},{message:{content:[{type:'text',text:'It is on the **map**.'}],stop_reason:'end_turn'}}))
+  })
+  await guided.goto(base+'hex-map.html')
+  await guided.waitForSelector('#loading',{state:'hidden'})
+  await guided.click('#openAsk')
+  await guided.fill('#askText','Show vaccination in Uganda')
+  await guided.click('#askSend')
+  await guided.waitForSelector('#askLog b:has-text("map")')
+  assert((await guided.textContent('#crumb')).includes('Uganda'))
+  assert.equal(await guided.inputValue('#lens'),'dhs_vacc')
+  assert.equal(asked.length,2)
+  assert.deepEqual(asked[1].context,asked[0].context)
+  assert.deepEqual(asked[1].messages[1].content,uses) // sent back unchanged, as the API requires
+  const [toolShown,unknown]=asked[1].messages[2].content
+  assert(!toolShown.is_error && unknown.is_error && unknown.content.includes('Atlantis'))
+  await guided.fill('#askText','Again')
+  await guided.click('#askSend')
+  await guided.waitForSelector('#askLog :text("used up what it may spend")')
+  await guided.screenshot({path:'test-results/guide.png'})
+  await guided.close()
+  note('Public guide runs its tools in the page and explains a spent budget (simulated server)')
   const framed=await context.newPage()
   framed.on('pageerror',err=>errors.push(err.message))
   await framed.addInitScript(()=>{ window.saved=[]; window.claude={use:async n=>n==='downloads'?{save:async f=>{window.saved.push(f.filename)}}:null} })
