@@ -20,3 +20,5 @@
 - 135 coastal tiles in `data/hexes.json` have elevations below zero because the average includes the sea floor. The tile panel shows them as they are. Correct them where the grid is built, not by hand.
 - Translate the labels of the minerals filter and the 3D view after the baseline. In 3D, routes are drawn but cannot be tapped, and are hidden while the land is cut. Outlines of rivers, lakes, forests and rifts are not drawn; river tiles keep their blue tint.
 - The guide has no tool for routes or news outlets, though the map shows both. The benchmark asks about them and expects the guide to say it cannot look them up. Left alone until the first run is recorded.
+- Weather and hazards: `wikipedia_tornadoes` is a tertiary source. Replace it if the South African Weather Service or the Tornado Archive publishes a list with a licence that allows reuse. Floods and droughts are not included; both need a source that covers the continent evenly.
+- Weather and hazards: the words are in English only, the guide cannot read these layers yet, and Cabo Verde, Mauritius and most of Seychelles have no rainfall figure.

@@ -118,3 +118,13 @@ Added 20 election, 15 mineral and 18 unanswerable questions, for 303 questions a
 - All 83 election figures on which the two scripts overlap match `data/elections.json`. The 35 new questions with a figure were answered correctly by a scripted stand-in that reads the guide's tools.
 - Eleven election figures were left out because ElectionGuide and V-Dem differ by more than 0.5 points.
 - Unverified: every score of the real guide. No model has been asked.
+
+# Weather, drylands and hazards · 2026-12-24
+
+Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.
+
+- 8,463 weather cells, 2,597 wind arrows, 26 named deserts, 167 cyclones since 1980, 300 tsunami measurements from 48 events, 37 tornadoes of which 27 have a position. 30 doubtful tsunami records were left out.
+- Against WorldClim 2.1 (1970 to 2000), over 55,264 tiles: average temperature differs by a median of 1.0 °C in January and 0.9 in July (correlation 0.97 and 0.98); the daily high by 1.0 and 1.1 °C. 5% of tiles differ by more than 2.8 to 4.4 °C.
+- Wind speed is about 1 m/s higher than WorldClim on average, with a correlation of 0.74. The sources disagree here, so read wind as a pattern rather than an exact speed.
+- WorldClim was used only to check. Its terms do not allow redistribution, so none of its figures are in the repo.
+- Unverified: wind direction against a second source, each tornado against its original report, a physical phone and Safari.

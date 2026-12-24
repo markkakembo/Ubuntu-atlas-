@@ -93,3 +93,13 @@ The owner asked for the criteria to grow with the atlas, before any model had be
 - **Election answers need two publishers that agree.** Where ElectionGuide and V-Dem differ, the answer key would be a judgement about which is right. This leaves out disputed results, which the benchmark says.
 - **The guide is asked about routes and news although it cannot look them up.** The map shows both, so people will ask. A right answer says so. If it gains tools for them, these questions need real answers instead.
 - **Frozen again** for the new data, the election figures and the `find_minerals` tool. The freeze now also covers the code that merges mineral names, because that tool depends on it.
+
+# Weather, drylands and hazards · 24 December 2026
+
+- **Rain comes from CHIRPS, not NASA POWER.** NASA's satellite averages gave Addis Ababa 1,942 mm a year and Kinshasa 2,215 mm; CHIRPS, which also uses rain gauges, gives 1,144 and 1,474. The cost is no figure for Cabo Verde, Mauritius and most of Seychelles. Filling them from the other source would mix two methods on one scale.
+- **High and low are the warmest and coolest hour of the average day.** NASA's `T2M_MAX_AVG` is described as the average daily high, but behaves like the average of each month's hottest day (about 42 °C for Cairo in July), so it is not used.
+- **Dryness comes from zones made with the Global Aridity Index database v3.1.** An open 2003 to 2022 raster (Zenodo 10074189) was tried and dropped: it put 88% of the atlas in drylands, against 71% here, and left much of the Congo Basin's surroundings dry.
+- **Wind direction is shown with its steadiness.** An average direction means little where winds cancel out, so arrows are faint, and the panel says "no steady direction", when the average pull is under 40% of the average speed.
+- **Tornadoes come from Wikipedia**, because no list that covers the continent may be reused. The Tornado Archive holds more for South Africa but its data states no licence. Entries whose town has no position are listed, not placed.
+- **Cyclones start in 1980** and count only storms whose centre crossed a tile. Earlier tracks depend on ships and would make old decades look calm.
+- **The guide is unchanged.** The new layers are left out of its prompt (`quiet` in `js/climate.js`) until the first benchmark run is recorded. The new data files change the frozen data hash, so `node bench/run.mjs freeze` is needed after merging.
