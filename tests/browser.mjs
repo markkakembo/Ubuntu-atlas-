@@ -156,13 +156,19 @@ try {
   await page.keyboard.press('Escape')
   await page.setViewportSize({width:1920,height:1080})
   note('Show me menu: every map in one theme, pictures, search, switches, keyboard and phone passed')
-  for (const [start,button] of [['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
+  // The street map's own tiles are outside this test: a small stand-in style shows that the atlas parts line up with it.
+  const streetHost='https://tiles.openfreemap.org/**'
+  const streetStub=r=>r.fulfill({json:{version:8,sources:{},layers:[{id:'land',type:'background',paint:{'background-color':'#ffffff'}}]},headers:{'Access-Control-Allow-Origin':'*'}})
+  await page.route(streetHost,streetStub)
+  for (const [start,button] of [['Street map','#streetBtn'],['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
     await page.goto(base)
     await page.click(`.start a:has-text("${start}")`)
     await page.waitForSelector('#loading',{state:'hidden'})
     assert.equal(await page.getAttribute(button,'aria-pressed'),'true')
   }
-  note('Six links from Trends open what they name on the Map')
+  await page.evaluate(()=>localStorage.removeItem('afciv-base'))
+  await page.unroute(streetHost)
+  note('Seven links from Trends open what they name on the Map')
   // On phones the bar wraps, by a different number of rows at each width. Nothing may cover these buttons.
   for (const [width,height] of [[320,568],[390,664]]) {
     await page.setViewportSize({width,height})
@@ -184,6 +190,36 @@ try {
   }
   await page.setViewportSize({width:1280,height:800})
   note('Minerals and 3D view can be reached and used at two phone sizes')
+  await page.goto('about:blank')
+  await page.goto(base+'hex-map.html?layer=density')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  await page.click('#streetBtn')
+  await page.waitForFunction(()=>document.querySelector('#streetNote').textContent.includes('could not be loaded'))
+  assert(await page.evaluate(()=>!street&&document.querySelector('#street').hidden&&hexAt(...toWorld(W/2,H/2))!=null))
+  await page.route(streetHost,streetStub)
+  await page.click('#streetBtn')
+  await page.waitForFunction(()=>street?.map.getLayer('atlas'))
+  const drift=await page.evaluate(()=>Math.max(...CITIES.flatMap(c=>{ const a=streetScreen(...GEO.toGrid(c.lon,c.lat)),b=street.map.project([c.lon,c.lat]),g=GEO.toGrid(c.lon,c.lat); return [Math.hypot(a[0]-b.x,a[1]-b.y),Math.hypot(g[0]-c.x,g[1]-c.y)] })))
+  assert(drift<.2,'Street map and grid differ by '+drift)
+  await page.click('#tintBtn')
+  await page.waitForFunction(()=>street.map.getLayoutProperty('atlas','visibility')==='none'&&!document.querySelector('#lgBar .ramp'))
+  await page.evaluate(()=>setLens('tb'))
+  assert.equal(await page.getAttribute('#tintBtn','aria-pressed'),'true')
+  await page.evaluate(()=>street.map.jumpTo({center:[32.58,.315],zoom:14}))
+  await page.mouse.click(500,400)
+  assert.equal(await page.textContent('#iTitle'),'Kampala')
+  assert.match(await page.getAttribute('#iAct a','href'),/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=0\.3\d+%2C32\.5\d+$/)
+  await page.waitForSelector('.maplibregl-marker')
+  await page.evaluate(()=>setFocus({iso:'KEN'}))
+  await page.waitForFunction(()=>!street.map.isMoving()&&view.s<1)
+  assert(await page.evaluate(()=>focus.ids.every(i=>{ const [x,y]=toScreen(HX[i],HY[i]); return x>0&&x<W&&y>0&&y<H })))
+  await page.screenshot({path:'test-results/street.png'})
+  await page.reload()
+  await page.waitForFunction(()=>typeof street!=='undefined'&&street) // the choice is remembered
+  await page.click('#v3dBtn')
+  assert(await page.evaluate(()=>!street&&!!relief&&document.querySelector('#street').hidden))
+  await page.unroute(streetHost)
+  note('Street map: grid lines up, colours, tap, isolation, remembered choice and loading failure passed')
   await page.goto(base)
   await page.selectOption('#indicator','internet')
   await page.selectOption('#a','CIV')

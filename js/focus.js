@@ -102,13 +102,13 @@ function setFocus({ iso, city }, opt = {}) {
   renderCrumb(); renderLegend(); renderAskIntro(); renderCrew(); fit(true); draw();
 }
 // The border pieces joined into closed loops. Clipping to one outline is far cheaper than to every tile.
-function outline(seg) {
+function outline(seg, to = (x, y) => [x, y]) {
   const key = (x, y) => Math.round(x * 4) + "," + Math.round(y * 4), next = new Map(), path = new Path2D();
   for (let k = 0; k < seg.length; k += 4) next.set(key(seg[k], seg[k + 1]), k);
   while (next.size) {
     let [at, k] = next.entries().next().value;
-    path.moveTo(seg[k], seg[k + 1]);
-    while (k !== undefined) { next.delete(at); path.lineTo(seg[k + 2], seg[k + 3]); at = key(seg[k + 2], seg[k + 3]); k = next.get(at); }
+    path.moveTo(...to(seg[k], seg[k + 1]));
+    while (k !== undefined) { next.delete(at); path.lineTo(...to(seg[k + 2], seg[k + 3])); at = key(seg[k + 2], seg[k + 3]); k = next.get(at); }
     path.closePath();
   }
   return path;
@@ -145,6 +145,7 @@ function openFromHash() {
 }
 function clipFocus() {
   if (!focus) return;
+  if (street) return ctx.clip(outline(focus.edge, toScreen));
   ctx.transform(view.s, 0, 0, -view.s, W / 2 - view.cx * view.s, H / 2 + view.cy * view.s);
   ctx.clip(focus.path);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -170,6 +171,7 @@ function lensDomain(L) {
 function lensChanged() {
   $("#recCtl").hidden = curLens.id !== "blocs";
   $("#lens").value = curLens.id; renderLensButton();
+  setTint(true);                      // on the street map, picking a figure shows its colours
   renderLegend(); renderCrumb();
   if (!$("#inspector").hidden && iTab === "rank" && (sel != null || panelIso)) renderInspector();
   draw();
@@ -254,6 +256,7 @@ function go(cx, cy, s, smooth) {
   flight = requestAnimationFrame(step);
 }
 function centre(x, y, s, smooth) {
+  if (street) return streetCentre(x, y, s, smooth);
   const p = insets();
   go(x - ((p.l + W - p.r) / 2 - W / 2) / s, y + ((p.t + H - p.b) / 2 - H / 2) / s, s, smooth);
 }
@@ -264,10 +267,12 @@ function home() {                // the continent, without the far-off specks th
   return homeBox;
 }
 function fit(smooth) {
+  if (street) return streetFit(smooth);
   const p = insets(), b = focus ? focus.box : home();
   centre((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Math.min(5, Math.max(.03, Math.min((W - p.l - p.r) / (b[2] - b[0]), (H - p.t - p.b) / (b[3] - b[1])) * .96)), smooth);
 }
 function reveal(x, y) {          // only move if the panel would cover the tile
+  if (street?.at?.h === sel && sel != null) [x, y] = GEO.toGrid(...street.at.ll);   // the point tapped, not the middle of its 25 km tile
   const p = insets(), [sx, sy] = toScreen(x, y);
   if (sx > W - p.r - 20 || sy > H - p.b - 20 || sy < p.t) centre(x, y, view.s, true);
 }

@@ -37,7 +37,7 @@ function routeShown(o) {
   if (focus && o.isos && !o.isos.includes(focus.iso)) return false;
   if (o.kind === "air" && wideView() && (o.r.seats || o.r.peak?.[0] || 0) < 50000) return false;
   if (relief) return true;
-  const [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(W, H);
+  const [x0, y0, x1, y1] = routeBox ||= worldBox(0);
   return o.box[0] < x1 && o.box[2] > x0 && o.box[1] < y1 && o.box[3] > y0;
 }
 function routeStyle(o) {
@@ -52,8 +52,9 @@ function routeStyle(o) {
   const k = routeKind(o.r);
   return [ROUTE_C[k], (k === "open" ? 1.7 : 1.4) * near, .95, k === "closed" ? [5, 3] : k === "building" ? [2, 3] : []];
 }
-let wasWide = null;
+let wasWide = null, routeBox = null;     // what is in view, worked out once per drawing
 function drawRoutes() {
+  routeBox = null;
   if (!ROUTES || !routesOn()) return;
   if (layersOn.air && wasWide !== wideView()) { wasWide = wideView(); renderLegend(); }   // the note on hidden flights
   ctx.save(); ctx.lineCap = "butt"; ctx.lineJoin = "round";
@@ -106,7 +107,7 @@ function routeTip(o) {
   return head(t("Shipping lane"), t("Modelled path between ports, not a ship's track. Capacity is given at the ports"));
 }
 function routeAt(px, py) {
-  if (!ROUTES || !routesOn() || relief) return null;
+  if (!ROUTES || !routesOn() || relief || (street && view.s >= STREET_LINES)) return null;
   if (layersOn.sea) {
     const p = ROUTES.ports.find(p => { const [sx, sy] = toScreen(p.x, p.y); return (!focus || p.iso === focus.iso) && Math.hypot(sx - px, sy - py) < portSize(p) + 3; });
     if (p) return { kind: "port", r: p };

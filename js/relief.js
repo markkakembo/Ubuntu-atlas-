@@ -215,6 +215,7 @@ function reliefTall() {              // taller for a continent than for a small 
   return HEIGHTS.reduce((a, b) => Math.abs(b - w / 70) < Math.abs(a - w / 70) ? b : a);
 }
 function setRelief(on) {
+  if (on && (street || streetWait)) closeStreet();
   if (on && !(reliefGl ||= reliefSetup())) {
     $("#v3dBox").hidden = false; $("#v3dBox").innerHTML = `<p class="note">${t("This browser cannot draw 3D (it needs WebGL 2). The flat map works as before.")}</p>`;
     relief = null; $("#v3dBtn").setAttribute("aria-pressed", "false"); return;
