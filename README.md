@@ -73,6 +73,8 @@ data/cities.json    cities with districts, institutions, deposits and heritage
 data/peoples.json   Afrobarometer survey regions and GeoEPR ethnic homelands
 data/points.json    power plants, mines, airports, ports, earthquakes, wonders
 data/landmarks.json rivers, lakes, rifts, forest blocks, dense-population clusters
+data/climate.json   typical weather by month, wind arrows, dryness, deserts (written by scripts/data/climate.py)
+data/hazards.json   cyclones, tsunamis and tornadoes (written by scripts/data/noaa_hazards.py and tornadoes.py)
 data/routes.json    railways, sea routes and flights, in use and former (written by scripts/data/routes.py)
 data/sources.json   the source ledger
 data/live.json      newer official figures laid over the build (written by agents/update.py)
@@ -81,6 +83,7 @@ js/relief.js        the 3D view of the land, with a side view and a cut
 js/minerals.js      deposits, mines and exploration sites: colours, filter and cards
 js/ask.js           the chat and the tools Claude may use
 js/crew.js          the Data updates panel and the web check
+js/climate.js       typical weather, winds, drylands and recorded hazards
 js/routes.js        drawing, labels and country lists for railways, sea routes and flights
 agents/             the update crew, the malaria rebuild, and tests
 data/news.json      local news outlets RSF names in each country (written by scripts/data/news.py)
@@ -102,6 +105,10 @@ python3 -m unittest agents/test_update.py
 Scouts read the World Bank, WHO figures via Our World in Data, and USGS. The verifier first proves each series is the one the build used, by comparing the same year across countries, then refuses anything older, impossible or falling where it cannot, and holds big jumps for a person. The build files are never edited, so an update can be undone by deleting `data/live.json`.
 
 On claude.ai, signed-in viewers can also ask questions (**Ask**) and run a web check of one country (**More > Data updates**). Claude finds those figures, a second blind lookup must agree, fixed rules filter them, and only an editor can save one for everyone. Saved figures are marked and link to their page.
+
+## Weather, drylands and hazards
+
+Under **Weather & climate**: temperature, rainfall, wind, and deserts and drylands. The first three can be shown for a whole year or one month. They are averages for 2001 to 2020, not a forecast. The layers button adds winds, desert names, cyclones since 1980, recorded tsunamis and notable tornadoes. Tornado records are very incomplete, and the page says so. `scripts/data/climate.py`, `noaa_hazards.py` and `tornadoes.py` rebuild the data.
 
 ## Rail, sea and air routes
 

@@ -131,6 +131,24 @@ Resolved the guide branch against current map controls and seven tools. Added js
 
 Replaced the 63-entry dropdown with a menu of eight themes, a search box and a small picture of every map (`js/menu.js`). No data, translation, guide prompt or tool changed.
 
-- The browser test checks that each of the 63 layers has exactly one theme, that an unknown layer still appears, and that picking, searching, switches, Escape and a 390 px wide screen work. The guide prompt test still matches.
+- The browser test checks that each layer (67 with the weather maps) has exactly one theme, that an unknown layer still appears, and that picking, searching, switches, Escape and a 390 px wide screen work. The guide prompt test still matches.
 - Looked at in English at 1280 × 800 and in English and Arabic at 390 × 844.
 - Unverified: a real phone, Safari, and a screen reader.
+
+# Weather, drylands and hazards · 2026-12-24
+
+Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.
+
+- 8,463 weather cells, 2,597 wind arrows, 26 named deserts, 167 cyclones since 1980, 300 tsunami measurements from 48 events, 37 tornadoes of which 27 have a position. 30 doubtful tsunami records were left out.
+- Against WorldClim 2.1 (1970 to 2000), over 55,264 tiles: average temperature differs by a median of 1.0 °C in January and 0.9 in July (correlation 0.97 and 0.98); the daily high by 1.0 and 1.1 °C. 5% of tiles differ by more than 2.8 to 4.4 °C.
+- Wind speed is about 1 m/s higher than WorldClim on average, with a correlation of 0.74. The sources disagree here, so read wind as a pattern rather than an exact speed.
+- WorldClim was used only to check. Its terms do not allow redistribution, so none of its figures are in the repo.
+- Unverified: wind direction against a second source, each tornado against its original report, a physical phone and Safari.
+
+# Benchmark frozen again · 2026-12-24
+
+Re-froze `bench/freeze.json` after the weather and hazard files. Only `data_sha256` changed. Corrected how the scorer reads source records. A scripted answer built from each of the 100 numeric questions' own records scored a supported publisher and no invented figure on all 100. The repeated data check gave the same 1,658 of 1,668. Build, 128 unit tests and 8 agent tests passed. No model was called, and the guide is still unscored.
+
+# Minerals and 3D view on phones · 2026-12-24
+
+Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 390 × 664 the buttons worked but were 29 px high, and the panels covered most of the land. The browser run now taps both, the side view, the sliders and the options at both sizes. Unverified: a physical phone and Safari.

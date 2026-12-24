@@ -112,7 +112,6 @@ try {
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
     await page.screenshot({path:'test-results/'+layer+'.png'})
   }
-  note('Four Start here links open their layers')
   const homes=await page.evaluate(()=>{
     const shelves=sortLenses(LENSES), placed=shelves.slice(1).flatMap(T=>T.sections.flatMap(s=>s[1].map(L=>L.id)))
     const odd=sortLenses([...LENSES,{id:'x1',group0:'Hazards'},{id:'x2',group0:'Unheard of'}])
@@ -154,6 +153,34 @@ try {
   await page.keyboard.press('Escape')
   await page.setViewportSize({width:1920,height:1080})
   note('Show me menu: every map in one theme, pictures, search, switches, keyboard and phone passed')
+  for (const [start,button] of [['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
+    await page.goto(base)
+    await page.click(`.start a:has-text("${start}")`)
+    await page.waitForSelector('#loading',{state:'hidden'})
+    assert.equal(await page.getAttribute(button,'aria-pressed'),'true')
+  }
+  note('Six Start here links open what they name')
+  // On phones the bar wraps, by a different number of rows at each width. Nothing may cover these buttons.
+  for (const [width,height] of [[320,568],[390,664]]) {
+    await page.setViewportSize({width,height})
+    await page.goto(base+'hex-map.html')
+    await page.waitForSelector('#loading',{state:'hidden'})
+    await page.click('#minBtn',{timeout:20000})
+    await page.click('#v3dBtn',{timeout:20000})
+    await page.click('[data-v="8"]',{timeout:20000})
+    await page.screenshot({path:'test-results/phone-side-'+width+'.png'})
+    await page.click('#v3dMore',{timeout:20000})
+    // The land stays in sight between the view buttons above and the sliders below.
+    const gap=await page.evaluate(()=>v3dRows.getBoundingClientRect().top-v3dBox.getBoundingClientRect().bottom)
+    assert(gap>height*.2,'Room for the land at '+width+': '+gap)
+    assert(await page.isHidden('#legend'))
+    await page.click('#v3dMore')
+    await page.click('#minMore summary',{timeout:20000})
+    await page.check('[data-kind="mines"]')
+    await page.uncheck('[data-kind="mines"]')
+  }
+  await page.setViewportSize({width:1280,height:800})
+  note('Minerals and 3D view can be reached and used at two phone sizes')
   const news=read('data/news.json').countries
   const panels=await page.evaluate(()=>{
     const text=()=>document.querySelector('#iBody .news').textContent
@@ -217,6 +244,30 @@ try {
   await page.screenshot({path:'test-results/routes.png'})
   await page.evaluate(()=>{ Object.assign(layersOn,{rail:false,sea:false,air:false}); renderLayers(); renderLegend(); clearFocus() })
   note('Rail, sea and air routes, former routes and capacities passed')
+  await page.goto('about:blank')
+  await page.goto(base+'hex-map.html?layer=cl_rain#mozambique')
+  await page.waitForSelector('#loading',{state:'hidden'})
+  await page.waitForSelector('#hazards')
+  const climate=read('data/climate.json'), hazards=read('data/hazards.json')
+  const beira=await page.evaluate(()=>{ const h=CITIES.find(c=>c.name==='Beira').h; select(h,'hex'); return [h,document.querySelector('#iBody').textContent,curLens.val(h)] })
+  const wet=climate.rain.reduce((a,r)=>a+r[beira[0]],0)
+  assert.equal(beira[2],wet)
+  assert(beira[1].includes(wet.toLocaleString('en')+' mm')&&beira[1].includes('not a forecast'))
+  await page.selectOption('#clMonth','0')
+  assert.equal(await page.evaluate(h=>curLens.val(h),beira[0]),climate.rain[0][beira[0]])
+  // A wind blowing towards the south-west comes from the north-east.
+  assert.deepEqual(await page.evaluate(()=>[windFrom(-1,-1),windFrom(0,1),windFrom(1,0)]),['north-east','south','west'])
+  await page.click('#lgLayers')
+  for (const id of ['winds','deserts','cyclones','tsunamis','tornadoes']) await page.check('#ly-'+id)
+  const crossed=hazards.cyclones.placed.filter(s=>'MOZ' in s.over)
+  assert((await page.textContent('#lgBar')).includes('Cyclones: '+crossed.length+' on the map'))
+  const storm=await page.evaluate(()=>{ const h=HAZARDS.cyclones.placed.find(h=>h.name==='Idai'); showHazard([0,0,'cyclones',h]); return document.querySelector('#iBody').textContent })
+  assert(storm.includes('Over Mozambique')&&storm.includes(crossed.find(s=>s.name==='Idai').over.MOZ+' km/h'))
+  await page.evaluate(()=>{ clearFocus(); openCountry('SOM','civ') })
+  assert((await page.textContent('#hazards')).includes('Tsunamis recorded'))
+  await page.screenshot({path:'test-results/climate.png'})
+  await page.evaluate(()=>{ for (const k of ['winds','deserts','cyclones','tsunamis','tornadoes']) layersOn[k]=false; renderLayers(); setLens('terrain') })
+  note('Typical weather, winds, drylands and recorded hazards passed')
   await page.click('#openAsk')
   await page.waitForSelector('#askLog .lookup')
   assert.equal(await page.locator('#askLog select').last().locator('option').count(),43)

@@ -112,3 +112,25 @@ The owner found the list of 63 maps too long to use, and asked for tiers, catego
 - **The hidden `#lens` select stays** as the record of the current map. Links, the chat's `setLens()` and the order of the layers are unchanged, so the guide's prompt and tools are too.
 - **Theme names reuse phrases that `i18n/` already translates.** The benchmark freeze covers `i18n/`, so no translation file was changed. Where a language lacks a phrase, it shows in English, as before.
 - **A new layer needs no change here.** `js/menu.js` places it by its group, or under "More" if the group is unknown.
+
+# Weather, drylands and hazards · 24 December 2026
+
+- **Rain comes from CHIRPS, not NASA POWER.** NASA's satellite averages gave Addis Ababa 1,942 mm a year and Kinshasa 2,215 mm; CHIRPS, which also uses rain gauges, gives 1,144 and 1,474. The cost is no figure for Cabo Verde, Mauritius and most of Seychelles. Filling them from the other source would mix two methods on one scale.
+- **High and low are the warmest and coolest hour of the average day.** NASA's `T2M_MAX_AVG` is described as the average daily high, but behaves like the average of each month's hottest day (about 42 °C for Cairo in July), so it is not used.
+- **Dryness comes from zones made with the Global Aridity Index database v3.1.** An open 2003 to 2022 raster (Zenodo 10074189) was tried and dropped: it put 88% of the atlas in drylands, against 71% here, and left much of the Congo Basin's surroundings dry.
+- **Wind direction is shown with its steadiness.** An average direction means little where winds cancel out, so arrows are faint, and the panel says "no steady direction", when the average pull is under 40% of the average speed.
+- **Tornadoes come from Wikipedia**, because no list that covers the continent may be reused. The Tornado Archive holds more for South Africa but its data states no licence. Entries whose town has no position are listed, not placed.
+- **Cyclones start in 1980** and count only storms whose centre crossed a tile. Earlier tracks depend on ships and would make old decades look calm.
+- **The guide is told the same as before.** The new layers are left out of its instructions (`quiet` in `js/climate.js`) until the first benchmark run is recorded. The new data files change the frozen data hash, so `node bench/run.mjs freeze` is needed after merging.
+
+# Benchmark frozen again · 24 December 2026
+
+- **Frozen for the weather and hazard files.** Only the data hash changed. The guide's instructions, tools and tool code are the same, and so are the questions and answers.
+- **Two scoring rules were corrected before any model was asked.** National records now carry a source block. Digits in its links and units no longer count as figures the guide was given, and a publisher counts as supported only when it is on the record for the country and measure asked about.
+- **No weather or hazard questions yet.** The guide is not told about those layers until the first run is recorded.
+
+# Minerals and 3D view on phones · 24 December 2026
+
+- **The front page now names them.** Two "Start here" links open the land in 3D and the minerals. Before, nothing on the front page said that either existed.
+- **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
+- **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.
