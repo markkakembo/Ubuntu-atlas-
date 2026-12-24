@@ -43,6 +43,10 @@ On 2f975f6, added source records and a lookup panel in the guide. The built page
 
 Added `docs/antigravity.md`, `docs/chatgpt.md` and three skills in `.agents/skills/`. Corrected the architecture section of `AGENTS.md`, which still described `index.html` as the whole application with no `package.json` and no tests. No site code, data or test changed. Codex CLI 0.180.0, signed out, put `AGENTS.md` and all three skills in the prompt it builds. Not checked: a task run in Codex, which needs a ChatGPT sign-in, or loading the setup in Antigravity, which needs a Google sign-in.
 
+# Local paired evaluation
+
+Compared 2f975f6 and dd12a2a with 48 paired prompts and 96 CPU generations. The 32 numerical questions yielded 7 versus 27 first-number matches and zero full passes in either arm. Scoring replay was identical. See `bench/local/README.md` for selection, caveats and reproduction. No production AI run or site change.
+
 # Public site · 2026-12-23
 
 Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, which shows the results of the run that published it, a row of links under the explorer, and a link to claude.ai where the chat is off. Local run: 14 unit, 8 agent and 11 browser checks passed, with the browser tests now served from the same subfolder as Pages. Not checked: the live site, which needs the Pages setting and a publish run.

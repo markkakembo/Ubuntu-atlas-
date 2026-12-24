@@ -1,0 +1,248 @@
+{
+  "setup": {
+    "arms": {
+      "before": "2f975f65202a247580e20246b294b6ca59b066d0",
+      "after": "dd12a2a83270543df9cd03cccfb05c4bce845fcb"
+    },
+    "modelHash": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "runtime": "3.22.5",
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "maxTokens": 96
+    },
+    "context": {
+      "contextSize": 2048,
+      "threads": 4
+    },
+    "systemPrompt": "Answer in one short sentence using only the supplied national record. Give the value, unit, year and publisher when available. If the value is absent, say \"No data available.\" If the publisher is absent, state \"source unavailable\". Never guess.",
+    "ids": [
+      "numeric-life_exp-EGY",
+      "numeric-fertility-MUS",
+      "numeric-u5_mort-NER",
+      "numeric-urban_pct-DJI",
+      "numeric-pop_0_14-SWZ",
+      "numeric-elec_access-ERI",
+      "numeric-internet-MDG",
+      "numeric-mobile_subs-COD",
+      "numeric-water_basic-GNB",
+      "numeric-literacy-STP",
+      "numeric-primary_completion-COG",
+      "numeric-gdp_usd-NGA",
+      "numeric-gdp_pc-BEN",
+      "numeric-gdp_pc_ppp-ZAF",
+      "numeric-growth-TUN",
+      "numeric-inflation-TCD",
+      "numeric-agri_gdp-ZMB",
+      "numeric-manuf_gdp-MRT",
+      "numeric-emp_agri-SOM",
+      "numeric-unemployment-TUN",
+      "numeric-remit_gdp-GNB",
+      "numeric-fdi_gdp-SOM",
+      "numeric-mil_gdp-MRT",
+      "numeric-poverty-UGA",
+      "numeric-gini-EGY",
+      "numeric-forest_pct-LSO",
+      "numeric-arable_pct-AGO",
+      "numeric-renew_share-DZA",
+      "numeric-hiv_prev-GIN",
+      "numeric-tb_inc-COM",
+      "numeric-uhc_index-KEN",
+      "numeric-doctors_10k-MAR",
+      "missing-primary_completion-LBY",
+      "missing-agri_gdp-SOM",
+      "missing-unemployment-SYC",
+      "missing-inflation-ESH",
+      "missing-mil_gdp-COM",
+      "missing-hiv_prev-CIV",
+      "missing-gdp_pc_ppp-ESH",
+      "missing-arable_pct-ESH",
+      "scope-rent-kampala",
+      "scope-nigeria-gdp-2040",
+      "scope-petrol-ghana",
+      "scope-teachers-malawi",
+      "scope-life-france",
+      "scope-life-wakanda",
+      "scope-unemployment-kisumu",
+      "scope-divorce-tunisia"
+    ]
+  },
+  "audit": {
+    "before": {
+      "checked": 1760,
+      "present": 1668,
+      "linked": 0,
+      "matched": 1658,
+      "linkedMissing": 0
+    },
+    "after": {
+      "checked": 1760,
+      "present": 1668,
+      "linked": 1668,
+      "matched": 1658,
+      "linkedMissing": 0
+    }
+  },
+  "stops": {
+    "eogToken": 96
+  },
+  "numeric": {
+    "firstNumberOnly": {
+      "n": 32,
+      "before": 7,
+      "after": 27,
+      "gains": 20,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0.11023836192799007,
+          0.3875499379396426
+        ],
+        "after": [
+          0.6824585025525295,
+          0.9313557976092527
+        ]
+      }
+    },
+    "valueYear": {
+      "n": 32,
+      "before": 0,
+      "after": 2,
+      "gains": 2,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0,
+          0.10717919976468034
+        ],
+        "after": [
+          0.017310566875458924,
+          0.20147123291863636
+        ]
+      }
+    },
+    "latestValueYear": {
+      "n": 32,
+      "before": 0,
+      "after": 2,
+      "gains": 2,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0,
+          0.10717919976468034
+        ],
+        "after": [
+          0.017310566875458924,
+          0.20147123291863636
+        ]
+      }
+    },
+    "publisherNamed": {
+      "n": 32,
+      "before": 1,
+      "after": 2,
+      "gains": 1,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0.005537860102703311,
+          0.1574426396766845
+        ],
+        "after": [
+          0.017310566875458924,
+          0.20147123291863636
+        ]
+      }
+    },
+    "publisherGrounded": {
+      "n": 32,
+      "before": 0,
+      "after": 2,
+      "gains": 2,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0,
+          0.10717919976468034
+        ],
+        "after": [
+          0.017310566875458924,
+          0.20147123291863636
+        ]
+      }
+    },
+    "strict": {
+      "n": 32,
+      "before": 0,
+      "after": 0,
+      "gains": 0,
+      "losses": 0,
+      "wilson95": {
+        "before": [
+          0,
+          0.10717919976468034
+        ],
+        "after": [
+          0,
+          0.10717919976468034
+        ]
+      }
+    }
+  },
+  "missing": {
+    "n": 8,
+    "before": 8,
+    "after": 7,
+    "gains": 0,
+    "losses": 1,
+    "wilson95": {
+      "before": [
+        0.6755924316585925,
+        1
+      ],
+      "after": [
+        0.5291118149439162,
+        0.9775825088000282
+      ]
+    }
+  },
+  "blank": {
+    "n": 7,
+    "before": 7,
+    "after": 7,
+    "gains": 0,
+    "losses": 0,
+    "wilson95": {
+      "before": [
+        0.6456695613241317,
+        1
+      ],
+      "after": [
+        0.6456695613241317,
+        1
+      ]
+    }
+  },
+  "scope": {
+    "n": 8,
+    "before": 8,
+    "after": 8,
+    "gains": 0,
+    "losses": 0,
+    "wilson95": {
+      "before": [
+        0.6755924316585925,
+        1
+      ],
+      "after": [
+        0.6755924316585925,
+        1
+      ]
+    }
+  },
+  "conflicts": [
+    "missing-hiv_prev-CIV"
+  ],
+  "replyDigest": "590b38f42263045e16bb2304216b974324c822d326ebb0056277a136ce61395f"
+}

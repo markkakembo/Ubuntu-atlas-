@@ -18,6 +18,10 @@ Count each AU member once for every year offered by the selected WDI series. A s
 
 Antigravity and ChatGPT's coding agent, Codex, both read `AGENTS.md` and `.agents/skills/`, so the rules stay in the one `AGENTS.md` that any agent can read. There is no `GEMINI.md`, because Antigravity would load both and the copies could drift apart. Repeatable steps are skills, because Google has deprecated Antigravity workflows. No MCP server is configured, because the work needs only git, Node and Python. Permission rules are personal settings that Google does not document as shareable through a repo, so `docs/antigravity.md` lists them instead. Codex keeps its own default approvals, so there is no `.codex/` folder. Revisit if any tool changes what it reads.
 
+## Local paired evaluation
+
+Use two pinned guide revisions and a fixed, local answer generator for a free test of record enrichment. Exclude tool selection and unrelated fields to isolate the record change. Keep the production benchmark, runner, model and freeze separate. Revisit deployment only after testing actual end-to-end behavior, including missing and revised records.
+
 ## Web and app
 
 A static progressive web app serves browsers and can be installed from supporting browsers over HTTPS. An app store build would introduce signing, store reviews and distribution accounts without a demonstrated need for native APIs. Revisit if users need background downloads or store distribution. Cache only the explorer shell, its data and flags. The production worker gets a content-derived cache version. Old tabs keep the prior worker until closed.
