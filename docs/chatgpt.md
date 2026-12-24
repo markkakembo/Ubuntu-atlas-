@@ -18,7 +18,7 @@ Checked on 23 December 2026: Codex CLI 0.180.0 loads `AGENTS.md` and the three a
 
 3. Choose **Codex** in the app and open the cloned folder.
 4. Choose **Worktree** under the message box, with `main` as the starting branch, so that a task does not touch files another agent is using. A new worktree needs its own `npm ci`.
-5. Keep the default approvals. Codex works without network access and cannot write to `.git` or `.agents`, so expect it to ask before it installs packages, contacts a data source, commits or pushes. Approve a merge or a publish only if you asked for it.
+5. Keep the default approvals. Codex works without network access and cannot write to `.git` or `.agents`, so expect it to ask before it installs packages, contacts a data source, commits or pushes. Approve a merge only if you asked for it, because a merge also publishes the public site.
 6. To let it open pull requests, sign in with `gh auth login` in your own terminal. Never paste a token into a chat.
 
 ## Codex in the cloud
@@ -58,7 +58,7 @@ Treat its answer as advice. Give changes worth making to Codex, Claude or Antigr
 - The atlas page on claude.ai, its chat and its web check are updated from claude.ai, not from this repo.
 - Claude's and Antigravity's chats, memory and connected accounts stay with them.
 - Unmerged work is visible only through its branch or pull request.
-- Publishing the public site still takes a person running the Atlas workflow on `main` with **publish** selected.
+- A merge to `main` publishes the public site if every test passes. Ask Mark before each merge.
 
 Use one agent per task. ChatGPT works on `chatgpt/<topic>` branches. The rules for sharing the repo are in `AGENTS.md`.
 

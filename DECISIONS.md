@@ -30,7 +30,7 @@ A static progressive web app serves browsers and can be installed from supportin
 
 The public site opens without an account, so it cannot depend on claude.ai. GitHub Pages needs no new account or stored credential, and the site is static, so it replaces Cloudflare Pages as the main host. The Cloudflare job stays off until its variables are set. The cost is no preview address for each pull request. The chat needs a server that holds an API key, which Pages cannot run. Revisit the host if that server and the site should share an address.
 
-Publishing still needs a manual run on `main`. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
+Publishing first needed a manual run on `main`. Since 24 December 2026 the owner has every merge that passes all tests publish by itself, because they were starting a run by hand after each merge. Approving a merge now also approves the release. Return to manual runs if merges start to need a separate release date. `checks.html` shows the results recorded by that run. It cannot show a failed run, because a failed run does not publish, and the page says so.
 
 ## National guide evidence · 23 December 2026
 
