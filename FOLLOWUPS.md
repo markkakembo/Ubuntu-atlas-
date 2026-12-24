@@ -21,3 +21,5 @@
 - The guide has no tool for routes or news outlets, though the map shows both. The benchmark asks about them and expects the guide to say it cannot look them up. Left alone until the first run is recorded.
 - Weather and hazards: `wikipedia_tornadoes` is a tertiary source. Replace it if the South African Weather Service or the Tornado Archive publishes a list with a licence that allows reuse. Floods and droughts are not included; both need a source that covers the continent evenly.
 - Weather and hazards: the words are in English only, the guide cannot read these layers yet, and Cabo Verde, Mauritius and most of Seychelles have no rainfall figure.
+- Trends is in English only, and so are the words Map, Trends, Test results and Data quality on the map. Add them to `i18n/` when the benchmark baseline is recorded, because translations are part of its freeze.
+- Only electricity and internet use carry over between the views, because only those map layers show the same World Bank series. Compare in the map's More menu overlaps with Compare countries in Trends.

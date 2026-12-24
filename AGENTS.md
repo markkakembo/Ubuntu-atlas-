@@ -14,8 +14,9 @@ Breaking any of these is a failure, however good the code is.
 
 ## Current architecture (checked 23 December 2026)
 
-- `index.html` is the country explorer and opens first. Its code is `atlas.js`, `atlas.css` and `logic.js`, and it reads `data/series.json` and `data/outlines.json`.
-- `hex-map.html` is the full map: markup, CSS and the canvas renderer in one file of about 1,700 lines. It loads `js/focus.js` (isolating a place), `js/ask.js` (the chat) and `js/crew.js` (data updates). Place links such as `hex-map.html#uganda` and layer links such as `hex-map.html?layer=<id>` must keep working.
+- The site is one interface with two views, **Trends** and **Map**. The switch in the top bar joins them and carries the chosen country and figure across. Colours, type, top bar, menu, legend and side panel are in `shell.css`, which every page links. Change them there, never in one page.
+- `index.html` is Trends, the country explorer, and opens first. Its code is `atlas.js`, `atlas.css` and `logic.js`, and it reads `data/series.json` and `data/outlines.json`.
+- `hex-map.html` is Map, the full map: markup, CSS and the canvas renderer in one file of about 1,700 lines. It loads `js/focus.js` (isolating a place), `js/ask.js` (the chat) `js/crew.js` (data updates) and `js/views.js` (the switch). Place links such as `hex-map.html#uganda` and layer links such as `hex-map.html?layer=<id>` must keep working.
 - `checks.html` shows the test results of the run that published the site.
 - There is no framework. `npm run build` validates the data and copies an allowlist of files to `dist/`. A new file at the root is not published until it is added to `scripts/build.mjs`. Never edit `dist/`.
 - `data/` holds the figures, `i18n/` ten translations (English is in the page) and `flags/` 55 SVGs. The full map loads its fonts from Google Fonts.

@@ -135,6 +135,10 @@ The owner found the list of 63 maps too long to use, and asked for tiers, catego
 - **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
 - **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.
 
+## One interface, two views · 24 December 2026
+
+The country explorer was split off on 12 December because the hex grid could not be downloaded and nothing opened without it. It got its own style. The grid returned on 23 December, so that reason is gone. Keep two files, because Trends opens without the 5.9 MB grid and works offline, but make them one interface: the map's look, one `shell.css`, one top bar with a Map | Trends switch, and the same projection and colour ramp. The map's look was chosen because it has about 60 layers and 11 languages built on it. Alternatives: only restyle the explorer, which would drift again; or add years to the hex map and drop the explorer, which loses the fast and offline start. Reconsider merging the files if the map can open without waiting for the grid.
+
 # Logo · 24 December 2026
 
 - **The logo is a black Africa on green, gold and red bands, inside one hexagon of the map.** Mark chose it over Africa drawn in 55 hexagons and a U made of hexagon sides. The black brings in the red, black and green tradition too. The outline comes from `data/outlines.json`, simplified, with Madagascar as the only island. `icon.svg` has no background so that it stays large in the top bar; the two PNG icons sit on black because phones crop them. Replacing the three icon files reverses it.

@@ -65,6 +65,7 @@ Live: **https://claude.ai/artifact/Q15roaja36MZtt9g8vFDi1**
 ## Layout
 
 ```
+shell.css           the look shared by every page
 hex-map.html        the original application: markup, styles and canvas renderer
 data/meta.json      grid spacing, terrain classes, lens rules, agent ledger, verifier output
 data/countries.json the 55 countries: indicators, almanac, advisor briefings

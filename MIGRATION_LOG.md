@@ -157,6 +157,15 @@ Reproduced at 320 × 568: a tap on 3D view hit the "Show me" menu above it. At 3
 
 The Atlas workflow now also runs on every push to `main` and publishes if all tests pass. Not checked before the merge: the first automatic run, because it can only happen on `main`.
 
+# One interface for Map and Trends · 24 December 2026
+
+Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now called Trends, on them. Trends projects its country outlines to the map's grid; all 500 cities in `data/cities.json` land within 0.2 km of their stored grid positions. Existing addresses, including `#uganda`, `?layer=` and the explorer's own shared links, are unchanged.
+
+- Build, unit, agent and browser tests passed. New browser checks compare the computed styles of both views and follow a country and figure from Trends to Map and back. Layout looked at from 320 to 1440 pixels wide.
+- No change to data, translations, or the guide's prompt and tools.
+- Retested with the Show me menu, weather, minerals and 3D view merged in, from 320 to 1440 pixels wide.
+- Unverified: physical phones, the live site and the claude.ai copy.
+
 # Logo · 2026-12-24
 
 Replaced `icon.svg`, `icon-192.png` and `icon-512.png`. Build, unit, 8 agent and browser tests passed, and both pages were viewed at 1300 and 390 px wide. The black outline reaches 4.3:1 or more against each band, and the bands 3.5:1 or more against the site's dark backgrounds. Unverified: the icon installed on a physical phone, and whether a similar mark is already registered.

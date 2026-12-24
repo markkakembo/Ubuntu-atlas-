@@ -3,19 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a2229">
+  <meta name="theme-color" content="#121c22">
   <title>Ubuntu Atlas · Test results</title>
   <link rel="icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="atlas.css">
   <script type="module" src="checks.js"></script>
 </head>
 <body>
-  <header>
-    <h1><img src="icon.svg" width="42" height="42" alt="">Ubuntu Atlas</h1>
-    <div class="actions"><a href="index.html">Country explorer</a><a href="hex-map.html" id="fullMap">Full map</a></div>
+  <header class="bar">
+    <a class="brand" href="index.html" title="Ubuntu Atlas"><img src="icon.svg" width="34" height="34" alt=""><span>UBUNTU ATLAS<small>Africa, in real data · all 55 countries</small></span></a>
+    <nav class="switch" aria-label="View"><a href="hex-map.html" id="fullMap">Map</a><a href="index.html">Trends</a></nav>
+    <div class="spacer"></div><a class="btn" href="quality.html">Data quality</a>
   </header>
-  <div class="checks">
-    <h2>Test results</h2>
+  <div class="page">
+    <h1>Test results</h1>
     <p>These checks run on the exact files published here. If any check fails, the site is not updated, so this page only ever shows a passing run. <a href="https://github.com/markkakembo/Ubuntu-atlas-/actions/workflows/atlas.yml">All runs, including failures</a></p>
     <div id="results" aria-live="polite"></div>
     <h2>What they do not show</h2>

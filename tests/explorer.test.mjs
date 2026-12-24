@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest'
-import { selection, trendPath, shade, format, csv } from '../logic.js'
+import { selection, trendPath, shade, format, csv, project } from '../logic.js'
+import { readFileSync } from 'node:fs'
 import { read } from '../scripts/hash-data.mjs'
 const layers=read('data/series.json')
 const codes=Object.keys(layers.internet.values)
@@ -25,4 +26,20 @@ test('all downloaded observations retain source precision in CSV',()=>{
     const expected=countries.flatMap(c=>layer.years.map(year=>String(layer.values[c.iso][year]??'')))
     expect(rows.map(r=>r.split('","')[4])).toEqual(expected)
   }
+})
+test('Trends draws countries on the grid of the full map',()=>{
+  const cities=read('data/cities.json')
+  expect(cities.length).toBe(500)
+  for (const c of cities) {
+    const [x,y]=project(c.lon,c.lat)
+    expect(Math.hypot(x-c.x,y-c.y),c.name).toBeLessThan(.2) // km; the file rounds to 0.1
+  }
+})
+test('every page takes its colours from shell.css',()=>{
+  for (const page of ['index.html','hex-map.html','checks.html','quality.html']) {
+    const html=readFileSync(page,'utf8')
+    expect(html).toContain('href="shell.css"')
+    expect(html).not.toMatch(/--panel:/)
+  }
+  expect(readFileSync('atlas.css','utf8')).not.toMatch(/--panel:/)
 })
