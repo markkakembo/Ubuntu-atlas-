@@ -119,6 +119,14 @@ Added 20 election, 15 mineral and 18 unanswerable questions, for 303 questions a
 - Eleven election figures were left out because ElectionGuide and V-Dem differ by more than 0.5 points.
 - Unverified: every score of the real guide. No model has been asked.
 
+Published by [run 51387127322](https://github.com/markkakembo/Ubuntu-atlas-/actions/runs/51387127322), which compared six live files with the tested ones.
+
+Added the guide server in `guide/`, switched off. Tested in Cloudflare's local runtime with a stand-in for the Claude API: streaming, tool calls, refused origins, malformed and oversized requests, an overloaded API and the per-minute limit. Not tested: real Claude, a deployed server, or real costs.
+
+### 2026-12-24 · Integrate #6 with the national lookup
+
+Resolved the guide branch against current map controls and seven tools. Added js/national-ask.js and tests. Checked mobile and desktop layouts and compared all 55 × 43 menu combinations against the bundled record reader, including missing sources. This checks display consistency only. No new publisher validation or live model evaluation. GUIDE_URL remains empty.
+
 # Weather, drylands and hazards · 2026-12-24
 
 Added `data/climate.json` (4.4 MB, about 1 MB compressed) and `data/hazards.json` (0.17 MB), `js/climate.js`, three scripts in `scripts/data/` and seven ledger entries. Both files load only when first needed. Four layers (temperature, rainfall, wind, deserts and drylands), five overlays (winds, deserts, cyclones, tsunamis, tornadoes), a month picker, and blocks in the place and country panels.

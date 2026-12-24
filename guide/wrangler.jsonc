@@ -1,0 +1,16 @@
+{
+  "name": "ubuntu-atlas-guide",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The API key is a secret: npx wrangler secret put ANTHROPIC_API_KEY --config guide/wrangler.jsonc
+  "vars": {
+    "ALLOWED_ORIGINS": "https://markkakembo.github.io",
+    "DAILY_LIMIT_USD": "2",
+    "MONTHLY_LIMIT_USD": "20",
+    "DAILY_CALLS_PER_VISITOR": "60"
+  },
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+  "ratelimits": [{ "name": "PER_MINUTE", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
+}

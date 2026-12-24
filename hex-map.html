@@ -187,6 +187,9 @@ tr:hover td { background: var(--panel-2); cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 13px; text-align: start; }
 .chips button:hover { border-color: var(--brass); }
+.lookup { display:grid; gap:8px; min-width:0; }
+.lookup select { width:100%; min-width:0; max-width:100%; }
+#askLog a { color:var(--brass); text-decoration:underline; }
 .askbox { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-end; }
 .askbox textarea { flex: 1; min-width: 0; resize: none; font: 16px/1.4 var(--f-body); color: inherit; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; max-height: 120px; }
 .askbox textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 0; }
@@ -1798,6 +1801,8 @@ async function boot() {
 <script src="js/focus.js"></script>
 <script src="js/relief.js"></script>
 <script src="js/minerals.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/national-ask.js"></script>
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/routes.js"></script>
