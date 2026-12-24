@@ -3,7 +3,7 @@ const version = 'development'
 const flags = []
 const prefix='ubuntu-atlas:'+self.registration.scope+':'
 const cacheName=prefix+version
-const shell=['./','index.html','atlas.css','atlas.js','logic.js','manifest.webmanifest',
+const shell=['./','index.html','quality.html','quality.js','coverage.js','atlas.css','atlas.js','logic.js','manifest.webmanifest',
   'icon.svg','icon-192.png','icon-512.png','data/meta.json','data/series.json',
   'data/sources.json','data/outlines.json',...flags]
 const urls=new Set(shell.map(path=>new URL(path,self.registration.scope).href))
