@@ -8,13 +8,13 @@ export function load() {
   return {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
-    outlines: read('data/outlines.json'), elections: read('data/elections.json'),
+    outlines: read('data/outlines.json'), news: read('data/news.json'), elections: read('data/elections.json'),
     routes: read('data/routes.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, elections, routes, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, news, routes, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -70,6 +70,16 @@ export function validate({ countries, meta, sources, series, outlines, elections
     assert(count > 0)
     assert.equal(count, source.n_records)
     assert.deepEqual([...years].sort((a,b) => a-b), layer.years)
+  }
+  assert.equal(cite(news.source).n_records, Object.values(news.countries).flatMap(c => c.outlets).length)
+  assert.deepEqual(Object.keys(news.countries).sort(), codes, 'News ISO mismatch')
+  for (const [iso, { outlets, gap }] of Object.entries(news.countries)) {
+    assert(outlets.length ? !gap : gap, 'News outlets or a stated gap ' + iso)
+    for (const o of outlets) {
+      assert(o.name && o.medium, 'News outlet ' + iso)
+      assert([undefined, 'state', 'private', 'independent', 'exile', 'un'].includes(o.control), 'News label ' + iso)
+      assert(o.site === undefined || new URL(o.site).protocol === 'https:', 'News website ' + iso)
+    }
   }
   assert.deepEqual(Object.keys(elections.countries).sort(), codes, 'Election ISO mismatch')
   const counted = Object.fromEntries(elections.sources.map(id => [id, 0]))
