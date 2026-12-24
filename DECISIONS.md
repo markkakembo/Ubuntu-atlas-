@@ -39,9 +39,17 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
 - **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
 
+# Rail, sea and air routes · 2026-12-24
+
+- **Three switches on the full map, off by default**, instead of a "Show me" map: routes are lines that belong on top of any map. `data/routes.json` loads after the map is ready, so a failure there does not stop the map.
+- **"In use" needs more than volunteer mapping.** Railway status comes from the African Transport Systems Database. A line that only OpenStreetMap shows as running is "not confirmed", because it also maps Libyan lines with no known service. This leaves some lines that have really opened, such as Tanzania's new Dar es Salaam railway, as "not confirmed". A second open source for openings would change this.
+- **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
+- **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
+- The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.
+
 # Minerals and 3D land · 24 December 2026
 
-- **No new data and no new "Show me" layer.** The 970 USGS deposits and the tile elevations were already in the atlas, only hard to see. Leaving `data/`, `i18n/`, `LENSES` and the chat tools alone keeps the benchmark freeze valid, so this can merge before the first run. The cost is that the new labels are in English only and the guide cannot filter minerals. Reverse both after the baseline is recorded.
+- **No new data and no new "Show me" layer.** The 970 USGS deposits and the tile elevations were already in the atlas, only hard to see. Data, translations and the chat tools stay as they were. The new labels are in English only and the guide cannot filter minerals yet.
 - **"Rare metals" here means rare earths, lithium, tantalum and niobium.** The grouping is the atlas's, not the source's, so every metal can also be picked alone. Cobalt and platinum-group metals have their own groups.
 - **A deposit takes the colour of the metal you filter for, or else the first one the source lists.** The source does not say here that its first metal is the most valuable one.
 - **Parallel projection, not perspective.** Equal heights look equal everywhere, so one height scale is true for the whole picture. Raw WebGL 2 avoids a 3D library for one shape drawn 55,279 times.

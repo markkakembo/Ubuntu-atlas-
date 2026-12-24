@@ -54,8 +54,10 @@ const HIDDEN = [-1e5, -1e5];
 // Where a place is on screen, or far off screen if it is cut away or behind higher land
 function reliefScreen(x, y) {
   if (relief.flat) return reliefPoint(x, y, 0);
+  const i = hexAt(x, y), z = i === undefined ? 0 : RELIEF_H[i];
+  if (relief.drape) return reliefPoint(x, y, z);                // lines lie on the land and are never broken
   if (reliefBack(x, y) < relief.edge) return HIDDEN;
-  const i = hexAt(x, y), z = i === undefined ? 0 : RELIEF_H[i], slope = relief.up / Math.max(relief.rise, .01) / relief.k;
+  const slope = relief.up / Math.max(relief.rise, .01) / relief.k;
   for (let d = D; z + d * slope < 4000; d += D) {               // walk towards the viewer
     const j = hexAt(x + relief.s * d, y - relief.c * d);
     if (reliefShown(j) && RELIEF_H[j] > z + d * slope + 60) return HIDDEN;
@@ -183,6 +185,7 @@ function paintRelief() {
     gl.uniform4f(g.line.u("ink"), .98, .94, .84, .35); gl.drawArrays(gl.LINES, g.strong, g.faint);
   }
   ctx.drawImage(cv, 0, 0, W, H);
+  if (!relief.cut) { relief.drape = true; drawRoutes(); relief.drape = false; }
   if (layersOn.water) { relief.flat = true; drawWater(); relief.flat = false; }
   if (layersOn.flags && !focus) drawFlags();
   if (layersOn.cities) drawCities();

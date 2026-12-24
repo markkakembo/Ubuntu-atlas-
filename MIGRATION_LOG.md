@@ -54,11 +54,20 @@ Reworked the scoring, accounting and reports in `bench/` before any model was as
 - Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
 - Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
 
+# Rail, sea and air routes · 2026-12-24
+
+Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.
+
+- Four Eurostat figures were fetched again one at a time and matched: Paris CDG to Algiers 2024 (1,346,914 seats), Lisbon to Luanda 2024 (644,266), Istanbul to Cairo 2024 (874,957) and Rome to Tripoli 2010 (292,410).
+- Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
+- The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
+- Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.
+
 # Minerals and 3D land · 2026-12-24
 
 Added a Minerals button with a filter by metal, a card for each deposit, and a 3D view of any layer with side view, cut, turn and height controls (`js/minerals.js`, `js/relief.js`). Links can open them: `hex-map.html?view=3d&minerals=rare#ethiopia`.
 
-- Data hashes are unchanged, and `node bench/run.mjs freeze` reproduced `bench/freeze.json` exactly.
+- No data file changed.
 - 97 unit tests, 8 agent tests and 12 browser checks passed. One browser check compares over 1,000 tiles of DR Congo with the tile found under the pointer, and requires more than 97% to match.
 - One 3D frame of the whole continent took about 0.32 s on a machine with no graphics card. Not measured on real hardware.
 - Unverified: a physical phone, Safari, and the claude.ai copy, which this repo cannot update.
