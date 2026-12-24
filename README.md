@@ -82,6 +82,7 @@ js/crew.js          the Data updates panel and the web check
 js/routes.js        drawing, labels and country lists for railways, sea routes and flights
 agents/             the update crew, the malaria rebuild, and tests
 data/genomics.json  allele frequencies, F_ST results, migration corridors
+data/elections.json latest national elections (written by scripts/data/elections.py)
 i18n/*.json         ten translations; English is in the page
 flags/*.svg         55 national flags
 ```
