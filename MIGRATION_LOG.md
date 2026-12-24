@@ -78,3 +78,12 @@ Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and 
 # Local news sources · 2026-12-24
 
 Added a news block to the tile, city and country panels of the full map: 157 outlets in 51 countries, 47 with a checked website, and a stated reason for the other 4. `scripts/data/news.py` read all 54 RSF pages and the 2026 index, and stops if a listed name or quoted remark is missing. State, private and independent labels were set by reading RSF's text; the script does not check them. Ran the build, 16 unit, 8 agent and 12 browser checks, and looked at the panel at 1280 × 800 and 390 × 844. Not checked: whether each outlet is still publishing, where it has no link.
+
+# Minerals and 3D land · 2026-12-24
+
+Added a Minerals button with a filter by metal, a card for each deposit, and a 3D view of any layer with side view, cut, turn and height controls (`js/minerals.js`, `js/relief.js`). Links can open them: `hex-map.html?view=3d&minerals=rare#ethiopia`.
+
+- No data file changed.
+- 97 unit tests, 8 agent tests and 12 browser checks passed. One browser check compares over 1,000 tiles of DR Congo with the tile found under the pointer, and requires more than 97% to match.
+- One 3D frame of the whole continent took about 0.32 s on a machine with no graphics card. Not measured on real hardware.
+- Unverified: a physical phone, Safari, and the claude.ai copy, which this repo cannot update.

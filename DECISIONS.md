@@ -54,3 +54,13 @@ ElectionGuide comes first because IFES takes results from election authorities a
 ## Local news sources · 24 December 2026
 
 An outlet is listed only if Reporters Without Borders (RSF) names it on that country's page. This gives one outside rule for all countries instead of our own opinion of who is trustworthy. Being named is not an endorsement, and the panel says so. State broadcasters stay in the list with a label, because many people rely on them, and RSF's own remarks on credibility are shown where it makes them. The alternatives were Wikidata, which does not judge notability, and Reuters Institute trust scores, which cover only four African countries. A website is linked only after it was opened and showed the outlet's current news, because lapsed news domains get taken over: the address Wikidata gives for La Semaine Africaine now holds a gambling blog. Outlets are national, not specific to a tile. Revisit if RSF stops naming outlets or a source covers every country with audited standards.
+
+# Minerals and 3D land · 24 December 2026
+
+- **No new data and no new "Show me" layer.** The 970 USGS deposits and the tile elevations were already in the atlas, only hard to see. Data, translations and the chat tools stay as they were. The new labels are in English only and the guide cannot filter minerals yet.
+- **"Rare metals" here means rare earths, lithium, tantalum and niobium.** The grouping is the atlas's, not the source's, so every metal can also be picked alone. Cobalt and platinum-group metals have their own groups.
+- **A deposit takes the colour of the metal you filter for, or else the first one the source lists.** The source does not say here that its first metal is the most valuable one.
+- **Parallel projection, not perspective.** Equal heights look equal everywhere, so one height scale is true for the whole picture. Raw WebGL 2 avoids a 3D library for one shape drawn 55,279 times.
+- **Heights are exaggerated, and the panel always says by how much.** At true scale the continent looks flat.
+- **Coastal tiles below zero are drawn at sea level.** 135 of them average in the sea floor, down to −1,923 m. Inland tiles below the sea keep their depth. The stored figures are unchanged and the tile panel still shows them.
+- **Nothing is drawn underground.** No source in the atlas gives depth or rock layers, so the cut faces are plain.

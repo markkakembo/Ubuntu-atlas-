@@ -14,3 +14,6 @@
 - Routes: flights outside Europe have no open yearly source after 2019, and 803 airport pairs are known only from a 2014 list. Former sea routes cover sailing ships up to 1854; no open dataset was found for steamship and liner services of 1855 to 2000. Shipping lanes are modelled and stop near Africa.
 - Routes: 45 railways have a status that OpenStreetMap contradicts, shown on each line. 55 Eurostat pairs and 14 pairs from the 2019 list use airport codes that OpenFlights does not have, and are left out. The words on the route layers are in English only.
 - Routes: let the guide read them once the benchmark baseline is recorded.
+- The mineral list dates from 2005 (USGS OFR 2005-1294). The USGS has a newer [Africa compilation](https://doi.org/10.5066/P97EQWXP) with exploration sites and mineral occurrences, published in 2021. An import is in progress.
+- 135 coastal tiles in `data/hexes.json` have elevations below zero because the average includes the sea floor. The tile panel shows them as they are. Correct them where the grid is built, not by hand.
+- Translate the labels of the minerals filter and the 3D view after the baseline. In 3D, routes are drawn but cannot be tapped, and are hidden while the land is cut. Outlines of rivers, lakes, forests and rifts are not drawn; river tiles keep their blue tint.

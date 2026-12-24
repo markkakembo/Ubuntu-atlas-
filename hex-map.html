@@ -252,6 +252,22 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
 }
+/* 3D view and minerals */
+.views { position: fixed; z-index: 4; right: calc(max(12px, env(safe-area-inset-right, 0px)) + var(--panel-w, 0px)); top: calc(var(--bar-h, 56px) + 8px + env(safe-area-inset-top, 0px)); width: 236px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.views > * { pointer-events: auto; }
+.views .btn[aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
+#v3dBox { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+#v3dBox .note { margin: 6px 0 0; font-size: 11px; }
+.v3dset { display: flex; gap: 4px; }
+.v3dset .btn { flex: auto; padding: 5px 4px; font-size: 12px; }
+.v3drows { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 4px 8px; align-items: center; font-size: 12px; margin-top: 8px; }
+.v3drows input { width: 100%; margin: 0; accent-color: var(--brass); }
+.v3drows output { font: 11px var(--f-data); text-align: right; }
+#minBox { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; font-size: 12px; }
+#minBox select { width: 100%; margin-top: 4px; }
+#minBox .sw { align-items: baseline; } #minBox .sw span { white-space: normal; line-height: 1.25; }
+#minBox .note { margin: 6px 0 0; }
+@media (max-width: 760px) { .crumb { max-width: calc(100vw - 190px); } #v3dBox .note { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -297,6 +313,9 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 
 <div class="crumb" id="crumb" hidden></div>
 
+<div class="views"><div class="v3dset"><button class="btn" id="minBtn" aria-pressed="false">Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false">3D view</button></div>
+  <div id="v3dBox" hidden></div></div>
+
 <div class="legend" id="legend">
   <div class="lhd"><h3 id="lgTitle"></h3>
     <button id="lgInfo" aria-expanded="false" aria-label="About this layer" title="About this layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button>
@@ -304,6 +323,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   <div id="lgBar"></div>
   <div id="lgMore" hidden><div id="lgBody"></div><div class="src" id="lgSrc"></div></div>
   <div class="layers" id="layers" hidden></div>
+  <div id="minBox" hidden></div>
 </div>
 
 <aside class="inspector" id="inspector" hidden aria-label="Place">
@@ -642,8 +662,8 @@ function colorFn(L) {
 }
 
 // ------------------------------------------------------------------ geometry
-function toScreen(x, y) { return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
-function toWorld(px, py) { return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
+function toScreen(x, y) { if (relief) return reliefScreen(x, y); return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
+function toWorld(px, py) { if (relief) return reliefWorld(px, py); return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
 function hexAt(x, y) {
   const r = y / (D * S3 / 2), q = x / D - r / 2;
   let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
@@ -716,6 +736,7 @@ function paint() {
   const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H));
   g.addColorStop(0, "#113845"); g.addColorStop(1, "#0a1f29");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (relief) return paintRelief();
   if (layersOn.neighbours) drawNeighbours();
   if (view.s < 0.55) {
     if (cacheLens !== lensKey()) renderCache();
@@ -753,7 +774,7 @@ function polyline(c, close) {
   for (let k = 0; k < c.length; k += 2) { const [x, y] = toScreen(c[k], c[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   if (close) ctx.closePath();
 }
-function visible(c) { const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
+function visible(c) { if (relief) return true; const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
 let FORSEG = null, HOTSEG = null, forestSet = null;
 function clusterSegs(groups) {
   const dirs = [[1, 0, 0], [0, 1, 60], [-1, 1, 120], [-1, 0, 180], [0, -1, 240], [1, -1, 300]], Rr = D / S3, out = [];
@@ -956,6 +977,7 @@ const WONDER_C = { "Natural Wonder": "#7fd39b", "Cultural Wonder": "#f0c66b", "G
 function drawPoints() {
   for (const k of Object.keys(PT_STYLE)) {
     if (!layersOn[k]) continue;
+    if (k === "mines") { drawMinerals(); continue; }
     const st = PT_STYLE[k];
     for (const p of PTS[k]) {
       if (!seen(p.x, p.y)) continue;
@@ -1106,17 +1128,18 @@ function renderLegend() {
     : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
+  renderMinerals();
 }
 function renderLayers() {
   const groups = {
     "On the map": { flags: "Country flags", cities: "Cities", borders: "Borders", hotspots: "Crowded areas" },
     "Nature": { water: "Oceans & seas", neighbours: "Neighbouring lands", rivers: "Rivers", lakes: "Lakes", rifts: "Rift Valley", forests: "Forests" },
     "Routes": { rail: "Railways", sea: "Sea routes", air: "Flights", former: "Include former routes" },
-    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Mines", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
+    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Major mineral deposits", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
   };
   const names = Object.assign({}, ...Object.values(groups));
   $("#layers").innerHTML = Object.entries(groups).map(([g, ks]) => `<span class="lhead">${t(g)}</span>` + Object.keys(ks).map(k => `<label><input type="checkbox" id="ly-${k}" ${layersOn[k] ? "checked" : ""}>${t(ks[k])}</label>`).join("")).join("");
-  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); draw(); };
+  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); else renderMinerals(); draw(); };
 }
 
 // ------------------------------------------------------------------ inspector
@@ -1163,6 +1186,7 @@ function renderInspector() {
       <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
     </div>
     ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
+    ${mineralBlock(i)}
     ${newsBlock(c)}
     ${peopleBlock(i)}
     ${healthBlock(i)}
@@ -1641,10 +1665,15 @@ canvas.addEventListener("pointermove", e => {
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (pointers.size === 2 && pinch0) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch0.s * d / pinch0.d / view.s); moved = true; return; }
   if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
-  view.cx -= dx / view.s; view.cy += dy / view.s; draw();
+  if (relief && (e.shiftKey || e.buttons === 2)) { turnRelief(dx, dy); return; }
+  const from = toWorld(...p), to = toWorld(e.clientX, e.clientY);
+  view.cx -= to[0] - from[0]; view.cy -= to[1] - from[1]; draw();
 });
+canvas.addEventListener("contextmenu", e => { if (relief) e.preventDefault(); });
+const tileAt = (px, py) => relief ? reliefHit(px, py) : hexAt(...toWorld(px, py));
 const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
-  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = hexAt(x, y);
+  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = tileAt(e.clientX, e.clientY), ore = mineralAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 9 : 18);
+    if (ore) return showMineral(ore);
     if (focus) { if (i != null && focus.mask[i]) select(i); }
     else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
 canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -1652,24 +1681,26 @@ canvas.addEventListener("wheel", e => { e.preventDefault(); stopFly(); zoomAt(e.
 function zoomAt(px, py, f) {
   const [wx, wy] = toWorld(px, py);
   view.s = Math.max(0.03, Math.min(6, view.s * f));
-  view.cx = wx - (px - W / 2) / view.s; view.cy = wy + (py - H / 2) / view.s; draw();
+  const now = toWorld(px, py); view.cx += wx - now[0]; view.cy += wy - now[1]; draw();
 }
 function hover(e) {
   const tp = $("#tip");
   if (e.pointerType !== "mouse") return;
-  const route = routeAt(e.clientX, e.clientY);
+  const ore = mineralAt(e.clientX, e.clientY);
+  const route = !ore && routeAt(e.clientX, e.clientY);
   if (route) { tp.innerHTML = routeTip(route); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
-  const [x, y] = toWorld(e.clientX, e.clientY), i = hexAt(x, y);
+  const i = ore ? ore.h : tileAt(e.clientX, e.clientY);
   if (i == null || (focus && !focus.mask[i])) { tp.hidden = true; return; }
   const ct = cityByHex.get(i);
   let v = "";
   if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
   tp.innerHTML = `<b>${esc(ct ? ct.name : META.terrain[HEX.t[i]])}</b> · ${esc(civ(i).name)}<br><span style="color:var(--muted)">${esc(reg(i)?.name || "")}</span>${v}`;
+  if (ore) tp.innerHTML = mineralTip(ore);
   tp.style.left = e.clientX + 14 + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false;
 }
 canvas.addEventListener("pointerleave", () => $("#tip").hidden = true);
 window.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#modal").hidden) closeModal(); else if (closeMenus()) return; else if (document.body.classList.contains("panel")) select(null); else focusUp(); } });
-canvas.addEventListener("dblclick", e => { const i = hexAt(...toWorld(e.clientX, e.clientY)); if (i != null && !focus) setFocus({ iso: civ(i).iso }); });
+canvas.addEventListener("dblclick", e => { const i = tileAt(e.clientX, e.clientY); if (i != null && !focus) setFocus({ iso: civ(i).iso }); });
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -1738,12 +1769,15 @@ async function boot() {
   W = window.innerWidth; H = window.innerHeight; resize(); fit(); draw();
   window.addEventListener("resize", resize);
   openFromHash();
+  setupViews();
   $("#loading").hidden = true;
   startRoutes();
 }
 </script>
 <script src="js/news.js"></script>
 <script src="js/focus.js"></script>
+<script src="js/relief.js"></script>
+<script src="js/minerals.js"></script>
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/routes.js"></script>
