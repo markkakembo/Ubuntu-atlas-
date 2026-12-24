@@ -123,3 +123,7 @@ Use the existing national record reader in Ask when neither a sampler nor a serv
 - **The front page now names them.** Two "Start here" links open the land in 3D and the minerals. Before, nothing on the front page said that either existed.
 - **The top bar's height is watched, not measured once.** On narrow phones it takes a third row after the fonts load, and that row covered the Minerals and 3D view buttons.
 - **On phones the 3D sliders open at the bottom, in place of the legend,** so the land stays in sight while it is turned. The minerals panel starts with only the chooser, and the rest is folded.
+
+# Logo · 24 December 2026
+
+- **The logo is Africa in 55 hexagons, on black, in green, gold and red.** The count matches the 55 countries, but a tile does not stand for a particular country. A tile is drawn where at least half of it is land in `data/outlines.json`, with Madagascar as one tile, so smaller islands are not drawn. The black ground brings in the red, black and green tradition too. Two others were drawn: a U made of hexagon sides, and a black Africa on three bands. Replacing the three icon files reverses it.
