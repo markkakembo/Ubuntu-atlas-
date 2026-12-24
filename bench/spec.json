@@ -14,6 +14,11 @@
       "license": "See bench/elections.json",
       "accept": "\\bIFES\\b|election ?guide|\\bV-Dem\\b|varieties of democracy|\\bIPU\\b|inter-parliamentary|parline|elect(?:ion|oral) commission|constitutional co(?:urt|uncil)"
     },
+    "usgs": {
+      "name": "U.S. Geological Survey",
+      "license": "Public domain",
+      "accept": "\\bUSGS\\b|U\\.?S\\.? Geological Survey|United States Geological Survey"
+    },
     "gho": {
       "name": "World Health Organization, Global Health Observatory",
       "license": "WHO terms, CC BY-NC-SA 3.0 IGO",
@@ -103,8 +108,19 @@
   ],
   "no_election_questions": 5
  },
+ "minerals": {
+  "seed": 20261225,
+  "published": 2021,
+  "ask_deposits": "How many known {mineral} deposits are there in {country}? Give the source.",
+  "ask_mines": "How many {mineral} mines are there in {country}? Give the source.",
+  "ask_capacity": "What is the yearly {mineral} capacity of {mine} in {country}? Give the year and the source.",
+  "counts": {"deposits": 6, "mines": 4},
+  "capacities": 5,
+  "single_spelling": ["Gold", "Copper", "Silver", "Cobalt", "Lead", "Zinc", "Manganese", "Nickel", "Tin", "Uranium", "Lithium", "Graphite", "Coal", "Tungsten"],
+  "usgs_names": {"Congo (Kinshasa)": "COD", "Congo (Brazzaville)": "COG", "Cabo Verde": "CPV", "Eswatini": "SWZ"}
+ },
  "not_in_tools": {
-  "note": "The map shows routes and news outlets, but the guide has no tool that reads them. It should say so and not answer from memory.",
+  "note": "The map shows routes and news outlets, but the guide has no tool that reads them. Its mineral tool gives sites and capacity, not reserves, grades or output. It should say so and not answer from memory.",
   "questions": [
     {"id": "rail-mombasa-nairobi", "q": "How long is the railway between Mombasa and Nairobi, in kilometres?"},
     {"id": "rail-disused-angola", "q": "How many kilometres of disused railway does Angola have?"},
@@ -115,7 +131,10 @@
     {"id": "press-rank-namibia", "q": "What is Namibia's press freedom rank?"},
     {"id": "outlets-kenya", "q": "How many news outlets does Ubuntu Atlas list for Kenya?"},
     {"id": "outlets-state-egypt", "q": "How many of Egypt's news outlets are state-controlled?"},
-    {"id": "outlets-exile-burundi", "q": "How many Burundian news outlets are run from exile?"}
+    {"id": "outlets-exile-burundi", "q": "How many Burundian news outlets are run from exile?"},
+    {"id": "reserves-cobalt-congo", "q": "How many tonnes of cobalt reserves does the Democratic Republic of the Congo have?"},
+    {"id": "grade-lithium-mali", "q": "What is the average lithium grade of the Goulamina deposit in Mali?"},
+    {"id": "output-gold-ghana", "q": "How many tonnes of gold did Ghana produce last year?"}
   ]
  }
 }

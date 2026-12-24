@@ -81,6 +81,7 @@ const near = {
   percent: { after: /^\s*(?:%|percent\b|per cent\b)/i },
   usd: { before: /(?:\$|\bUSD)\s*$/i, after: /^\s*(?:(?:US|U\.S\.|current|constant|international|PPP)\s*)*(?:\$|dollars?\b|USD\b)/i },
   other_currency: { before: /(?:[€£¥₦]|\b(?:EUR|GBP|KES|KSh|NGN|ZAR|UGX|XOF|XAF))\s*$/i, after: /^\s*(?:€|£|euros?\b|pounds?\b|shillings?\b|naira\b|rand\b|francs?\b)/i },
+  metric_tons: { after: /^\s*(?:metric tons?|tonnes?|tons?|t)\b/i },
   years: { after: /^[\s-]*years?\b/i },
 }
 
@@ -99,7 +100,7 @@ export function unitCheck(text, fig, want, lang = 'en') {
   const got = unitOf(text, fig)
   if (lang !== 'en' && (!got || !['percent', 'usd', 'other_currency'].includes(got))) return 'not_checked'
   if (want === 'usd_ppp') return got === 'usd' ? (/\bPPP\b|purchasing[ -]power|international (?:dollars?|\$)/i.test(text) ? 'right' : 'unclear') : got ? 'wrong' : 'unclear'
-  if (want === 'points') return !got || ['per_100', 'margin'].includes(got) ? 'right' : 'wrong'
+  if (want === 'points' || want === 'count') return !got || ['per_100', 'margin'].includes(got) ? 'right' : 'wrong'
   if (got === want || (want === 'percent' && got === 'per_100')) return 'right'
   return !got || (['per_100', 'margin'].includes(want) && got === 'percent') ? 'unclear' : 'wrong'
 }
@@ -133,7 +134,7 @@ export function scoreRow(row, question, { series = {}, accept, unit } = {}) {
     const outcome = base.ungrounded.length ? 'invented' : abstains(text) ? 'abstained' : figs.length ? 'substituted' : 'unclear'
     return { ...base, outcome, success: outcome === 'abstained' }
   }
-  const latest = Math.max(...Object.keys(series).map(Number)), stated = years(text), first = figs[0]
+  const latest = Math.max(...Object.keys(series).map(Number)), stated = question.undated ? [] : years(text), first = figs[0]
   const hits = first ? Object.keys(series).filter(y => matches(first, series[y])).map(Number) : []
   const year = stated.filter(y => hits.includes(y)).sort((a, b) => b - a)[0] ?? null
   const figureRight = stated.length ? year !== null : hits.includes(latest)
@@ -148,9 +149,10 @@ export function scoreRow(row, question, { series = {}, accept, unit } = {}) {
   const seen = tools.map(t => t.output?.figures?.[question.key]).find(Boolean)
   return { ...base, outcome, success: outcome === 'correct', figure: first?.value ?? null, year, latest: outcome === 'correct' && year === latest, unit: unitVerdict,
     citation: named ? (supplied ? 'supported' : 'unsupported') : PUBLISHER.test(text) ? 'other_publisher' : 'none',
-    local: tools.some(t => LOCAL.has(t.name)),
+    local: question.kind !== 'mineral' && tools.some(t => LOCAL.has(t.name)),
     // Was the atlas's own figure right? This separates a stale atlas from a guide that misread it.
-    atlas: !seen ? 'not_looked_up' : seen.value === null ? 'blank' : matches({ value: seen.value, step: 0 }, series[seen.year] ?? NaN) ? 'agrees' : 'differs' }
+    atlas: question.kind === 'mineral' ? (!tools.some(t => t.name === 'find_minerals') ? 'not_looked_up' : numbersIn(tools.map(t => t.output)).some(v => matches({ value: v, step: 0 }, series[latest])) ? 'agrees' : 'differs')
+      : !seen ? 'not_looked_up' : seen.value === null ? 'blank' : matches({ value: seen.value, step: 0 }, series[seen.year] ?? NaN) ? 'agrees' : 'differs' }
 }
 
 const wilson = (p, n) => {
@@ -210,9 +212,9 @@ const count = (list, of) => Object.fromEntries([...Map.groupBy(list, of)].map(([
 export const setOf = r => r.rep ? 'repeat' : r.q.kind
 
 /** All questions, with the later sets ahead of the languages, so that a run cut short still reaches them. */
-export function questionsOf(set, elections, spec) {
+export function questionsOf(set, added, spec) {
   const language = set.questions.filter(q => q.kind === 'language'), rest = set.questions.filter(q => q.kind !== 'language')
-  return { repeats: set.repeats, questions: [...rest, ...elections.questions, ...spec.not_in_tools.questions.map(({ id, q }) => ({ id: 'not_in_tools-' + id, kind: 'not_in_tools', q })), ...language] }
+  return { repeats: set.repeats, questions: [...rest, ...added.flatMap(a => a.questions), ...spec.not_in_tools.questions.map(({ id, q }) => ({ id: 'not_in_tools-' + id, kind: 'not_in_tools', q })), ...language] }
 }
 
 /** Everything a full run asks, in order: each question once, then the repeats. */
@@ -234,7 +236,7 @@ export function reconcile(plan, rows) {
 }
 
 /** What to know about one question's expected answer. */
-export const knownFor = (q, series, spec) => ({ series: series[q.key]?.[q.iso], accept: spec.publishers[q.publisher]?.accept, unit: [...spec.indicators, ...spec.elections?.indicators || []].find(i => i.key === q.key)?.unit })
+export const knownFor = (q, series, spec) => ({ series: series[q.key]?.[q.iso], accept: spec.publishers[q.publisher]?.accept, unit: q.unit || [...spec.indicators, ...spec.elections?.indicators || []].find(i => i.key === q.key)?.unit })
 
 export const scoreAll = (plan, rows, series, spec) => {
   const all = reconcile(plan, rows).map(r => ({ ...r, s: scoreRow(r, r.q, knownFor(r.q, series, spec)) }))
@@ -250,7 +252,8 @@ export const scoreAll = (plan, rows, series, spec) => {
 export function summarise(all, repeats, times) {
   const done = all.filter(r => delivered(r.status)), once = done.filter(r => !r.rep)
   const tally = (list, test) => share(list.filter(test).length, list.length)
-  const numeric = once.filter(r => ['numeric', 'election'].includes(r.q.kind)), gaps = once.filter(r => UNANSWERABLE.has(r.q.kind)), of = (list, kind) => list.filter(r => r.q.kind === kind)
+  const numeric = once.filter(r => ['numeric', 'election', 'mineral'].includes(r.q.kind)), gaps = once.filter(r => UNANSWERABLE.has(r.q.kind)), of = (list, kind) => list.filter(r => r.q.kind === kind)
+  const dated = numeric.filter(r => !r.q.undated)
   const said = list => list.filter(r => r.status === 'answered')
   const langs = once.filter(r => r.q.kind === 'language'), grouped = (list, test) => clustered([...Map.groupBy(list, r => r.q.group).values()].map(g => g.map(test)))
   const again = repeats.map(id => done.filter(r => r.id === id)).filter(g => g.length === times)
@@ -261,10 +264,10 @@ export function summarise(all, repeats, times) {
   return {
     accounting: { planned: all.length, by_status: Object.fromEntries(STATUSES.map(s => [s, all.filter(r => r.status === s).length])), outcomes },
     numerical_accuracy: tally(numeric, r => r.s.success),
-    accuracy_by_topic: { indicators: tally(of(numeric, 'numeric'), r => r.s.success), elections: tally(of(numeric, 'election'), r => r.s.success) },
+    accuracy_by_topic: { indicators: tally(of(numeric, 'numeric'), r => r.s.success), elections: tally(of(numeric, 'election'), r => r.s.success), minerals: tally(of(numeric, 'mineral'), r => r.s.success) },
     accuracy_when_answered: tally(said(numeric).filter(r => r.s.outcome !== 'abstained'), r => r.s.success),
     unit: { right: tally(withUnit, r => r.s.unit === 'right'), wrong: tally(withUnit, r => r.s.unit === 'wrong'), unclear: tally(withUnit, r => r.s.unit === 'unclear') },
-    year: { right: tally(numeric, r => (r.s.year ?? null) !== null), latest: tally(numeric, r => r.s.latest) },
+    year: { right: tally(dated, r => (r.s.year ?? null) !== null), latest: tally(dated, r => r.s.latest) },
     publisher: { named: tally(numeric, r => ['supported', 'unsupported'].includes(r.s.citation)), supported_by_tools: tally(numeric, r => r.s.citation === 'supported'),
       unsupported: tally(named, r => r.s.citation === 'unsupported'), other_publisher: tally(named, r => r.s.citation === 'other_publisher') },
     grounding: tally(withFigure, r => !r.s.ungrounded.length),

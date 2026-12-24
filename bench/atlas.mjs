@@ -69,7 +69,7 @@ export async function openAtlas(call) {
         const rules = {}
         for (const lang of langs) { await setLang(lang); rules[lang] = askRules() }
         await setLang('en')
-        return { rules, tools: TOOLS.map(({ run, ...d }) => d), code: TOOLS.map(t => String(t.run)) }
+        return { rules, tools: TOOLS.map(({ run, ...d }) => d), code: [...TOOLS.map(t => t.run), mineralsOf, capacityWords, JSON.stringify(MIN_NAMES)].map(String) }
       }, langs),
       tool: (name, input) => page.evaluate(([name, input]) => TOOLS.find(t => t.name === name).run(input), [name, input]),
       /** One question in a fresh conversation, with the map back at its starting view. */

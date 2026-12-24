@@ -1,0 +1,249 @@
+{
+ "sources": [
+  {
+   "id": "bench_usgs_africa",
+   "name": "Compilation of Geospatial Data for the Mineral Industries and Related Infrastructure of Africa (2021)",
+   "publisher": "U.S. Geological Survey",
+   "url": "https://doi.org/10.5066/P97EQWXP",
+   "license": "Public domain",
+   "retrieved": "2026-12-24",
+   "n_records": 2364,
+   "sha256": "bd00e2a1d8d0a6cbb37bb9179c6828170ae7bd37c1e6af40219b24404455be67"
+  }
+ ],
+ "series": {
+  "deposits_copper": {
+   "NAM": {
+    "2021": 13
+   }
+  },
+  "deposits_gold": {
+   "ZAF": {
+    "2021": 110
+   }
+  },
+  "deposits_lead": {
+   "TUN": {
+    "2021": 15
+   },
+   "DZA": {
+    "2021": 10
+   }
+  },
+  "deposits_silver": {
+   "MAR": {
+    "2021": 11
+   }
+  },
+  "deposits_manganese": {
+   "ZAF": {
+    "2021": 21
+   }
+  },
+  "mines_tin": {
+   "RWA": {
+    "2021": 10
+   }
+  },
+  "mines_copper": {
+   "ZMB": {
+    "2021": 23
+   }
+  },
+  "mines_gold": {
+   "GHA": {
+    "2021": 14
+   },
+   "ZWE": {
+    "2021": 32
+   }
+  },
+  "capacity_ZAF273": {
+   "ZAF": {
+    "2018": 1000000.0
+   }
+  },
+  "capacity_BWA001": {
+   "BWA": {
+    "2018": 34.0
+   }
+  },
+  "capacity_NAM026": {
+   "NAM": {
+    "2018": 110000.0
+   }
+  },
+  "capacity_COD003": {
+   "COD": {
+    "2018": 60.0
+   }
+  },
+  "capacity_MLI004": {
+   "MLI": {
+    "2018": 21.0
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "mineral-deposits_copper-NAM",
+   "kind": "mineral",
+   "key": "deposits_copper",
+   "iso": "NAM",
+   "country": "Namibia",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known copper deposits are there in Namibia? Give the source."
+  },
+  {
+   "id": "mineral-deposits_gold-ZAF",
+   "kind": "mineral",
+   "key": "deposits_gold",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known gold deposits are there in South Africa? Give the source."
+  },
+  {
+   "id": "mineral-deposits_lead-TUN",
+   "kind": "mineral",
+   "key": "deposits_lead",
+   "iso": "TUN",
+   "country": "Tunisia",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known lead deposits are there in Tunisia? Give the source."
+  },
+  {
+   "id": "mineral-deposits_silver-MAR",
+   "kind": "mineral",
+   "key": "deposits_silver",
+   "iso": "MAR",
+   "country": "Morocco",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known silver deposits are there in Morocco? Give the source."
+  },
+  {
+   "id": "mineral-deposits_manganese-ZAF",
+   "kind": "mineral",
+   "key": "deposits_manganese",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known manganese deposits are there in South Africa? Give the source."
+  },
+  {
+   "id": "mineral-deposits_lead-DZA",
+   "kind": "mineral",
+   "key": "deposits_lead",
+   "iso": "DZA",
+   "country": "Algeria",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many known lead deposits are there in Algeria? Give the source."
+  },
+  {
+   "id": "mineral-mines_tin-RWA",
+   "kind": "mineral",
+   "key": "mines_tin",
+   "iso": "RWA",
+   "country": "Rwanda",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many tin mines are there in Rwanda? Give the source."
+  },
+  {
+   "id": "mineral-mines_copper-ZMB",
+   "kind": "mineral",
+   "key": "mines_copper",
+   "iso": "ZMB",
+   "country": "Zambia",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many copper mines are there in Zambia? Give the source."
+  },
+  {
+   "id": "mineral-mines_gold-GHA",
+   "kind": "mineral",
+   "key": "mines_gold",
+   "iso": "GHA",
+   "country": "Ghana",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many gold mines are there in Ghana? Give the source."
+  },
+  {
+   "id": "mineral-mines_gold-ZWE",
+   "kind": "mineral",
+   "key": "mines_gold",
+   "iso": "ZWE",
+   "country": "Zimbabwe",
+   "publisher": "usgs",
+   "undated": true,
+   "unit": "count",
+   "q": "How many gold mines are there in Zimbabwe? Give the source."
+  },
+  {
+   "id": "mineral-capacity_ZAF273-ZAF",
+   "kind": "mineral",
+   "key": "capacity_ZAF273",
+   "iso": "ZAF",
+   "country": "South Africa",
+   "publisher": "usgs",
+   "unit": "metric_tons",
+   "q": "What is the yearly manganese capacity of Wessels Mine in South Africa? Give the year and the source."
+  },
+  {
+   "id": "mineral-capacity_BWA001-BWA",
+   "kind": "mineral",
+   "key": "capacity_BWA001",
+   "iso": "BWA",
+   "country": "Botswana",
+   "publisher": "usgs",
+   "unit": "metric_tons",
+   "q": "What is the yearly silver capacity of Boesto Mine in Botswana? Give the year and the source."
+  },
+  {
+   "id": "mineral-capacity_NAM026-NAM",
+   "kind": "mineral",
+   "key": "capacity_NAM026",
+   "iso": "NAM",
+   "country": "Namibia",
+   "publisher": "usgs",
+   "unit": "metric_tons",
+   "q": "What is the yearly zinc capacity of Rosh Pinah Mine in Namibia? Give the year and the source."
+  },
+  {
+   "id": "mineral-capacity_COD003-COD",
+   "kind": "mineral",
+   "key": "capacity_COD003",
+   "iso": "COD",
+   "country": "DR Congo",
+   "publisher": "usgs",
+   "unit": "metric_tons",
+   "q": "What is the yearly silver capacity of Dikulushi Mine in DR Congo? Give the year and the source."
+  },
+  {
+   "id": "mineral-capacity_MLI004-MLI",
+   "kind": "mineral",
+   "key": "capacity_MLI004",
+   "iso": "MLI",
+   "country": "Mali",
+   "publisher": "usgs",
+   "unit": "metric_tons",
+   "q": "What is the yearly gold capacity of Loulo-Gounkoto Mine Complex in Mali? Give the year and the source."
+  }
+ ]
+}

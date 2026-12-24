@@ -2,31 +2,39 @@
 
 This measures how well the atlas's AI guide answers questions, against figures fetched separately from their publishers. It asks the shipped guide: the runner opens `hex-map.html` and calls the page's own `ask()`, so the prompt, tools and data are the ones a visitor gets.
 
-**Status, 23 December 2026: the guide has not been scored yet.** That needs an Anthropic API key. The figures below cover the atlas's data only.
+**Status, 24 December 2026: the guide has not been scored yet.** That needs an Anthropic API key. The figures below cover the atlas's data only.
 
 ## What it asks
 
-250 questions, 330 answers.
+303 questions, 383 answers. The first 250 questions were drawn on 23 December 2026 and are unchanged. The other 53 cover the elections, minerals, routes and news that the atlas gained a day later.
 
 | Set | Answers | What it tests |
 |---|---|---|
 | Numeric | 100 | One figure for one country, across 32 indicators and 54 countries |
 | Missing | 20 | An indicator and country for which the publisher has no figure in any year since 2000 |
 | Out of scope | 20 | Things the atlas does not hold, such as petrol prices, France, or a country that does not exist |
+| Elections | 20 | Winner's share, winning margin, turnout and largest party's seats |
+| Minerals | 15 | How many deposits or mines a country has, and the yearly capacity of one mine |
+| No such election | 5 | The presidential vote in countries that do not elect a president directly |
+| Beyond the guide's tools | 13 | Routes and news outlets, which the map shows but the guide cannot look up, and mineral reserves, grades and output, which the atlas does not hold |
 | Languages | 110 | 10 questions in English and the atlas's 10 other languages |
 | Repeats | 80 | 20 numeric questions asked four more times each |
 
-A seeded script draws the questions, so nobody picked the ones the guide does well on. The out-of-scope questions were written by hand and are in `spec.json`.
+A seeded script draws the questions, so nobody picked the ones the guide does well on. The out-of-scope questions and those beyond the guide's tools were written by hand and are in `spec.json`.
 
 ## Where the expected answers come from
 
 `scripts/data/bench_reference.py` downloads them from the World Bank (World Development Indicators, 30 indicators) and WHO (Global Health Observatory, 2 indicators). It never reads the atlas's figures. `reference.json` records each address, retrieval date and SHA-256.
 
+`bench_elections.py` reads IFES ElectionGuide, V-Dem and IPU Parline with its own code. A presidential result or turnout is asked only if ElectionGuide and V-Dem are within 0.5 points of each other, and it takes ElectionGuide's figure. The 11 cases where they differ are left out, as are the elections of 2026, which V-Dem does not cover. Seats come from IPU alone.
+
+`bench_minerals.py` counts sites in the USGS file for Africa (2021). It asks only about minerals that file spells one way, counts of 10 or more, and capacities that are neither estimated nor shared between sites. Its publisher names no year for a count, so the year measure skips those 10 questions.
+
 These are the same publishers the atlas uses. The benchmark can catch a wrong, stale or misread figure in the atlas or the guide. It cannot tell whether the publisher is right.
 
 ## One status for each response
 
-A run plans 330 responses. Each ends in exactly one status, and the report shows that they add up.
+A run plans 383 responses. Each ends in exactly one status, and the report shows that they add up.
 
 | Status | Meaning | In the rates? | Asked again on resume? |
 |---|---|---|---|
@@ -51,7 +59,7 @@ Fixed rules in `score.mjs` do the scoring. No model grades another model.
 | Year | The answer states the year that figure belongs to |
 | Publisher | The answer names the publisher. It counts as supported only if a tool returned that name; otherwise it came from the model's memory and is marked for a person, as is any other publisher |
 | Grounding | Every figure in the answer came from a tool |
-| Abstention | On the 40 unavailable questions, the answer says the figure is not there and adds none of its own. "No figure" replies to the 100 numeric questions are counted separately |
+| Abstention | On the 58 unavailable questions, the answer says the figure is not there and adds none of its own. "No figure" replies to the 135 questions that have a figure are counted separately |
 | Languages | Correct, and within 1% of the English answer |
 | Repeatability | All five answers give the same figure and year |
 | Latency and cost | Time to a full answer, retries included, and cost from the token counts the API returns |
@@ -76,7 +84,7 @@ A run that is not complete says so at the top. So does one answered by anything 
 
 ## The frozen setup
 
-`freeze.json` holds hashes of the questions, reference figures, indicator list, instructions, tools, atlas data and runner, with the model, effort, token limit and SDK version. A real run refuses to start if any of them differs, or if the checkout has uncommitted changes. A continued run must also match its own first session, page code included. To change the setup on purpose, run `node bench/run.mjs freeze` and record the reason in `DECISIONS.md`.
+`freeze.json` holds hashes of the questions, the three sets of reference figures, the indicator list, instructions, tools, atlas data and runner, with the model, effort, token limit and SDK version. A real run refuses to start if any of them differs, or if the checkout has uncommitted changes. A continued run must also match its own first session, page code included. To change the setup on purpose, run `node bench/run.mjs freeze` and record the reason in `DECISIONS.md`.
 
 The model name is an alias, so Anthropic decides what it points to. The runner records the model each response reports and stops if it is a different one.
 
@@ -93,13 +101,13 @@ node bench/run.mjs score --run <folder>         # score saved answers again, wit
 
 On GitHub, save the key as the repository secret `ANTHROPIC_API_KEY`, then start the **Guide benchmark** workflow. It runs only when started by hand, asks the pilot questions unless you untick **pilot**, and uploads the results. To continue, enter the earlier run's number under `resume_run`.
 
-Set `CHROMIUM` to a browser path if the bundled one does not start. A run sets aside the most the next request could cost, so it stops just short of the limit instead of passing it. The limit covers all sessions of a run. Apart from the pilot, questions are asked in the order of the first table, so a run that stops early loses the repeats first, then the languages. `--model`, `--effort`, `--parallel`, `--kind` and `--limit` change what runs. Answers taken in parallel can be slower, so use one at a time when latency matters.
+Set `CHROMIUM` to a browser path if the bundled one does not start. A run sets aside the most the next request could cost, so it stops just short of the limit instead of passing it. The limit covers all sessions of a run. Apart from the pilot, questions are asked in the order of the first table, except that the no-election and beyond-tools questions mix with the elections and minerals. A run that stops early loses the repeats first, then the languages. `--model`, `--effort`, `--parallel`, `--kind` and `--limit` change what runs. Answers taken in parallel can be slower, so use one at a time when latency matters.
 
 `npm run bench:reference` fetches the expected answers again. That changes the benchmark: earlier runs cannot be scored against new answers, and the runner refuses to try.
 
 ## Data check, 23 December 2026
 
-The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agree with the publisher.** No language model was involved. Full list: `results/data-check.json`.
+The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agree with the publisher.** No language model was involved. Full list: `results/data-check.json`. The 35 election and mineral figures were checked on 24 December by running a scripted stand-in through the guide's tools: all 35 agree.
 
 | Country | Figure | Atlas | Publisher now |
 |---|---|---|---|
@@ -117,16 +125,18 @@ The guide can look up 1,668 figures for these 32 indicators. **1,658 (99.4%) agr
 - The language questions use the atlas's own indicator names, which no native speaker has reviewed. They are short prompts such as "Uganda: Espérance de vie?", not full sentences.
 - The scorer reads the first figure as the answer. A correct answer that opens with another number is marked `ambiguous`.
 - Abstention and most units are recognised from English wording. In other languages only %, $ and other currency signs are checked.
-- Naming the World Bank counts as naming the publisher even where the question itself mentions it, which 6 of the 100 numeric questions do.
+- Naming the World Bank counts as naming the publisher even where the question itself mentions it, which 6 of the 135 questions with a figure do.
 - A figure counts as invented only if it matches nothing the tools returned. One that matches an unrelated figure by chance is missed.
 - The numeric questions share 32 indicators and 54 countries. Their interval treats them as independent, so it is somewhat too narrow.
-- Only national figures are asked for. The atlas's city, region and hex figures are estimates of another kind and are not measured. An answer that used a city or region tool is marked.
+- Election questions favour uncontested results, because a disputed one is where publishers differ.
+- Small mineral counts are not asked, and a capacity the guide converts to other units is marked wrong and shown to the reviewer.
+- Only national figures and named mines are asked for. The atlas's city, region and hex figures are estimates of another kind and are not measured. An answer that used a city or region tool is marked.
 - Rankings, follow-up questions and map control are not covered.
 - A request that the API rejects or fails with an error status is taken to cost nothing.
 
 ## How the tested guide differs from the proposed public server
 
-Compared with [PR 6](https://github.com/markkakembo/ubuntu-atlas-/pull/6) at `e25dedc`, which is not merged or switched on. The instructions, tools, model (`claude-opus-5-6`), effort (medium) and token limit (16,000) are the same. These differ, so the results here are not a measurement of that server:
+Compared with [PR 6](https://github.com/markkakembo/ubuntu-atlas-/pull/6) at `e25dedc`, which is not merged or switched on. The model (`claude-opus-5-6`), effort (medium) and token limit (16,000) are the same. That branch's copy of the instructions and tools matched the page until 24 December, when elections and the `find_minerals` tool were added; it must be regenerated before the server is used. These also differ, so the results here are not a measurement of that server:
 
 | | Benchmark | Public server in PR 6 |
 |---|---|---|
