@@ -70,17 +70,22 @@ export function validate({ countries, meta, sources, series, outlines, elections
     assert.equal(count, source.n_records)
     assert.deepEqual([...years].sort((a,b) => a-b), layer.years)
   }
-  const votes = Object.values(elections.countries)
   assert.deepEqual(Object.keys(elections.countries).sort(), codes, 'Election ISO mismatch')
-  assert.equal(cite(elections.source).n_records, votes.flatMap(v => [v.president, v.legislature]).filter(Boolean).length)
+  const counted = Object.fromEntries(elections.sources.map(id => [id, 0]))
+  const share = v => v === null || (v >= 0 && v <= 100)
   for (const [iso, vote] of Object.entries(elections.countries)) {
-    for (const part of [vote.president, vote.legislature, vote.turnout].filter(Boolean)) {
-      assert(part.year >= elections.since && part.year <= elections.through, 'Election year ' + iso)
-      for (const [key, value] of Object.entries(part))
-        if (!['year', 'runoff'].includes(key)) assert(value === null || (value >= 0 && value <= 100), 'Election figure ' + iso)
+    const { president: p, parliament: s, turnout: v } = vote
+    for (const part of [p, s, v].filter(Boolean)) {
+      assert(/^\d{4}-\d\d-\d\d$/.test(part.date) && +part.date.slice(0, 4) >= elections.since && part.date <= elections.checked, 'Election date ' + iso)
+      if (part.source) { cite(part.source); counted[part.source]++ }
     }
-    assert((vote.president?.winner ?? 0) + (vote.president?.second ?? 0) <= 100.5, 'Election shares ' + iso)
+    for (const pair of [p?.shares, p?.first].filter(Boolean))
+      assert(pair.length === 2 && pair.every(share) && pair[0] + pair[1] <= 100.5, 'Election shares ' + iso)
+    if (p?.votes) assert(p.votes[0] >= p.votes[1] && p.names.length === 2, 'Election votes ' + iso)
+    if (s?.seats) assert(s.party && s.seats <= s.total, 'Election seats ' + iso)
+    if (v) assert(share(v.value) && (!v.cast || Math.abs(100 * v.cast / v.registered - v.value) < 0.01), 'Election turnout ' + iso)
   }
+  for (const id of elections.sources) assert.equal(cite(id).n_records, counted[id], 'Election records ' + id)
   return warnings
 }
 

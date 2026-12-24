@@ -547,16 +547,42 @@
   "sha256": "974a8e883f65b8b4d2def1922fbf8d146c7ef5dbc91be197e4125b30db360e02"
  },
  {
+  "id": "electionguide",
+  "name": "ElectionGuide: national election results",
+  "publisher": "International Foundation for Electoral Systems (IFES)",
+  "kind": "international",
+  "url": "https://www.electionguide.org/",
+  "used_for": "Elections: presidents, votes and turnout",
+  "license": "Free for non-commercial use with attribution to IFES ElectionGuide",
+  "retrieved": "2026-12-24",
+  "n_records": 45,
+  "sha256": "bde7c03316d203019c4ed7382871b6bd9a0eda3dab7c08246a87cc1a92eb2ab2",
+  "notes": "IFES takes results from election authorities and other official sources. Shares recalculated by the atlas from votes and valid votes, and turnout from votes cast and registered voters. Digest covers every page read."
+ },
+ {
+  "id": "ipu_parline",
+  "name": "Parline: elections to lower and single chambers",
+  "publisher": "Inter-Parliamentary Union",
+  "kind": "international",
+  "url": "https://data.ipu.org/",
+  "used_for": "Elections: parliament seats, and turnout where ElectionGuide has none",
+  "license": "CC BY-NC-SA 4.0",
+  "retrieved": "2026-12-24",
+  "n_records": 43,
+  "sha256": "6b9a40799865d59e767ca7d8ea6ad0316e04b6b4e1a850e9815809e90062af5f",
+  "notes": "Seats at stake can include reserved and co-opted seats. Digest covers every page read."
+ },
+ {
   "id": "vdem",
-  "name": "V-Dem Country-Year dataset v16: national election results",
+  "name": "V-Dem Country-Year dataset v16",
   "publisher": "Varieties of Democracy (V-Dem) Institute, University of Gothenburg",
   "kind": "international",
   "url": "https://github.com/vdeminstitute/vdemdata",
-  "used_for": "Elections: winner's vote share, winning margin, turnout, largest party's seats",
-  "license": "CC BY-SA 4.0 (dataset)",
+  "used_for": "Elections: first-round shares and turnout where ElectionGuide has none",
+  "license": "CC BY-SA 4.0",
   "retrieved": "2026-12-24",
-  "n_records": 93,
-  "sha256": "39b412d39a061c18f20c98e4ad4d6355b05a0441df31be4ee9aec420dc3d95ea",
-  "notes": "Latest national election 2010–2025 as compiled by V-Dem, not taken directly from each electoral commission. Vote shares are for the first or only round. Records = elections."
+  "n_records": 16,
+  "sha256": "fd6a028b99233da7dc1067cfaef1ea40a49aa31fc445ec648af4b4af2552dc00",
+  "notes": "A compilation that can hold provisional results. Ends in 2025. Digest covers every page read."
  }
 ]

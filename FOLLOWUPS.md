@@ -8,4 +8,4 @@
 - The English explorer has no reviewed translations yet. Verify screen-reader navigation, Arabic RTL, Ethiopic fonts, physical phone installation and updates with real users. A Lighthouse accessibility score cannot establish those.
 - Verify the connected host, HTTPS installability, cache headers, cold and repeat visits, and preview Lighthouse results. Verify required checks on main. No branch settings were changed.
 
-- Elections stop at 2025 and have no names or vote counts. Compare every country with its electoral commission and add 2026. The new labels are in English only.
+- Elections: add the 2026 presidents of Benin, Congo, Cabo Verde, Uganda and Zambia, and the four withheld results, from their electoral commissions or courts. ElectionGuide shows the Gambia's vote due on 5 December 2026 as not yet held. ElectionGuide page changes can break the script; it stops when a country's list no longer parses. `data/elections.json` combines sources with different licences (IFES non-commercial, IPU CC BY-NC-SA, V-Dem CC BY-SA), so keep the source on each figure. The new labels are in English only.

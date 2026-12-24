@@ -39,8 +39,11 @@ Prepared the site for GitHub Pages at `/Ubuntu-atlas-/`. Added `checks.html`, wh
 
 # Election results · 2026-12-24
 
-Added an Elections group to the full map: the president's first-round vote share, winning margin, voter turnout and the largest party's share of seats, with a results block in the country panel. `scripts/data/elections.py` downloads V-Dem v16 and writes `data/elections.json`: 93 elections in 51 countries, 2010 to 2025. Eritrea, Somalia, South Sudan and Western Sahara have none.
+Added an Elections group to the full map (president's first-round vote, winning margin, turnout, largest party's seats) and a results block in each country panel with dates, names, votes and source links. `scripts/data/elections.py` reads IFES ElectionGuide, IPU Parline and V-Dem v16 and writes `data/elections.json`.
 
-- Compared with official announcements, or press reports of them: Ghana, Malawi, Cameroon and Côte d'Ivoire presidential shares, and Malawi, Ghana and South Africa turnout. Two disagreed and are withheld. Côte d'Ivoire's winner is 91.23% in V-Dem, which leaves out blank ballots, and 89.77% in the Constitutional Council's decision. Ghana's turnout is 60.88% in V-Dem and 63.97% in the Electoral Commission's later update. South Africa's turnout differs by 0.03 points from the government news agency and was kept.
-- Fixed rules withheld three more turnout figures: Mozambique and Tunisia repeat the previous election's figure, and Guinea-Bissau has no declared result beside it.
-- Not checked: the other countries against their electoral commissions, and anything held in 2026.
+- 51 countries have a direct national election since 2010. Eritrea, Somalia, South Sudan and Western Sahara have none in these sources.
+- 42 elect a president. 32 have a result: 22 from ElectionGuide with names and votes, and 10 from V-Dem with first-round shares only (Burundi, Gabon, Ghana, Guinea, Malawi, Niger, Nigeria, Rwanda, Tanzania, Chad). 40 of 51 have parliament seats and 32 have turnout.
+- 10 presidential results are blank. Benin, Congo, Cabo Verde, Uganda and Zambia voted in 2026 and the result is not in the sources. Guinea-Bissau has no declared result. The Central African Republic, Côte d'Ivoire, DR Congo and Mozambique are withheld because the final official result differs from what the sources hold.
+- Also withheld: Ghana's turnout (since updated), Libya's 2014 turnout (round-number estimates), Guinea-Bissau's turnout, Rwanda's vote count (it does not match its own percentage) and Tanzania's seats (more won than at stake).
+- ElectionGuide and V-Dem agree within 0.5 points except for Algeria (84.30 and 94.65) and Namibia (58.07 and 57.00), apart from the withheld Mozambique and Rwanda. Algeria's page links to the official gazette. ElectionGuide is used for both.
+- Not checked: each figure against its electoral commission. Only 4 presidential results link to one, because ElectionGuide does not name it on the other pages.

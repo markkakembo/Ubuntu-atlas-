@@ -31,12 +31,17 @@ test('preserves array order and values, ignores object key order', () => {
 })
 test('rejects impossible election figures', () => {
   const data = load()
-  data.elections.countries.KEN.president.winner = 101
-  expect(() => validate(data)).toThrow('Election figure KEN')
+  data.elections.countries.KEN.president.first[0] = 101
+  expect(() => validate(data)).toThrow('Election shares KEN')
+  const seats = load()
+  seats.elections.countries.KEN.parliament.seats = 999
+  expect(() => validate(seats)).toThrow('Election seats KEN')
 })
-test('election figures that differ from the official result stay blank and are explained', () => {
+test('election results that differ from the final official result stay blank and are explained', () => {
   const { countries, held_back } = load().elections
-  expect(countries.CIV.president).toMatchObject({ year: 2025, winner: null, second: null })
-  expect(countries.GHA.turnout).toEqual({ year: 2024, value: null })
-  expect(Object.keys(held_back).sort()).toEqual(['CIV', 'GHA', 'GNB', 'MOZ', 'TUN'])
+  for (const iso of ['CAF', 'CIV', 'COD', 'MOZ']) {
+    expect(countries[iso].president).toMatchObject({ votes: null, first: null })
+    expect(held_back[iso][0][0]).toBe('president')
+  }
+  expect(countries.GHA.turnout.value).toBe(null)
 })

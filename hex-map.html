@@ -458,10 +458,10 @@ const PLAIN = {
   blocs: ["Trade blocs", "Pick a regional trade bloc (REC) to see which countries belong to it."],
   afcfta: ["Free-trade agreement", "Where each country stands on the AfCFTA: fully joined, ratified, only signed, or not signed."],
   governance: ["Quality of government", "Ibrahim Index score out of 100. Higher means better security, rights, economic opportunity and human development."],
-  el_win: ["President: winner's vote", "First-round vote share of the candidate who won the latest presidential election. Countries that do not elect a president directly have no figure."],
+  el_win: ["President: winner's vote", "First-round vote share of the candidate who won the latest presidential election. Blank where the result is not in the sources or the president is not elected directly."],
   el_margin: ["President: winning margin", "First-round gap, in percentage points, between the winner and the main rival. Below zero means the winner trailed before winning the runoff."],
   el_turnout: ["Voter turnout", "Share of registered voters who voted in the latest national election, presidential or legislative."],
-  el_seats: ["Parliament: largest party", "Share of elected seats won by the largest party in the latest election to the lower or only chamber. Independents count as one group."],
+  el_seats: ["Parliament: largest party", "Share of seats held by the largest party or alliance after the latest election to the lower or only chamber. Some totals include reserved seats."],
   terrain: ["Landscape", "What the land looks like from space: desert, grassland, forest, mountains, lakes and cities."],
   elev: ["Height above sea level", "Lowlands in green, highlands in brown, peaks in white."],
   food: ["Farmland", "Share of each tile covered by crops, seen by satellite."],
@@ -532,7 +532,7 @@ function buildLenses() {
   add({ id: "blocs", group: "Political", name: "Trade blocs (RECs)", cat: i => (META.recs[$("#rec").value] || []).includes(civ(i).iso) ? "#d9a441" : "#33424a", legend: "blocs", src: "African Union; REC treaties" });
   add({ id: "afcfta", group: "Political", name: "AfCFTA status", cat: i => AFCFTA_C[civ(i).afcfta] || NODATA, legend: { cats: AFCFTA_C }, src: "AfCFTA Secretariat deposits (compiled)" });
   add({ id: "governance", group: "Political", name: "Governance (Ibrahim Index)", val: civNum("iiag"), ramp: R.seq, dom: [25, 75], unit: "/100", src: "Mo Ibrahim Foundation IIAG 2022" });
-  const EL = "Elections", ESRC = `V-Dem v16, latest national election ${ELECT.since}–${ELECT.through}`;
+  const EL = "Elections", ESRC = `IFES ElectionGuide and IPU Parline; V-Dem v16 where they have no result. Checked ${ELECT.checked}`;
   add({ id: "el_win", group: EL, name: "Winner's vote share", val: civNum("el_win"), ramp: R.seq, dom: [30, 100], unit: "%", src: ESRC });
   add({ id: "el_margin", group: EL, name: "Winning margin", val: civNum("el_margin"), ramp: R.blue, dom: [0, 100], unit: " pts", src: ESRC });
   add({ id: "el_turnout", group: EL, name: "Voter turnout", val: civNum("el_turnout"), ramp: R.seq, dom: [20, 100], unit: "%", src: ESRC });
@@ -1095,7 +1095,7 @@ function renderLegend() {
   if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
   const caution = L.id === "gold" ? "National GDP shared out by population, not measured locally."
     : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate."
-    : /^el_/.test(L.id) ? `Reported results up to ${ELECT.through}, compiled by V-Dem. Not a judgement on whether a vote was fair.` : "";
+    : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar; $("#lgBody").innerHTML = h;
 }
@@ -1233,23 +1233,39 @@ function cityView(ct, c, r) {
 // latest elections, laid onto the countries so the map, the tables and the chat share one figure and year
 function applyElections(data) {
   for (const c of CIVS) {
-    const e = c.elections = data.countries[c.iso], p = e.president, set = (key, v, year) => { if (v != null) { c[key] = v; (c.years ||= {})[key] = year; } };
-    if (p) { set("el_win", p.winner, p.year); if (p.winner != null && p.second != null) set("el_margin", +(p.winner - p.second).toFixed(2), p.year); }
-    set("el_turnout", e.turnout?.value, e.turnout?.year);
-    set("el_seats", e.legislature?.seats, e.legislature?.year);
+    const e = c.elections = data.countries[c.iso], p = e.president, s = e.parliament, v = e.turnout;
+    const set = (key, x, date) => { if (x != null) { c[key] = x; (c.years ||= {})[key] = +date.slice(0, 4); } };
+    if (p?.first) { set("el_win", p.first[0], p.date); if (p.first[0] != null && p.first[1] != null) set("el_margin", +(p.first[0] - p.first[1]).toFixed(2), p.date); }
+    if (v) set("el_turnout", v.value, v.date);
+    if (s?.seats) set("el_seats", +(100 * s.seats / s.total).toFixed(2), s.date);
   }
 }
 function electionBlock(c) {
-  const { president: p, legislature: l, turnout: v } = c.elections, held = ELECT.held_back[c.iso];
-  const row = (k, x, unit = "%") => `<dt>${t(k)}</dt><dd>${x == null ? t("no data") : fmt(x, 1) + unit}</dd>`;
+  const { president: p, parliament: s, turnout: v, due } = c.elections, held = ELECT.held_back[c.iso] || [];
   const head = `<div class="sec">${t("Latest elections")}</div>`;
-  if (!p && !l) return head + `<p class="note">${tf("V-Dem records no national election here from {a} to {b}.", { a: ELECT.since, b: ELECT.through })}</p>`;
-  return `${head}<dl class="kv" id="elections">
-      ${p ? `<dt>${t("President elected")}</dt><dd>${p.year}${p.runoff ? " · " + t("after a runoff") : ""}</dd>${row("Winner, first-round vote", p.winner)}${row("Main rival, first-round vote", p.second)}` : ""}
-      ${l ? `<dt>${t("Parliament elected")}</dt><dd>${l.year}</dd>${row("Largest party, votes", l.votes)}${row("Largest party, elected seats", l.seats)}` : ""}
-      ${v ? row(`Voter turnout, ${v.year}`, v.value) : ""}
-    </dl><p class="note">${gl(tf("Reported results compiled by V-Dem, up to {b}. They do not say whether a vote was free or fair.", { b: ELECT.through }))}</p>
-    ${held ? `<p class="note">${t("Held back for review:")} ${held.map(x => esc(x).replace(/ ?\((https:[^)]*)\)/, ' <a href="$1" target="_blank" rel="noopener">source</a>')).join("; ")}.</p>` : ""}`;
+  if (!p && !s) return head + `<p class="note">${tf("No direct national election found here since {a}.", { a: ELECT.since })}</p>`;
+  const on = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const row = (k, x) => `<dt>${k}</dt><dd>${x}</dd>`, pc = x => x == null ? t("no data") : x.toFixed(1) + "%";
+  const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--brass)">${esc(name)}</a>`;
+  const from = [];
+  let h = head + `<dl class="kv" id="elections">`;
+  if (p) {
+    h += row(t("President elected"), on(p.date) + (p.runoff ? " · " + t("runoff") : ""));
+    const who = k => p.names ? esc(p.names[k]) : t(k ? "Runner-up" : "Winner");
+    if (p.votes) for (const k of [0, 1]) h += row(who(k), `${pc(p.shares[k])} <span class="chip">${p.votes[k].toLocaleString("en")} ${t("votes")}</span>`);
+    if (p.first && (p.runoff || !p.votes)) for (const k of [0, 1]) h += row(p.runoff ? `${who(k)}, ${t("first round")}` : who(k), pc(p.first[k]));
+    if (!p.votes && !p.first) h += row(t("Result"), t("no data"));
+    if (p.official) from.push(link(p.official[1], p.official[0]));
+    if (p.source === "electionguide" || !p.first) from.push(link(`https://www.electionguide.org/elections/id/${p.id}/`, "IFES ElectionGuide"));
+    if (p.source === "vdem") from.push(link("https://github.com/vdeminstitute/vdemdata", "V-Dem"));
+  }
+  if (s) {
+    h += row(t("Parliament elected"), on(s.date)) + row(s.party ? esc(s.party) : t("Largest party"), s.seats ? tf("{n} of {m} seats", { n: s.seats, m: s.total }) : t("no data"));
+    if (s.id) from.push(link("https://data.ipu.org/", "IPU Parline"));
+  }
+  if (v) h += row(`${t("Voter turnout")}, ${on(v.date)}`, pc(v.value));
+  return h + `</dl><p class="note">${due ? tf("An election was due on {d}. No result was listed when this was checked.", { d: on(due) }) + " " : ""}${t("Results as announced. They do not say whether a vote was free or fair.")} ${t("Data:")} ${from.join(", ")}.</p>
+    ${held.length ? `<p class="note">${t("Held back for review:")} ${held.map(([what, why, url]) => `${esc(what)}. ${esc(why)}${url ? ` (${link(url, "source")})` : ""}.`).join(" ")}</p>` : ""}`;
 }
 function civView(c) {
   $("#iTitle").innerHTML = flagImg(c.iso, 20) + esc(c.name);
