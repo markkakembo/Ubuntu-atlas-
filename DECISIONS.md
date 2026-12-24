@@ -46,3 +46,7 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **A flight is "former" only when Eurostat reported it before and not in its latest year.** Pairs known from the 2014 or 2019 lists are "last known", never former. A pair whose city changed airport is marked as moved.
 - **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
 - The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.
+
+# Guide benchmark frozen again after the routes · 24 December 2026
+
+The rail, sea and air routes added `data/routes.json` and six source records, so `bench/freeze.json` no longer matched the atlas data and a real run would have refused to start. It was frozen again, and only `data_sha256` changed. The questions, reference figures, instructions, tools and runner are the same, and the guide cannot read the routes. No model had been asked before this change, so there are no earlier scores to keep apart. The scoring rules are unchanged. Freeze again if the criteria or the atlas data change before the first run.
