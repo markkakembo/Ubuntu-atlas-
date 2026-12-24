@@ -27,6 +27,7 @@
     "wrangler": "4.173.1"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0"
+    "@anthropic-ai/sdk": "1.25.0",
+    "maplibre-gl": "6.23.1"
   }
 }

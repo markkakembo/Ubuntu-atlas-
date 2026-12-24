@@ -146,3 +146,13 @@ The country explorer was split off on 12 December because the hex grid could not
 # Logo · 24 December 2026
 
 - **The logo is a black Africa on green, gold and red bands, inside one hexagon of the map.** Mark chose it over Africa drawn in 55 hexagons and a U made of hexagon sides. The black brings in the red, black and green tradition too. The outline comes from `data/outlines.json`, simplified, with Madagascar as the only island. `icon.svg` has no background so that it stays large in the top bar; the two PNG icons sit on black because phones crop them. Replacing the three icon files reverses it.
+
+## Street map view · 24 December 2026
+
+A familiar road map is offered beside the hexagons, for people who do not know how to read a hexagon map. The hexagon map stays the default, and the last choice is remembered in the browser.
+
+- **The map comes from OpenFreeMap (OpenStreetMap data), drawn with MapLibre 6.23.1.** It needs no key, sets no cookies, states no limit on views or requests and allows public and commercial use; it asks for the credit line, which is on the map. Terms read on 24 December 2026: https://openfreemap.org and https://openfreemap.org/tos/. It gives no guarantee that it stays up, so if it does not answer the hexagon map stays and says why. Alternatives: Google Maps needs a billed key; OpenStreetMap's own tile server may be withdrawn without notice when a site grows; self-hosting Africa's tiles costs storage. Reconsider if OpenFreeMap becomes slow or changes its terms: `STREET_STYLE` in `js/street.js` is the only address.
+- **It is a mode of `hex-map.html`, not another page**, like the 3D view. Search, Show me, isolation, panels, minerals and routes are the same code, because `toScreen()` and `toWorld()` convert between the atlas grid and the street map.
+- **It opens plain while the figure is Landscape.** Picking a figure under Show me colours it. The colours fade out between zoom 8 and 13, and lines drawn for a 25 km grid stop near zoom 12, because at street level they would look more exact than they are.
+- **Nothing is requested from OpenFreeMap until someone opens this view.** After that it sees the visitor's network address and the area viewed, as any map server does. The drawing library is served with the site, not from another host.
+- **Borders are OpenStreetMap's.** Its map leaves Western Sahara without a name, so the atlas adds it where its own grid has the country.

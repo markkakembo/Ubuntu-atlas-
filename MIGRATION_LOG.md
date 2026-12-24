@@ -173,3 +173,10 @@ Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now 
 # Logo · 2026-12-24
 
 Replaced `icon.svg`, `icon-192.png` and `icon-512.png`. Build, unit, 8 agent and browser tests passed, and both pages were viewed at 1300 and 390 px wide. The black outline reaches 4.3:1 or more against each band, and the bands 3.5:1 or more against the site's dark backgrounds. Unverified: the icon installed on a physical phone, and whether a similar mark is already registered.
+
+# Street map view · 24 December 2026
+
+Added `js/street.js` and a Street map button. On the grid projection, all 500 cities land within 0.2 of a pixel or kilometre of where MapLibre and the stored grid put them. Looked at with live tiles at 1280 × 800, 800 × 640 and 390 wide: Africa, Kenya with railways and minerals, streets of Kampala and Cairo, French and Arabic names. The browser run uses a stand-in style, so it does not depend on OpenFreeMap; it covers the colours, tapping, isolation, the remembered choice and a loading failure.
+
+- No change to data, translations, or the guide's prompt and tools.
+- Unverified: physical phones, Safari, the location button, and speed on slow connections.

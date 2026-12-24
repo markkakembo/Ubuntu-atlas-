@@ -18,8 +18,12 @@ for (const file of files) {
   hash.update(file).update(readFileSync(file))
   copyFileSync(file,'dist/'+file)
 }
+// The street map's drawing library, from the version pinned in package-lock.json.
+mkdirSync('dist/vendor/maplibre',{recursive:true})
+const vendor=['dist/maplibre-gl.mjs','dist/maplibre-gl-worker.mjs','dist/maplibre-gl.css','LICENSE.txt']
+for (const file of vendor) copyFileSync('node_modules/maplibre-gl/'+file,'dist/vendor/maplibre/'+file.split('/').at(-1))
 const version=hash.digest('hex').slice(0,20)
 const flags=files.filter(path=>path.startsWith('flags/'))
 writeFileSync('dist/sw.js',worker.replace("const version = 'development'", "const version = '"+version+"'")
   .replace('const flags = []','const flags = '+JSON.stringify(flags)))
-console.log('Built',files.length+1,'files in dist. Cache version',version)
+console.log('Built',files.length+vendor.length+1,'files in dist. Cache version',version)

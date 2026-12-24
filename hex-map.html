@@ -281,10 +281,25 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .v3drows { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); row-gap: 14px; padding: 14px 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; }
   body.adjusting .legend, body.panel .v3drows { display: none; }
   .legend:has(#minBox:not([hidden])) { width: calc(100vw - 24px); box-sizing: border-box; } #minBox select { min-height: 40px; margin-top: 0; } #minBox .kinds label { min-height: 32px; } }
+/* street map */
+#street { position: fixed; inset: 0; }
+.streets #map { pointer-events: none; filter: drop-shadow(0 0 1px #0c2430); }
+.viewrow { width: max-content; }
+#streetNote { margin: 0; padding: 7px 10px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#street .maplibregl-map { font: 12px/1.4 var(--f-body); } #street .maplibregl-ctrl-attrib, #street .maplibregl-ctrl-scale { color: #222; }
+#street .maplibregl-ctrl-bottom-right { right: var(--panel-w, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+.acts a.btn { color: inherit; text-decoration: none; }
+/* the street map draws these itself */
+.streets :is(#layers label:has(#ly-flags, #ly-cities, #ly-borders, #ly-water, #ly-neighbours, #ly-rivers, #ly-lakes), .lswitch:is([data-switch=ly-flags], [data-switch=ly-cities], [data-switch=ly-borders], [data-switch=ly-water], [data-switch=ly-neighbours], [data-switch=ly-rivers], [data-switch=ly-lakes])) { display: none; }
+@media (max-width: 760px) { .viewrow { flex-wrap: wrap; justify-content: flex-end; width: auto; max-width: 226px; } .viewrow .btn { flex: none; } #tintBtn, #streetBtn { order: 1; }
+  .streets .legend { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); } .streets .crumb { max-width: calc(100vw - 246px); }   /* the credit line stays in sight below the legend */
+  .streets:not(.panel):has(#minBox:not([hidden]), .legend.open) #street .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) { margin-bottom: calc(var(--lg-h, 0px) + 12px); }
+  .panel #street .maplibregl-ctrl-bottom-right { bottom: calc(48% + 8px); } .panel #street .maplibregl-ctrl-group { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="loading" id="loading">Loading the map of Africa…</div>
+<div id="street" hidden></div>
 <canvas id="map" aria-label="Map of Africa made of hexagonal tiles"></canvas>
 <div class="welcome" id="welcome" hidden role="dialog" aria-labelledby="wTitle">
   <h2 id="wTitle" data-i18n="Welcome to Ubuntu Atlas">Welcome to Ubuntu Atlas</h2>
@@ -334,8 +349,9 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 
 <div class="crumb" id="crumb" hidden></div>
 
-<div class="views"><div class="v3dset"><button class="btn" id="minBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 6-9 11L3 10zM3 10h18"/></svg>Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 19l7-12 4 6 3-4 6 10z"/></svg>3D view</button></div>
-  <div id="v3dBox" hidden></div></div>
+<div class="views"><div class="v3dset viewrow"><button class="btn" id="tintBtn" aria-pressed="false" hidden>Atlas colours</button><button class="btn" id="streetBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Street map</button><button class="btn" id="minBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 6-9 11L3 10zM3 10h18"/></svg>Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 19l7-12 4 6 3-4 6 10z"/></svg>3D view</button></div>
+  <div id="v3dBox" hidden></div>
+  <p id="streetNote" role="status" hidden></p></div>
 
 <div class="legend" id="legend">
   <div class="lhd"><h3 id="lgTitle"></h3>
@@ -688,8 +704,13 @@ function colorFn(L, dom = lensDomain(L).dom) {
 }
 
 // ------------------------------------------------------------------ geometry
-function toScreen(x, y) { if (relief) return reliefScreen(x, y); return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
-function toWorld(px, py) { if (relief) return reliefWorld(px, py); return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
+function toScreen(x, y) { if (street) return streetScreen(x, y); if (relief) return reliefScreen(x, y); return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
+function toWorld(px, py) { if (street) return streetWorld(px, py); if (relief) return reliefWorld(px, py); return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
+function worldBox(m) {               // what is in view, and m pixels around it: [west, south, east, north]
+  if (street) return streetBox(m);
+  const [x0, y1] = toWorld(-m, -m), [x1, y0] = toWorld(W + m, H + m);
+  return [x0, y0, x1, y1];
+}
 function hexAt(x, y) {
   const r = y / (D * S3 / 2), q = x / D - r / 2;
   let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
@@ -759,6 +780,7 @@ let raf = 0;
 function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
 function paint() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (street) return paintStreet();
   const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H));
   g.addColorStop(0, "#113845"); g.addColorStop(1, "#0a1f29");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -801,7 +823,7 @@ function polyline(c, close) {
   for (let k = 0; k < c.length; k += 2) { const [x, y] = toScreen(c[k], c[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   if (close) ctx.closePath();
 }
-function visible(c) { if (relief) return true; const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
+function visible(c) { if (relief) return true; const [x0, y0, x1, y1] = worldBox(50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
 let FORSEG = null, HOTSEG = null, forestSet = null;
 function clusterSegs(groups) {
   const dirs = [[1, 0, 0], [0, 1, 60], [-1, 1, 120], [-1, 0, 180], [0, -1, 240], [1, -1, 300]], Rr = D / S3, out = [];
@@ -833,7 +855,7 @@ function drawLandmarks() {
     strokeSegs(FORSEG, "rgba(150,230,150,.85)", view.s > 0.5 ? 2 : 1.2);
     if (view.s > 0.55) {
       ctx.fillStyle = "rgba(10,40,18,.55)";
-      const [wx0, wy1] = toWorld(-20, -20), [wx1, wy0] = toWorld(W + 20, H + 20), t = Math.max(3, D * view.s * 0.18);
+      const [wx0, wy0, wx1, wy1] = worldBox(20), t = Math.max(3, D * view.s * 0.18);
       ctx.beginPath();
       for (const i of forestSet) {
         if (HX[i] < wx0 || HX[i] > wx1 || HY[i] < wy0 || HY[i] > wy1) continue;
@@ -979,7 +1001,7 @@ function drawAncestry() {
 }
 function strokeSegs(a, col, lw) {
   ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
-  const [wx0, wy1] = toWorld(0, 0), [wx1, wy0] = toWorld(W, H);
+  const [wx0, wy0, wx1, wy1] = worldBox(0);
   for (let k = 0; k < a.length; k += 4) {
     if (a[k] < wx0 - 30 || a[k] > wx1 + 30 || a[k + 1] < wy0 - 30 || a[k + 1] > wy1 + 30) continue;
     const [x0, y0] = toScreen(a[k], a[k + 1]), [x1, y1] = toScreen(a[k + 2], a[k + 3]);
@@ -1155,6 +1177,7 @@ function renderLegend() {
     : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate."
     : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
+  if (street && !street.tint) { $("#lgTitle").textContent = t("Street map"); bar = ""; }
   $("#lgBar").innerHTML = bar + climateKey() + routeKey(); $("#lgBody").innerHTML = h;
   bindClimate(); renderMinerals();
 }
@@ -1188,7 +1211,7 @@ function renderInspector() {
   const i = sel, c = i != null ? civ(i) : civByIso[panelIso], r = i != null ? reg(i) : null, city = i != null ? cityByHex.get(i) : null;
   const tabs = [...(i != null ? [["hex", t("This place")]] : []), ...(city ? [["city", t("City")]] : []), ["civ", t("Country")], ["rank", t("Regions")], ["story", t("History")]];
   if (!tabs.some(x => x[0] === iTab)) iTab = tabs[0][0];
-  $("#iAct").innerHTML = (focus?.iso !== c.iso || focus.kind !== "country" ? `<button class="btn" id="isoC">${tf("Isolate {p}", { p: esc(c.name) })}</button>` : "") + (city && focus?.city !== city ? `<button class="btn" id="isoT">${tf("Isolate {p}", { p: esc(city.name) })}</button>` : "");
+  $("#iAct").innerHTML = (focus?.iso !== c.iso || focus.kind !== "country" ? `<button class="btn" id="isoC">${tf("Isolate {p}", { p: esc(c.name) })}</button>` : "") + (city && focus?.city !== city ? `<button class="btn" id="isoT">${tf("Isolate {p}", { p: esc(city.name) })}</button>` : "") + streetActs();
   if ($("#isoC")) $("#isoC").onclick = () => setFocus({ iso: c.iso });
   if ($("#isoT")) $("#isoT").onclick = () => setFocus({ city });
   $("#iTabs").innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" aria-selected="${k === iTab}" data-t="${k}">${n}</button>`).join("");
@@ -1703,12 +1726,15 @@ canvas.addEventListener("pointermove", e => {
 canvas.addEventListener("contextmenu", e => { if (relief) e.preventDefault(); });
 const tileAt = (px, py) => relief ? reliefHit(px, py) : hexAt(...toWorld(px, py));
 const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
-  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = tileAt(e.clientX, e.clientY), ore = mineralAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 9 : 18);
-    if (ore) return showMineral(ore);
-    const hazard = hazardAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 10 : 18);
-    if (hazard) return showHazard(hazard);
-    if (focus) { if (i != null && focus.mask[i]) select(i); }
-    else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
+  if (!moved && e.type === "pointerup") tapAt(e.clientX, e.clientY, e.pointerType === "mouse"); };
+function tapAt(px, py, mouse) {
+  const [x, y] = toWorld(px, py), i = tileAt(px, py), ore = mineralAt(px, py, mouse ? 9 : 18);
+  if (ore) return showMineral(ore);
+  const hazard = hazardAt(px, py, mouse ? 10 : 18);
+  if (hazard) return showHazard(hazard);
+  if (focus) { if (i != null && focus.mask[i]) select(i); }
+  else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null);
+}
 canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
 canvas.addEventListener("wheel", e => { e.preventDefault(); stopFly(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 function zoomAt(px, py, f) {
@@ -1725,7 +1751,7 @@ function hover(e) {
   const route = !ore && routeAt(e.clientX, e.clientY);
   if (route) { tp.innerHTML = routeTip(route); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
   const i = ore ? ore.h : tileAt(e.clientX, e.clientY);
-  if (i == null || (focus && !focus.mask[i])) { tp.hidden = true; return; }
+  if (i == null || (focus && !focus.mask[i]) || (street && !street.tint && !ore)) { tp.hidden = true; return; }
   const ct = cityByHex.get(i);
   let v = "";
   if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
@@ -1808,6 +1834,7 @@ async function boot() {
   new ResizeObserver(() => { if (Math.round(document.querySelector(".bar").getBoundingClientRect().height) + "px" !== document.documentElement.style.getPropertyValue("--bar-h")) resize(); }).observe(document.querySelector(".bar"));
   openFromHash();
   setupViews();
+  setupStreet();
   $("#loading").hidden = true;
   startRoutes();
 }
@@ -1816,6 +1843,7 @@ async function boot() {
 <script src="js/focus.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/relief.js"></script>
+<script src="js/street.js"></script>
 <script src="js/minerals.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/national-ask.js"></script>
