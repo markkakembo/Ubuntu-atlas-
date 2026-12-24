@@ -302,6 +302,10 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
 }
+@media (max-width: 359px) {   /* icon above its label, so long words stay whole */
+  #lensRail button { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; text-align: center; font-size: 11px; }
+  .lcap { padding: 6px; font-size: 11px; }
+}
 /* weather and hazards */
 .clmonth { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; } .clmonth select { flex: auto; }
 .clchart { width: 100%; max-width: 420px; display: block; margin: 4px 0; } .clchart text { font: 10px var(--f-data); fill: var(--ink); text-anchor: middle; } .clchart .m { fill: var(--muted); }

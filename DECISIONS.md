@@ -107,7 +107,7 @@ Use the existing national record reader in Ask when neither a sampler nor a serv
 The owner found the list of 63 maps too long to use, and asked for tiers, categories and a better look.
 
 - **Maps are sorted by what a person wants to know, not by where the figures come from.** The nine "Household surveys (DHS)" maps now sit with health, population, money and schooling. Seven themes hold every map once. "At a glance" repeats eight of them as a starting point; that choice is ours, not based on use.
-- **Each map is shown as a small picture of itself**, drawn from the same tiles and colours as the full map and always at the scale for all of Africa. They are drawn one at a time when a theme is opened, so nothing is downloaded for them.
+- **Each map is shown as a small picture of itself**, drawn from the same tiles and colours as the full map and always at the scale for all of Africa. They are drawn one at a time when a theme is opened. Only Land & nature downloads anything for them: the weather figures, about 1 MB compressed.
 - **The switches of the Map layers panel also appear under "On the map"** and in the search. The menu reads them from that panel, so there is one list to keep.
 - **The hidden `#lens` select stays** as the record of the current map. Links, the chat's `setLens()` and the order of the layers are unchanged, so the guide's prompt and tools are too.
 - **Theme names reuse phrases that `i18n/` already translates.** The benchmark freeze covers `i18n/`, so no translation file was changed. Where a language lacks a phrase, it shows in English, as before.
