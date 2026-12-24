@@ -29,3 +29,12 @@ Publishing still needs a manual run on `main`. `checks.html` shows the results r
 Choose Cloudflare Pages Direct Upload rather than tying publication to a merge. Its [free tier](https://developers.cloudflare.com/pages/platform/limits/) includes 500 builds per month. [Compression](https://developers.cloudflare.com/speed/optimization/content/compression/) supports gzip and Brotli for JSON. [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) allow separate URLs. The [network](https://www.cloudflare.com/network/) includes Kampala, Nairobi, Lagos, Dakar and Johannesburg. Presence does not establish latency. Measure response headers and mobile performance on the actual preview. Netlify would also support previews. Reconsider GitHub Pages if account consolidation outweighs separate PR preview URLs.
 
 Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) for the exact tested artifact. No production job runs automatically on merge. No AI-vendor host is used.
+
+# Guide benchmark, baseline v1 · 23 December 2026
+
+- **Refusals and cut-off answers count as not correct.** Leaving them out would raise accuracy by hiding failures. `accuracy_when_answered` gives the other view. API failures stay out, because they say nothing about the guide.
+- **Rules score the answers, and a person reviews them.** A second model as judge would add errors that cannot be repeated exactly. Reconsider if the review finds that the rules are often wrong.
+- **A wrong unit makes an answer wrong; a missing unit is only marked.** Wording varies too much for a rule to fail an answer for silence.
+- **The freeze covers what the guide is told, its tools, its data and the runner, but not the rest of the page's code.** Other changes to the page can then merge without a new freeze. One run still refuses to continue on different page code.
+- **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
+- **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
