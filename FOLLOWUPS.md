@@ -23,3 +23,5 @@
 - Weather and hazards: the words are in English only, the guide cannot read these layers yet, and Cabo Verde, Mauritius and most of Seychelles have no rainfall figure.
 - Trends is in English only, and so are the words Map, Trends, Test results and Data quality on the map. Add them to `i18n/` when the benchmark baseline is recorded, because translations are part of its freeze.
 - Only electricity and internet use carry over between the views, because only those map layers show the same World Bank series. Compare in the map's More menu overlaps with Compare countries in Trends.
+
+- Ask pilot: independently test multi-turn corrections, city names, overlapping countries and four-digit denominators such as 1000. Review unsupported near-matches before enabling any public model suggestions.

@@ -1,0 +1,187 @@
+{
+  "mode": "names",
+  "hashes": {
+    "js/ask.js": "807fca8a0bf960b2375a547c285dfc6dea8be813edc67d5c172f246d3b387d24",
+    "js/focus.js": "62a73e21f11284361fd2acdd47aec8eb459bf466c47ccc23a348bca180a7c4e8",
+    "js/national-ask.js": "274be4d8446ad1bb51a2aef9030162000d7020c6262ac20118927a5147f53056",
+    "data/countries.json": "e5e71bad500fcd263c27d455d179cb8ad8bf625ceb70b5083aabfe0cf6b18b0d",
+    "data/live.json": "bde836bcd6781e381bd00be9052fe313e3e61b0f5dd71495ecacfc28f6d5f41e",
+    "data/sources.json": "f6968c5391761fa19844ac03d740d3f0aa12d8942daff2e4475290b9e82ad2fc",
+    "bench/conversation/cases.tsv": "66f3902354230b5a8949db925276ef2f6018c415e4df4e9857452426c07456f5",
+    "bench/conversation/assistant.mjs": "1401e4080ea770c6d5b5f509f49294838cd5c95e8932151d3929fa72c3b46e32",
+    "bench/conversation/score.mjs": "681f4780994f882cebf221c88ece0a5055be8da75e825e5e6efb6d2efe002c9b",
+    "bench/conversation/run.mjs": "11c28fb0879da97d38b6a168bac94ae80b70bb8df20af118fd1a0acfe3a89e94"
+  },
+  "log": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "[declined]",
+    "[declined]",
+    "[declined]",
+    "Electricity access",
+    "Electricity access",
+    "Electricity access",
+    "Internet use",
+    "Internet use",
+    "Internet use",
+    "GDP",
+    "GDP",
+    "GDP",
+    "GDP per capita",
+    "GDP per capita",
+    "GDP per capita",
+    "GDP per capita",
+    "GDP per capita",
+    "Inflation",
+    "Doctors per 10000 people",
+    "GDP per capita",
+    "GDP per capita",
+    "Under-five mortality",
+    "Under-five mortality",
+    "Under-five mortality",
+    "GDP",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "GDP per capita",
+    "[declined]",
+    "GDP per capita",
+    "[declined]",
+    "[declined]",
+    null,
+    "[declined]",
+    "GDP per capita",
+    "[declined]",
+    "Electricity access",
+    "Under-five mortality",
+    "GDP",
+    "GDP per capita",
+    "Inflation",
+    "GDP per capita",
+    null,
+    "GDP",
+    "Electricity access",
+    "Internet use",
+    "[declined]",
+    "GDP per capita",
+    "Inflation",
+    "GDP per capita",
+    "[declined]"
+  ],
+  "report": {
+    "baseline": {
+      "direct": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "follow": {
+        "correct": 0,
+        "wrong": 0,
+        "abstain": 8
+      },
+      "phrase": {
+        "correct": 0,
+        "wrong": 0,
+        "abstain": 24
+      },
+      "reject": {
+        "correct": 16,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "extraPhrase": {
+        "correct": 0,
+        "wrong": 0,
+        "abstain": 8
+      },
+      "extraReject": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      }
+    },
+    "rules": {
+      "direct": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "follow": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "phrase": {
+        "correct": 0,
+        "wrong": 0,
+        "abstain": 24
+      },
+      "reject": {
+        "correct": 16,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "extraPhrase": {
+        "correct": 0,
+        "wrong": 0,
+        "abstain": 8
+      },
+      "extraReject": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      }
+    },
+    "hybrid": {
+      "direct": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "follow": {
+        "correct": 8,
+        "wrong": 0,
+        "abstain": 0
+      },
+      "phrase": {
+        "correct": 17,
+        "wrong": 4,
+        "abstain": 3
+      },
+      "reject": {
+        "correct": 12,
+        "wrong": 4,
+        "abstain": 0
+      },
+      "extraPhrase": {
+        "correct": 4,
+        "wrong": 2,
+        "abstain": 2
+      },
+      "extraReject": {
+        "correct": 2,
+        "wrong": 6,
+        "abstain": 0
+      }
+    }
+  }
+}

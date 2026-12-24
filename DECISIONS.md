@@ -142,3 +142,7 @@ The country explorer was split off on 12 December because the hex grid could not
 # Logo · 24 December 2026
 
 - **The logo is a black Africa on green, gold and red bands, inside one hexagon of the map.** Mark chose it over Africa drawn in 55 hexagons and a U made of hexagon sides. The black brings in the red, black and green tradition too. The outline comes from `data/outlines.json`, simplified, with Madagascar as the only island. `icon.svg` has no background so that it stays large in the top bar; the two PNG icons sit on black because phones crop them. Replacing the three icon files reverses it.
+
+### 2026-12-24 · Keep conversational routing local
+
+Test a model as a measure selector so Atlas retains control of values and citations. Require confirmation for every model proposal. The name prompt suggested a measure on six of eight unsupported additional cases. Keep it off Pages until independent testing demonstrates reliable refusal and an advantage over simpler rules.

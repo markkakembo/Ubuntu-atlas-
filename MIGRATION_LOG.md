@@ -169,3 +169,7 @@ Moved the map's shared styles to `shell.css` and rebuilt the explorer page, now 
 # Logo · 2026-12-24
 
 Replaced `icon.svg`, `icon-192.png` and `icon-512.png`. Build, unit, 8 agent and browser tests passed, and both pages were viewed at 1300 and 390 px wide. The black outline reaches 4.3:1 or more against each band, and the bands 3.5:1 or more against the site's dark backgrounds. Unverified: the icon installed on a physical phone, and whether a similar mark is already registered.
+
+### 2026-12-24 · Ask conversation pilot
+
+Compared Pages, one-turn rules and two Qwen prompts on 72 English cases. Follow-up rules resolved 8/8 follow-ups. On the additional paraphrases the name selector got 4/8 right, proposed two wrong measures and declined twice. See bench/conversation for the runner and replay. No site change, publisher refresh, hosted model call or independent user study.
