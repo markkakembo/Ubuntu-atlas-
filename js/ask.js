@@ -56,7 +56,7 @@ const TOOLS = [
 ];
 function askRules() {
   const here = focus ? (focus.city ? `${focus.city.name}, ${civByIso[focus.iso].name}` : civByIso[focus.iso].name) : "all of Africa";
-  const byRegion = L => L.val && !["Economy", "Science", "Political"].includes(L.group0) && !/^(youth|census|health|tb|cholera|mpox|ebola|electric|inform|g_)/.test(L.id);
+  const byRegion = L => L.val && !["Economy", "Science", "Political", "Elections"].includes(L.group0) && !/^(youth|census|health|tb|cholera|mpox|ebola|electric|inform|g_)/.test(L.id);
   return `You are the guide inside Ubuntu Atlas, an interactive map of Africa's 55 countries built from published data.
 How to answer:
 - Get every figure from the tools. Never give a number from memory. If the atlas does not hold it, say so plainly.

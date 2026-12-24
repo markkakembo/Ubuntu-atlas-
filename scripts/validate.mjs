@@ -8,12 +8,13 @@ export function load() {
   return {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
-    outlines: read('data/outlines.json'), news: read('data/news.json'), routes: read('data/routes.json'),
+    outlines: read('data/outlines.json'), news: read('data/news.json'), elections: read('data/elections.json'),
+    routes: read('data/routes.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, routes, news, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, news, routes, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -80,6 +81,22 @@ export function validate({ countries, meta, sources, series, outlines, routes, n
       assert(o.site === undefined || new URL(o.site).protocol === 'https:', 'News website ' + iso)
     }
   }
+  assert.deepEqual(Object.keys(elections.countries).sort(), codes, 'Election ISO mismatch')
+  const counted = Object.fromEntries(elections.sources.map(id => [id, 0]))
+  const share = v => v === null || (v >= 0 && v <= 100)
+  for (const [iso, vote] of Object.entries(elections.countries)) {
+    const { president: p, parliament: s, turnout: v } = vote
+    for (const part of [p, s, v].filter(Boolean)) {
+      assert(/^\d{4}-\d\d-\d\d$/.test(part.date) && +part.date.slice(0, 4) >= elections.since && part.date <= elections.checked, 'Election date ' + iso)
+      if (part.source) { cite(part.source); counted[part.source]++ }
+    }
+    for (const pair of [p?.shares, p?.first].filter(Boolean))
+      assert(pair.length === 2 && pair.every(share) && pair[0] + pair[1] <= 100.5, 'Election shares ' + iso)
+    if (p?.votes) assert(p.votes[0] >= p.votes[1] && p.names.length === 2, 'Election votes ' + iso)
+    if (s?.seats) assert(s.party && s.seats <= s.total, 'Election seats ' + iso)
+    if (v) assert(share(v.value) && (!v.cast || Math.abs(100 * v.cast / v.registered - v.value) < 0.01), 'Election turnout ' + iso)
+  }
+  for (const id of elections.sources) assert.equal(cite(id).n_records, counted[id], 'Election records ' + id)
   const { rail, ferries, lanes, ports, sailing, airports, air } = routes
   const path = c => c.length >= 4 && c.length % 2 === 0 && c.every(Number.isFinite)
   const known = list => list.every(iso => codes.includes(iso))

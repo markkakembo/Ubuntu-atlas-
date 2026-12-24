@@ -54,6 +54,18 @@ Reworked the scoring, accounting and reports in `bench/` before any model was as
 - Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
 - Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
 
+# Election results · 2026-12-24
+
+Added an Elections group to the full map (president's first-round vote, winning margin, turnout, largest party's seats) and a results block in each country panel with dates, names, votes and source links. `scripts/data/elections.py` reads IFES ElectionGuide, IPU Parline, V-Dem v16 and seven documents from election commissions and courts, and writes `data/elections.json`.
+
+- 51 countries have a direct national election since 2010. Eritrea, Somalia, South Sudan and Western Sahara have none in these sources.
+- 42 elect a president. 39 have a result: 22 from ElectionGuide and 7 from commissions or courts (Benin, Cabo Verde, Congo, Côte d'Ivoire, Mozambique, Uganda, Zambia), all with names and votes, and 10 from V-Dem with first-round shares only (Burundi, Gabon, Ghana, Guinea, Malawi, Niger, Nigeria, Rwanda, Tanzania, Chad). 40 of 51 have parliament seats and 38 have turnout.
+- 3 presidential results are blank. Guinea-Bissau has no declared result. The Central African Republic and DR Congo are withheld because the final official result differs from what the sources hold, and no official document was found online.
+- In the seven documents, candidates add up to the valid votes and every printed percentage fits. Zambia prints shares of all votes cast (59.13% for the winner); the atlas shows the share of valid votes (60.64%), as elsewhere. Zambia's 226 constituencies add up to its national table. Benin's figures are in the ruling of 16 April 2026, and the ruling of 23 April declared the winner definitively elected without new figures. Mozambique's ruling is a scan, read by text recognition. Cabo Verde's own totals are one vote apart.
+- Also withheld: Ghana's turnout (since updated), Libya's 2014 turnout (round-number estimates), Guinea-Bissau's turnout, Rwanda's vote count (it does not match its own percentage) and Tanzania's seats (more won than at stake).
+- ElectionGuide and V-Dem agree within 0.5 points except for Algeria (84.30 and 94.65) and Namibia (58.07 and 57.00), apart from the withheld Rwanda. Algeria's page links to the official gazette. ElectionGuide is used for both.
+- Not checked: each figure against its electoral commission. 11 presidential results link to one. ElectionGuide does not name it on the other pages.
+
 # Rail, sea and air routes · 2026-12-24
 
 Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.

@@ -336,7 +336,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 // ------------------------------------------------------------------ state
 const $ = s => document.querySelector(s);
 const S3 = Math.sqrt(3);
-let META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN;
+let META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN, ELECT;
 let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
 const view = { cx: 0, cy: 0, s: 0.1 };
 let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
@@ -431,7 +431,7 @@ const GLOSSARY = {
   "GeoEPR": "The map version of Ethnic Power Relations", "ETH Zürich": "Swiss Federal Institute of Technology in Zürich",
   "HRSL": "High Resolution Settlement Layer: a satellite-based map of where people live", "MAP": "Malaria Atlas Project",
   "OWID": "Our World in Data", "WDI": "World Development Indicators (World Bank)", "GEP": "Global Economic Prospects (World Bank forecasts)",
-  "IIAG": "Ibrahim Index of African Governance", "NSO": "National statistics office", "USGS": "United States Geological Survey",
+  "V-Dem": "Varieties of Democracy: a research institute at the University of Gothenburg that compiles election records", "IIAG": "Ibrahim Index of African Governance", "NSO": "National statistics office", "USGS": "United States Geological Survey",
   "WRI": "World Resources Institute", "GPPD": "Global Power Plant Database", "ESA": "European Space Agency",
   "UHC": "Universal health coverage: how well essential health services reach everyone", "ILO": "International Labour Organization",
   "SADR": "Sahrawi Arab Democratic Republic (Western Sahara)", "FCT": "Federal Capital Territory (Abuja)",
@@ -455,7 +455,7 @@ const GLOSSARY = {
 const GL_RE = new RegExp("(?<![\\w-])(" + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "g");
 // wrap known short forms in already-escaped text with a definition
 const gl = html => String(html).replace(GL_RE, m => `<abbr class="g" title="${esc(t(GLOSSARY[m]))}">${m}</abbr>`);
-const PLAIN_GROUPS = { "Political": "Countries & politics", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
+const PLAIN_GROUPS = { "Political": "Countries & politics", "Elections": "Elections", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
   "Production": "Energy & industry", "Science": "Learning & science", "Health": "Health", "Epidemics": "Disease outbreaks",
   "Household surveys (DHS)": "Household surveys (DHS)", "Faith & ethnicity (by region)": "Religion & ethnicity", "Hazards": "Risks & conflict",
   "Genomes": "Ancestry & genomes" };
@@ -465,6 +465,10 @@ const PLAIN = {
   blocs: ["Trade blocs", "Pick a regional trade bloc (REC) to see which countries belong to it."],
   afcfta: ["Free-trade agreement", "Where each country stands on the AfCFTA: fully joined, ratified, only signed, or not signed."],
   governance: ["Quality of government", "Ibrahim Index score out of 100. Higher means better security, rights, economic opportunity and human development."],
+  el_win: ["President: winner's vote", "First-round vote share of the candidate who won the latest presidential election. Blank where the result is not in the sources or the president is not elected directly."],
+  el_margin: ["President: winning margin", "First-round gap, in percentage points, between the winner and the main rival. Below zero means the winner trailed before winning the runoff."],
+  el_turnout: ["Voter turnout", "Share of registered voters who voted in the latest national election, presidential or legislative."],
+  el_seats: ["Parliament: largest party", "Share of seats held by the largest party or alliance after the latest election to the lower or only chamber. Some totals include reserved seats."],
   terrain: ["Landscape", "What the land looks like from space: desert, grassland, forest, mountains, lakes and cities."],
   elev: ["Height above sea level", "Lowlands in green, highlands in brown, peaks in white."],
   food: ["Farmland", "Share of each tile covered by crops, seen by satellite."],
@@ -535,6 +539,11 @@ function buildLenses() {
   add({ id: "blocs", group: "Political", name: "Trade blocs (RECs)", cat: i => (META.recs[$("#rec").value] || []).includes(civ(i).iso) ? "#d9a441" : "#33424a", legend: "blocs", src: "African Union; REC treaties" });
   add({ id: "afcfta", group: "Political", name: "AfCFTA status", cat: i => AFCFTA_C[civ(i).afcfta] || NODATA, legend: { cats: AFCFTA_C }, src: "AfCFTA Secretariat deposits (compiled)" });
   add({ id: "governance", group: "Political", name: "Governance (Ibrahim Index)", val: civNum("iiag"), ramp: R.seq, dom: [25, 75], unit: "/100", src: "Mo Ibrahim Foundation IIAG 2022" });
+  const EL = "Elections", ESRC = `IFES ElectionGuide and IPU Parline; election commissions and courts or V-Dem v16 where they have no final result. Checked ${ELECT.checked}`;
+  add({ id: "el_win", group: EL, name: "Winner's vote share", val: civNum("el_win"), ramp: R.seq, dom: [30, 100], unit: "%", src: ESRC });
+  add({ id: "el_margin", group: EL, name: "Winning margin", val: civNum("el_margin"), ramp: R.blue, dom: [0, 100], unit: " pts", src: ESRC });
+  add({ id: "el_turnout", group: EL, name: "Voter turnout", val: civNum("el_turnout"), ramp: R.seq, dom: [20, 100], unit: "%", src: ESRC });
+  add({ id: "el_seats", group: EL, name: "Largest party's seats", val: civNum("el_seats"), ramp: R.gold, dom: [0, 100], unit: "%", src: ESRC });
   add({ id: "terrain", group: "Land", name: "Terrain", cat: i => terrainColor(i), legend: { cats: TERRAIN_C }, src: "ESA WorldCover 2021 + Terrain Tiles + Natural Earth rivers" });
   add({ id: "elev", group: "Land", name: "Elevation", val: i => HEX.e[i], ramp: R.elev, dom: [0, 3000], unit: " m", src: "AWS Terrain Tiles (SRTM/GMTED)" });
   add({ id: "food", group: "Land", name: "Food: cropland", val: i => HEX.crop[i], ramp: R.seq, dom: [0, 60], unit: "% crop", src: "ESA WorldCover 2021" });
@@ -1093,7 +1102,8 @@ function renderLegend() {
   }
   if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
   const caution = L.id === "gold" ? "National GDP shared out by population, not measured locally."
-    : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate." : "";
+    : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate."
+    : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
 }
@@ -1231,6 +1241,43 @@ function cityView(ct, c, r) {
       <dt>${t("Conflict deaths in the region")}</dt><dd>${r?.conflict_fatal == null ? "—" : fmt(r.conflict_fatal)}</dd>
     </dl>`;
 }
+// latest elections, laid onto the countries so the map, the tables and the chat share one figure and year
+function applyElections(data) {
+  for (const c of CIVS) {
+    const e = c.elections = data.countries[c.iso], p = e.president, s = e.parliament, v = e.turnout;
+    const set = (key, x, date) => { if (x != null) { c[key] = x; (c.years ||= {})[key] = +date.slice(0, 4); } };
+    if (p?.first) { set("el_win", p.first[0], p.date); if (p.first[0] != null && p.first[1] != null) set("el_margin", +(p.first[0] - p.first[1]).toFixed(2), p.date); }
+    if (v) set("el_turnout", v.value, v.date);
+    if (s?.seats) set("el_seats", +(100 * s.seats / s.total).toFixed(2), s.date);
+  }
+}
+function electionBlock(c) {
+  const { president: p, parliament: s, turnout: v, due } = c.elections, held = ELECT.held_back[c.iso] || [];
+  const head = `<div class="sec">${t("Latest elections")}</div>`;
+  if (!p && !s) return head + `<p class="note">${tf("No direct national election found here since {a}.", { a: ELECT.since })}</p>`;
+  const on = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const row = (k, x) => `<dt>${k}</dt><dd>${x}</dd>`, pc = x => x == null ? t("no data") : x.toFixed(1) + "%";
+  const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--brass)">${esc(name)}</a>`;
+  const from = [];
+  let h = head + `<dl class="kv" id="elections">`;
+  if (p) {
+    h += row(t("President elected"), on(p.date) + (p.runoff ? " · " + t("runoff") : ""));
+    const who = k => p.names ? esc(p.names[k]) : t(k ? "Runner-up" : "Winner");
+    if (p.votes) for (const k of [0, 1]) h += row(who(k), `${pc(p.shares[k])} <span class="chip">${p.votes[k].toLocaleString("en")} ${t("votes")}</span>`);
+    if (p.first && (p.runoff || !p.votes)) for (const k of [0, 1]) h += row(p.runoff ? `${who(k)}, ${t("first round")}` : who(k), pc(p.first[k]));
+    if (!p.votes && !p.first) h += row(t("Result"), t("no data"));
+    if (p.official) from.push(link(p.official[1], p.official[0]));
+    if (p.source === "electionguide" || !p.first) from.push(link(`https://www.electionguide.org/elections/id/${p.id}/`, "IFES ElectionGuide"));
+    if (p.source === "vdem") from.push(link("https://github.com/vdeminstitute/vdemdata", "V-Dem"));
+  }
+  if (s) {
+    h += row(t("Parliament elected"), on(s.date)) + row(s.party ? esc(s.party) : t("Largest party"), s.seats ? tf("{n} of {m} seats", { n: s.seats, m: s.total }) : t("no data"));
+    if (s.id) from.push(link("https://data.ipu.org/", "IPU Parline"));
+  }
+  if (v) h += row(`${t("Voter turnout")}, ${on(v.date)}`, pc(v.value));
+  return h + `</dl><p class="note">${due ? tf("An election was due on {d}. No result was listed when this was checked.", { d: on(due) }) + " " : ""}${t("Results as announced. They do not say whether a vote was free or fair.")} ${t("Data:")} ${from.join(", ")}.</p>
+    ${held.length ? `<p class="note">${t("Held back for review:")} ${held.map(([what, why, url]) => `${esc(what)}. ${esc(why)}${url ? ` (${link(url, "source")})` : ""}.`).join(" ")}</p>` : ""}`;
+}
 function civView(c) {
   $("#iTitle").innerHTML = flagImg(c.iso, 20) + esc(c.name);
   $("#iSub").innerHTML = `${t(c.au_region + " Africa")} · ${t("trade blocs")}: ${gl(esc((c.recs || []).join(", ") || t("none")))}`;
@@ -1263,6 +1310,7 @@ function civView(c) {
     </dl>
     <p class="note">${gl(esc(c.pop_source || ""))}</p>
     ${freshBlock(c)}
+    ${electionBlock(c)}
     ${newsBlock(c)}
     ${routesBlock(c)}
     ${gblock}
@@ -1481,7 +1529,8 @@ const EXP = {
   civs: { label: "Civs (55)", rows: () => CIVS, name: r => r.name, cols: {
     pop: "Population", gdp_usd: "GDP (US$)", gdp_pc_ppp: "GDP per capita PPP", growth: "GDP growth %", poverty: "Poverty %",
     elec_access: "Electricity access %", internet: "Internet %", tertiary_enrol: "Tertiary enrolment %", life_exp: "Life expectancy",
-    u5_mort: "Under-5 mortality", infant_mort: "Infant mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", fertility: "Fertility", pop_0_14: "Age 0–14 %",
+    u5_mort: "Under-5 mortality", infant_mort: "Infant mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", el_win: "President: winner's first-round vote %", el_margin: "President: winning margin (points)",
+    el_turnout: "Voter turnout %", el_seats: "Largest party's share of seats %", fertility: "Fertility", pop_0_14: "Age 0–14 %",
     urban_pct: "Urban %", agri_gdp: "Agriculture % GDP", manuf_gdp: "Manufacturing % GDP", resource_rents: "Resource rents % GDP",
     mil_gdp: "Military % GDP", works_2025: "Papers 2025", conflict_fatal: "Conflict deaths (12mo)", census_gap_pct: "Census vs UN %",
     power_mw_gppd: "Power plants MW", mines: "Major deposits", whs: "World Heritage", crop_pct: "Cropland %", desert_pct: "Desert %",
@@ -1625,7 +1674,7 @@ canvas.addEventListener("dblclick", e => { const i = hexAt(...toWorld(e.clientX,
 // ------------------------------------------------------------------ boot
 async function boot() {
   const get = f => fetch("data/" + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-  [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json"].map(get));
+  [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN, ELECT] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json", "elections.json"].map(get));
   LIVE = await get("live.json").catch(() => null);
   N = HEX.n; D = META.spacing_km;
   HX = new Float32Array(N); HY = new Float32Array(N); keyToHex = new Map();
@@ -1639,6 +1688,7 @@ async function boot() {
   CIVS.forEach(c => civByIso[c.iso] = c);
   CITIES.forEach(c => { if (!cityByHex.has(c.h)) cityByHex.set(c.h, c); });
   for (const c of CIVS) { const im = new Image(); im.onload = draw; im.src = `flags/${c.iso}.svg`; FLAGS[c.iso] = im; }
+  applyElections(ELECT);
   if (LIVE) applyLive(LIVE);
   politicalColors(); buildBorders(); resolveCorridors();
   FORSEG = clusterSegs(LM.forests.map(f => f.ids)); HOTSEG = clusterSegs(LM.hotspots.map(h => h.ids));

@@ -83,6 +83,7 @@ js/routes.js        drawing, labels and country lists for railways, sea routes a
 agents/             the update crew, the malaria rebuild, and tests
 data/news.json      local news outlets RSF names in each country (written by scripts/data/news.py)
 data/genomics.json  allele frequencies, F_ST results, migration corridors
+data/elections.json latest national elections (written by scripts/data/elections.py)
 i18n/*.json         ten translations; English is in the page
 flags/*.svg         55 national flags
 ```

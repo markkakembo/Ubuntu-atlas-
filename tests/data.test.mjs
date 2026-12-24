@@ -55,3 +55,27 @@ test('preserves array order and values, ignores object key order', () => {
   expect(canonical({z:[1,2],a:false})).toBe(canonical({a:false,z:[1,2]}))
   expect(canonical([1,2])).not.toBe(canonical([2,1]))
 })
+test('rejects impossible election figures', () => {
+  const data = load()
+  data.elections.countries.KEN.president.first[0] = 101
+  expect(() => validate(data)).toThrow('Election shares KEN')
+  const seats = load()
+  seats.elections.countries.KEN.parliament.seats = 999
+  expect(() => validate(seats)).toThrow('Election seats KEN')
+})
+test('election results that differ from the final official result stay blank and are explained', () => {
+  const { countries, held_back } = load().elections
+  for (const iso of ['CAF', 'COD']) {
+    expect(countries[iso].president).toMatchObject({ votes: null, first: null })
+    expect(held_back[iso][0][0]).toBe('president')
+  }
+  expect(countries.GHA.turnout.value).toBe(null)
+})
+test('results read from a commission or court link to its document', () => {
+  const { elections: { countries }, sources } = load()
+  for (const iso of ['BEN', 'CIV', 'COG', 'CPV', 'MOZ', 'UGA', 'ZMB']) {
+    const p = countries[iso].president
+    expect(p.source).toBe('election_' + iso.toLowerCase())
+    expect(p.official[1]).toBe(sources.find(s => s.id === p.source).url)
+  }
+})
