@@ -202,6 +202,32 @@ const ASK_ERR = { not_granted: "Claude was not allowed for this page, so chat is
   budget_spent: "The guide has used up what it may spend for now. The map and its data still work. Try again tomorrow.", busy: "The guide is busy or out of reach. Try again in a minute.", guide_off: "The guide is switched off at the moment. The map and its data still work." };
 const askErr = e => ASK_ERR[e?.code] || "The answer was interrupted. Try again.";
 
+let localContext = null;
+function citationButton(answer, text) {
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "btn";
+  copy.textContent = "Copy citation";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+      setTimeout(() => { copy.textContent = "Copy citation"; }, 2000);
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Citation to copy manually");
+      manual.rows = 5;
+      manual.style.width = "100%";
+      manual.style.boxSizing = "border-box";
+      manual.value = text;
+      copy.replaceWith(manual);
+      manual.focus();
+      manual.select();
+    }
+  };
+  answer.append(copy, " ");
+}
 function nationalIntro() {
   $("#askSub").textContent = "National snapshots · English · Runs on this device";
   $("#askText").placeholder = "Life expectancy in Uganda";
@@ -242,14 +268,37 @@ async function ask(q) {
   const log = $("#askLog"), add = (cls, html) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; };
   if (askState === "local") {
     add("msg me", prose(q));
-    const answer = add("msg", nationalAsk.answer(q));
+    const result = nationalAsk.lookup(q, localContext);
+    localContext = result.context;
+    const answer = add("msg", result.html);
+    if (localContext) {
+      // Bind the selector to its own record, even after another turn.
+      const original = localContext;
+      const compare = log.querySelector(".lookup select").cloneNode(true);
+      compare.setAttribute("aria-label", "Compare " + civByIso[original.iso].name + " with another country");
+      compare.querySelector('[value="' + original.iso + '"]').remove();
+      compare.prepend(new Option("Compare with…", ""));
+      compare.value = "";
+      compare.onchange = () => {
+        if (!compare.value) return;
+        localContext = original;
+        ask("Compare with " + compare.value);
+        compare.value = "";
+      };
+      const picker = document.createElement("div");
+      picker.className = "lookup";
+      picker.append(compare);
+      answer.append(picker);
+    }
+    if (result.citation) citationButton(answer, result.citation);
     const again = document.createElement("button");
     again.type = "button";
     again.className = "btn";
     again.textContent = "Choose another record";
-    again.onclick = () => { log.scrollTop = 0; log.querySelector("select").focus(); };
+    again.onclick = () => { localContext = null; $("#askText").placeholder = "Life expectancy in Uganda"; log.scrollTop = 0; log.querySelector("select").focus(); };
     answer.append(again);
     answer.scrollIntoView({ block: "nearest" });
+    $("#askText").placeholder = localContext ? "Try “And Ghana?”" : "Life expectancy in Uganda";
     $("#askText").value = "";
     $("#askText").style.height = "";
     return;
@@ -290,7 +339,7 @@ async function ask(q) {
 function claudeUse(name) { return window.claude?.use ? Promise.resolve(window.claude.use(name)).catch(() => null) : Promise.resolve(name === "sample" ? publicGuide() : null); }
 function setupAsk() {
   const box = $("#askText");
-  $("#openAsk").onclick = () => { if (!$("#ask").hidden) { closePanels(); return; } openPanel("ask"); renderAskIntro(); if (focus) fit(true); if (W > 760) box.focus(); };
+  $("#openAsk").onclick = () => { localContext = null; if (!$("#ask").hidden) { closePanels(); return; } openPanel("ask"); renderAskIntro(); if (focus) fit(true); if (W > 760) box.focus(); };
   $("#askForm").onsubmit = e => { e.preventDefault(); if (askCtl) askCtl.abort(); else ask(box.value); };
   box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!askCtl) ask(box.value); } };
   box.oninput = () => { box.style.height = "auto"; box.style.height = Math.min(120, box.scrollHeight + 2) + "px"; };
