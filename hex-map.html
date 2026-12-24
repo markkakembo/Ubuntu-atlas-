@@ -199,7 +199,7 @@ tr:hover td { background: var(--panel-2); cursor: pointer; }
 .step small { grid-column: 2; color: var(--muted); font-size: 12px; }
 .found { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
 .found b { font-weight: 600; } .found .now { font: 600 15px var(--f-body); }
-.found a, .fresh a { color: var(--brass); }
+.found a, .fresh a, .news a { color: var(--brass); }
 .fresh { font-size: 13px; }
 .fresh li { margin-bottom: 4px; }
 .hint { position: fixed; z-index: 5; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 16px; font-size: 14px; }
@@ -252,6 +252,24 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   .explorer { grid-template-columns: 1fr; }
   #scatter { height: 300px; }
 }
+/* 3D view and minerals */
+.views { position: fixed; z-index: 4; right: calc(max(12px, env(safe-area-inset-right, 0px)) + var(--panel-w, 0px)); top: calc(var(--bar-h, 56px) + 8px + env(safe-area-inset-top, 0px)); width: 236px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.views > * { pointer-events: auto; }
+.views .btn[aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
+#v3dBox { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+#v3dBox .note { margin: 6px 0 0; font-size: 11px; }
+.v3dset { display: flex; gap: 4px; }
+.v3dset .btn { flex: auto; padding: 5px 4px; font-size: 12px; }
+.v3drows { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 4px 8px; align-items: center; font-size: 12px; margin-top: 8px; }
+.v3drows input { width: 100%; margin: 0; accent-color: var(--brass); }
+.v3drows output { font: 11px var(--f-data); text-align: right; }
+#minBox { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; font-size: 12px; }
+#minBox select { width: 100%; margin-top: 6px; }
+#minBox summary { cursor: pointer; color: var(--muted); margin-top: 6px; }
+#minBox .kinds { display: flex; flex-wrap: wrap; gap: 2px 10px; } #minBox .kinds label { display: flex; align-items: center; gap: 4px; padding: 3px 0; cursor: pointer; }
+#minBox .sw { align-items: baseline; } #minBox .sw span { white-space: normal; line-height: 1.25; }
+#minBox .note { margin: 6px 0 0; }
+@media (max-width: 760px) { .crumb { max-width: calc(100vw - 190px); } #v3dBox .note { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -297,6 +315,9 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 
 <div class="crumb" id="crumb" hidden></div>
 
+<div class="views"><div class="v3dset"><button class="btn" id="minBtn" aria-pressed="false">Minerals</button><button class="btn" id="v3dBtn" aria-pressed="false">3D view</button></div>
+  <div id="v3dBox" hidden></div></div>
+
 <div class="legend" id="legend">
   <div class="lhd"><h3 id="lgTitle"></h3>
     <button id="lgInfo" aria-expanded="false" aria-label="About this layer" title="About this layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button>
@@ -304,6 +325,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
   <div id="lgBar"></div>
   <div id="lgMore" hidden><div id="lgBody"></div><div class="src" id="lgSrc"></div></div>
   <div class="layers" id="layers" hidden></div>
+  <div id="minBox" hidden></div>
 </div>
 
 <aside class="inspector" id="inspector" hidden aria-label="Place">
@@ -336,7 +358,7 @@ details.more > summary { cursor: pointer; color: var(--brass); font-size: 12px; 
 // ------------------------------------------------------------------ state
 const $ = s => document.querySelector(s);
 const S3 = Math.sqrt(3);
-let META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN;
+let META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN, ELECT;
 let N, D, HX, HY, keyToHex, regById = {}, civByIso = {}, cityByHex = new Map();
 const view = { cx: 0, cy: 0, s: 0.1 };
 let W = 0, H = 0, DPR = 1, cache = null, cacheLens = null, sel = null, curLens = null;
@@ -431,7 +453,7 @@ const GLOSSARY = {
   "GeoEPR": "The map version of Ethnic Power Relations", "ETH Zürich": "Swiss Federal Institute of Technology in Zürich",
   "HRSL": "High Resolution Settlement Layer: a satellite-based map of where people live", "MAP": "Malaria Atlas Project",
   "OWID": "Our World in Data", "WDI": "World Development Indicators (World Bank)", "GEP": "Global Economic Prospects (World Bank forecasts)",
-  "IIAG": "Ibrahim Index of African Governance", "NSO": "National statistics office", "USGS": "United States Geological Survey",
+  "V-Dem": "Varieties of Democracy: a research institute at the University of Gothenburg that compiles election records", "IIAG": "Ibrahim Index of African Governance", "NSO": "National statistics office", "USGS": "United States Geological Survey",
   "WRI": "World Resources Institute", "GPPD": "Global Power Plant Database", "ESA": "European Space Agency",
   "UHC": "Universal health coverage: how well essential health services reach everyone", "ILO": "International Labour Organization",
   "SADR": "Sahrawi Arab Democratic Republic (Western Sahara)", "FCT": "Federal Capital Territory (Abuja)",
@@ -455,7 +477,7 @@ const GLOSSARY = {
 const GL_RE = new RegExp("(?<![\\w-])(" + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "g");
 // wrap known short forms in already-escaped text with a definition
 const gl = html => String(html).replace(GL_RE, m => `<abbr class="g" title="${esc(t(GLOSSARY[m]))}">${m}</abbr>`);
-const PLAIN_GROUPS = { "Political": "Countries & politics", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
+const PLAIN_GROUPS = { "Political": "Countries & politics", "Elections": "Elections", "Land": "Land & nature", "People": "People", "Economy": "Money & work",
   "Production": "Energy & industry", "Science": "Learning & science", "Health": "Health", "Epidemics": "Disease outbreaks",
   "Household surveys (DHS)": "Household surveys (DHS)", "Faith & ethnicity (by region)": "Religion & ethnicity", "Hazards": "Risks & conflict",
   "Genomes": "Ancestry & genomes" };
@@ -465,6 +487,10 @@ const PLAIN = {
   blocs: ["Trade blocs", "Pick a regional trade bloc (REC) to see which countries belong to it."],
   afcfta: ["Free-trade agreement", "Where each country stands on the AfCFTA: fully joined, ratified, only signed, or not signed."],
   governance: ["Quality of government", "Ibrahim Index score out of 100. Higher means better security, rights, economic opportunity and human development."],
+  el_win: ["President: winner's vote", "First-round vote share of the candidate who won the latest presidential election. Blank where the result is not in the sources or the president is not elected directly."],
+  el_margin: ["President: winning margin", "First-round gap, in percentage points, between the winner and the main rival. Below zero means the winner trailed before winning the runoff."],
+  el_turnout: ["Voter turnout", "Share of registered voters who voted in the latest national election, presidential or legislative."],
+  el_seats: ["Parliament: largest party", "Share of seats held by the largest party or alliance after the latest election to the lower or only chamber. Some totals include reserved seats."],
   terrain: ["Landscape", "What the land looks like from space: desert, grassland, forest, mountains, lakes and cities."],
   elev: ["Height above sea level", "Lowlands in green, highlands in brown, peaks in white."],
   food: ["Farmland", "Share of each tile covered by crops, seen by satellite."],
@@ -535,6 +561,11 @@ function buildLenses() {
   add({ id: "blocs", group: "Political", name: "Trade blocs (RECs)", cat: i => (META.recs[$("#rec").value] || []).includes(civ(i).iso) ? "#d9a441" : "#33424a", legend: "blocs", src: "African Union; REC treaties" });
   add({ id: "afcfta", group: "Political", name: "AfCFTA status", cat: i => AFCFTA_C[civ(i).afcfta] || NODATA, legend: { cats: AFCFTA_C }, src: "AfCFTA Secretariat deposits (compiled)" });
   add({ id: "governance", group: "Political", name: "Governance (Ibrahim Index)", val: civNum("iiag"), ramp: R.seq, dom: [25, 75], unit: "/100", src: "Mo Ibrahim Foundation IIAG 2022" });
+  const EL = "Elections", ESRC = `IFES ElectionGuide and IPU Parline; election commissions and courts or V-Dem v16 where they have no final result. Checked ${ELECT.checked}`;
+  add({ id: "el_win", group: EL, name: "Winner's vote share", val: civNum("el_win"), ramp: R.seq, dom: [30, 100], unit: "%", src: ESRC });
+  add({ id: "el_margin", group: EL, name: "Winning margin", val: civNum("el_margin"), ramp: R.blue, dom: [0, 100], unit: " pts", src: ESRC });
+  add({ id: "el_turnout", group: EL, name: "Voter turnout", val: civNum("el_turnout"), ramp: R.seq, dom: [20, 100], unit: "%", src: ESRC });
+  add({ id: "el_seats", group: EL, name: "Largest party's seats", val: civNum("el_seats"), ramp: R.gold, dom: [0, 100], unit: "%", src: ESRC });
   add({ id: "terrain", group: "Land", name: "Terrain", cat: i => terrainColor(i), legend: { cats: TERRAIN_C }, src: "ESA WorldCover 2021 + Terrain Tiles + Natural Earth rivers" });
   add({ id: "elev", group: "Land", name: "Elevation", val: i => HEX.e[i], ramp: R.elev, dom: [0, 3000], unit: " m", src: "AWS Terrain Tiles (SRTM/GMTED)" });
   add({ id: "food", group: "Land", name: "Food: cropland", val: i => HEX.crop[i], ramp: R.seq, dom: [0, 60], unit: "% crop", src: "ESA WorldCover 2021" });
@@ -633,8 +664,8 @@ function colorFn(L) {
 }
 
 // ------------------------------------------------------------------ geometry
-function toScreen(x, y) { return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
-function toWorld(px, py) { return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
+function toScreen(x, y) { if (relief) return reliefScreen(x, y); return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s]; }
+function toWorld(px, py) { if (relief) return reliefWorld(px, py); return [(px - W / 2) / view.s + view.cx, view.cy - (py - H / 2) / view.s]; }
 function hexAt(x, y) {
   const r = y / (D * S3 / 2), q = x / D - r / 2;
   let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
@@ -707,6 +738,7 @@ function paint() {
   const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H));
   g.addColorStop(0, "#113845"); g.addColorStop(1, "#0a1f29");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (relief) return paintRelief();
   if (layersOn.neighbours) drawNeighbours();
   if (view.s < 0.55) {
     if (cacheLens !== lensKey()) renderCache();
@@ -744,7 +776,7 @@ function polyline(c, close) {
   for (let k = 0; k < c.length; k += 2) { const [x, y] = toScreen(c[k], c[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   if (close) ctx.closePath();
 }
-function visible(c) { const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
+function visible(c) { if (relief) return true; const [x0, y1] = toWorld(-50, -50), [x1, y0] = toWorld(W + 50, H + 50); for (let k = 0; k < c.length; k += 2) if (c[k] > x0 && c[k] < x1 && c[k + 1] > y0 && c[k + 1] < y1) return true; return false; }
 let FORSEG = null, HOTSEG = null, forestSet = null;
 function clusterSegs(groups) {
   const dirs = [[1, 0, 0], [0, 1, 60], [-1, 1, 120], [-1, 0, 180], [0, -1, 240], [1, -1, 300]], Rr = D / S3, out = [];
@@ -947,6 +979,7 @@ const WONDER_C = { "Natural Wonder": "#7fd39b", "Cultural Wonder": "#f0c66b", "G
 function drawPoints() {
   for (const k of Object.keys(PT_STYLE)) {
     if (!layersOn[k]) continue;
+    if (k === "mines") { drawMinerals(); continue; }
     const st = PT_STYLE[k];
     for (const p of PTS[k]) {
       if (!seen(p.x, p.y)) continue;
@@ -1093,20 +1126,22 @@ function renderLegend() {
   }
   if (L.id === "terrain") h += `<div class="note">${t("Darker tiles are hills. A blue tint marks a river valley.")}</div>`;
   const caution = L.id === "gold" ? "National GDP shared out by population, not measured locally."
-    : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate." : "";
+    : /^g_/.test(L.id) && L.val ? "From a few sampled communities, not a national rate."
+    : /^el_/.test(L.id) ? "Results as announced. Not a judgement on whether a vote was fair." : "";
   if (caution) bar += `<div class="caution">${t(caution)}</div>`;
   $("#lgBar").innerHTML = bar + routeKey(); $("#lgBody").innerHTML = h;
+  renderMinerals();
 }
 function renderLayers() {
   const groups = {
     "On the map": { flags: "Country flags", cities: "Cities", borders: "Borders", hotspots: "Crowded areas" },
     "Nature": { water: "Oceans & seas", neighbours: "Neighbouring lands", rivers: "Rivers", lakes: "Lakes", rifts: "Rift Valley", forests: "Forests" },
     "Routes": { rail: "Railways", sea: "Sea routes", air: "Flights", former: "Include former routes" },
-    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Mines", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
+    "Extra": { wonders: "Wonders", ancestry: "Ancient migrations", homelands: "Ethnic homelands", ebola: "Ebola outbreaks", power: "Power plants", mines: "Minerals", airports: "Airports", ports: "Seaports", quakes: "Big earthquakes", institutions: "Universities" },
   };
   const names = Object.assign({}, ...Object.values(groups));
   $("#layers").innerHTML = Object.entries(groups).map(([g, ks]) => `<span class="lhead">${t(g)}</span>` + Object.keys(ks).map(k => `<label><input type="checkbox" id="ly-${k}" ${layersOn[k] ? "checked" : ""}>${t(ks[k])}</label>`).join("")).join("");
-  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); draw(); };
+  for (const k of Object.keys(names)) $("#ly-" + k).onchange = e => { layersOn[k] = e.target.checked; if (["rail", "sea", "air", "former"].includes(k)) renderLegend(); else renderMinerals(); draw(); };
 }
 
 // ------------------------------------------------------------------ inspector
@@ -1153,6 +1188,8 @@ function renderInspector() {
       <div class="fact"><b>${HEX.tree[i]}%</b><span>${t("forest")}</span></div>
     </div>
     ${feats.length ? `<p style="margin:10px 0 0">${t("This tile has:")} ${feats.join(", ")}.</p>` : ""}
+    ${mineralBlock(i)}
+    ${newsBlock(c)}
     ${peopleBlock(i)}
     ${healthBlock(i)}
     ${r ? `<div class="sec">${esc(r.name)} · ${t("at a glance")}</div>
@@ -1219,6 +1256,7 @@ function cityView(ct, c, r) {
     ${ct.institutions.length ? `<div class="sec">${t("Universities & research")}</div><ol class="list">${ct.institutions.map(x => `<li>${esc(x.name)} <span class="chip" title="times its research has been cited">${fmt(x.cites)} citations</span></li>`).join("")}</ol>` : ""}
     ${ct.deposits.length ? `<div class="sec">${t("Minerals within 75 km")}</div><ul class="list">${ct.deposits.map(x => `<li>${esc(x.name)} — ${esc(x.commodity)} <span class="chip">${x.km} km</span></li>`).join("")}</ul>` : ""}
     ${ct.heritage.length ? `<div class="sec">${t("Wonders nearby")}</div><ul class="list">${ct.heritage.map(x => `<li>${esc(x.name)} <span class="chip">${x.kind}, ${x.km} km</span></li>`).join("")}</ul>` : ""}
+    ${newsBlock(c)}
     <div class="sec">${t("The setting")}</div>
     <dl class="kv">
       <dt>${t("Land")}</dt><dd>${esc(t(ct.terrain))}</dd><dt>${t("Height above sea level")}</dt><dd>${fmt(ct.elev)} m</dd>
@@ -1228,6 +1266,43 @@ function cityView(ct, c, r) {
       <dt>${t("Earthquakes within 100 km")}</dt><dd>${ct.quakes_100km}${ct.max_quake ? " (strongest " + ct.max_quake.toFixed(1) + ")" : ""}</dd>
       <dt>${t("Conflict deaths in the region")}</dt><dd>${r?.conflict_fatal == null ? "—" : fmt(r.conflict_fatal)}</dd>
     </dl>`;
+}
+// latest elections, laid onto the countries so the map, the tables and the chat share one figure and year
+function applyElections(data) {
+  for (const c of CIVS) {
+    const e = c.elections = data.countries[c.iso], p = e.president, s = e.parliament, v = e.turnout;
+    const set = (key, x, date) => { if (x != null) { c[key] = x; (c.years ||= {})[key] = +date.slice(0, 4); } };
+    if (p?.first) { set("el_win", p.first[0], p.date); if (p.first[0] != null && p.first[1] != null) set("el_margin", +(p.first[0] - p.first[1]).toFixed(2), p.date); }
+    if (v) set("el_turnout", v.value, v.date);
+    if (s?.seats) set("el_seats", +(100 * s.seats / s.total).toFixed(2), s.date);
+  }
+}
+function electionBlock(c) {
+  const { president: p, parliament: s, turnout: v, due } = c.elections, held = ELECT.held_back[c.iso] || [];
+  const head = `<div class="sec">${t("Latest elections")}</div>`;
+  if (!p && !s) return head + `<p class="note">${tf("No direct national election found here since {a}.", { a: ELECT.since })}</p>`;
+  const on = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const row = (k, x) => `<dt>${k}</dt><dd>${x}</dd>`, pc = x => x == null ? t("no data") : x.toFixed(1) + "%";
+  const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--brass)">${esc(name)}</a>`;
+  const from = [];
+  let h = head + `<dl class="kv" id="elections">`;
+  if (p) {
+    h += row(t("President elected"), on(p.date) + (p.runoff ? " · " + t("runoff") : ""));
+    const who = k => p.names ? esc(p.names[k]) : t(k ? "Runner-up" : "Winner");
+    if (p.votes) for (const k of [0, 1]) h += row(who(k), `${pc(p.shares[k])} <span class="chip">${p.votes[k].toLocaleString("en")} ${t("votes")}</span>`);
+    if (p.first && (p.runoff || !p.votes)) for (const k of [0, 1]) h += row(p.runoff ? `${who(k)}, ${t("first round")}` : who(k), pc(p.first[k]));
+    if (!p.votes && !p.first) h += row(t("Result"), t("no data"));
+    if (p.official) from.push(link(p.official[1], p.official[0]));
+    if (p.source === "electionguide" || !p.first) from.push(link(`https://www.electionguide.org/elections/id/${p.id}/`, "IFES ElectionGuide"));
+    if (p.source === "vdem") from.push(link("https://github.com/vdeminstitute/vdemdata", "V-Dem"));
+  }
+  if (s) {
+    h += row(t("Parliament elected"), on(s.date)) + row(s.party ? esc(s.party) : t("Largest party"), s.seats ? tf("{n} of {m} seats", { n: s.seats, m: s.total }) : t("no data"));
+    if (s.id) from.push(link("https://data.ipu.org/", "IPU Parline"));
+  }
+  if (v) h += row(`${t("Voter turnout")}, ${on(v.date)}`, pc(v.value));
+  return h + `</dl><p class="note">${due ? tf("An election was due on {d}. No result was listed when this was checked.", { d: on(due) }) + " " : ""}${t("Results as announced. They do not say whether a vote was free or fair.")} ${t("Data:")} ${from.join(", ")}.</p>
+    ${held.length ? `<p class="note">${t("Held back for review:")} ${held.map(([what, why, url]) => `${esc(what)}. ${esc(why)}${url ? ` (${link(url, "source")})` : ""}.`).join(" ")}</p>` : ""}`;
 }
 function civView(c) {
   $("#iTitle").innerHTML = flagImg(c.iso, 20) + esc(c.name);
@@ -1261,6 +1336,8 @@ function civView(c) {
     </dl>
     <p class="note">${gl(esc(c.pop_source || ""))}</p>
     ${freshBlock(c)}
+    ${electionBlock(c)}
+    ${newsBlock(c)}
     ${routesBlock(c)}
     ${gblock}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="toAdv">${t("Hear the advisors")} →</button><button class="btn" id="toAnc">${t("Deep history")}</button></div>`;
@@ -1478,7 +1555,8 @@ const EXP = {
   civs: { label: "Civs (55)", rows: () => CIVS, name: r => r.name, cols: {
     pop: "Population", gdp_usd: "GDP (US$)", gdp_pc_ppp: "GDP per capita PPP", growth: "GDP growth %", poverty: "Poverty %",
     elec_access: "Electricity access %", internet: "Internet %", tertiary_enrol: "Tertiary enrolment %", life_exp: "Life expectancy",
-    u5_mort: "Under-5 mortality", infant_mort: "Infant mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", fertility: "Fertility", pop_0_14: "Age 0–14 %",
+    u5_mort: "Under-5 mortality", infant_mort: "Infant mortality", uhc_index: "UHC index", iiag: "Ibrahim governance", el_win: "President: winner's first-round vote %", el_margin: "President: winning margin (points)",
+    el_turnout: "Voter turnout %", el_seats: "Largest party's share of seats %", fertility: "Fertility", pop_0_14: "Age 0–14 %",
     urban_pct: "Urban %", agri_gdp: "Agriculture % GDP", manuf_gdp: "Manufacturing % GDP", resource_rents: "Resource rents % GDP",
     mil_gdp: "Military % GDP", works_2025: "Papers 2025", conflict_fatal: "Conflict deaths (12mo)", census_gap_pct: "Census vs UN %",
     power_mw_gppd: "Power plants MW", mines: "Major deposits", whs: "World Heritage", crop_pct: "Cropland %", desert_pct: "Desert %",
@@ -1589,10 +1667,15 @@ canvas.addEventListener("pointermove", e => {
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (pointers.size === 2 && pinch0) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch0.s * d / pinch0.d / view.s); moved = true; return; }
   if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
-  view.cx -= dx / view.s; view.cy += dy / view.s; draw();
+  if (relief && (e.shiftKey || e.buttons === 2)) { turnRelief(dx, dy); return; }
+  const from = toWorld(...p), to = toWorld(e.clientX, e.clientY);
+  view.cx -= to[0] - from[0]; view.cy -= to[1] - from[1]; draw();
 });
+canvas.addEventListener("contextmenu", e => { if (relief) e.preventDefault(); });
+const tileAt = (px, py) => relief ? reliefHit(px, py) : hexAt(...toWorld(px, py));
 const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = null; canvas.classList.remove("drag");
-  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = hexAt(x, y);
+  if (!moved && e.type === "pointerup") { const [x, y] = toWorld(e.clientX, e.clientY); const i = tileAt(e.clientX, e.clientY), ore = mineralAt(e.clientX, e.clientY, e.pointerType === "mouse" ? 9 : 18);
+    if (ore) return showMineral(ore);
     if (focus) { if (i != null && focus.mask[i]) select(i); }
     else if (i != null) select(i); else if (layersOn.water) showWater(nearestWater(x, y)); else select(null); } };
 canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -1600,30 +1683,33 @@ canvas.addEventListener("wheel", e => { e.preventDefault(); stopFly(); zoomAt(e.
 function zoomAt(px, py, f) {
   const [wx, wy] = toWorld(px, py);
   view.s = Math.max(0.03, Math.min(6, view.s * f));
-  view.cx = wx - (px - W / 2) / view.s; view.cy = wy + (py - H / 2) / view.s; draw();
+  const now = toWorld(px, py); view.cx += wx - now[0]; view.cy += wy - now[1]; draw();
 }
 function hover(e) {
   const tp = $("#tip");
   if (e.pointerType !== "mouse") return;
-  const route = routeAt(e.clientX, e.clientY);
+  const ore = mineralAt(e.clientX, e.clientY);
+  const route = !ore && routeAt(e.clientX, e.clientY);
   if (route) { tp.innerHTML = routeTip(route); tp.style.left = Math.min(e.clientX + 14, W - 290) + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false; return; }
-  const [x, y] = toWorld(e.clientX, e.clientY), i = hexAt(x, y);
+  const i = ore ? ore.h : tileAt(e.clientX, e.clientY);
   if (i == null || (focus && !focus.mask[i])) { tp.hidden = true; return; }
   const ct = cityByHex.get(i);
   let v = "";
   if (!curLens.cat) { const val = curLens.val(i); v = `<br>${esc(curLens.name)}: <b>${val == null ? t("no data") : fmt(val, 1) + esc(curLens.unit)}</b>`; }
   tp.innerHTML = `<b>${esc(ct ? ct.name : META.terrain[HEX.t[i]])}</b> · ${esc(civ(i).name)}<br><span style="color:var(--muted)">${esc(reg(i)?.name || "")}</span>${v}`;
+  if (ore) tp.innerHTML = mineralTip(ore);
   tp.style.left = e.clientX + 14 + "px"; tp.style.top = e.clientY + 14 + "px"; tp.hidden = false;
 }
 canvas.addEventListener("pointerleave", () => $("#tip").hidden = true);
 window.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#modal").hidden) closeModal(); else if (closeMenus()) return; else if (document.body.classList.contains("panel")) select(null); else focusUp(); } });
-canvas.addEventListener("dblclick", e => { const i = hexAt(...toWorld(e.clientX, e.clientY)); if (i != null && !focus) setFocus({ iso: civ(i).iso }); });
+canvas.addEventListener("dblclick", e => { const i = tileAt(e.clientX, e.clientY); if (i != null && !focus) setFocus({ iso: civ(i).iso }); });
 
 // ------------------------------------------------------------------ boot
 async function boot() {
   const get = f => fetch("data/" + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-  [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json"].map(get));
+  [META, HEX, CIVS, REGS, CITIES, PTS, SOURCES, LM, PE, GEN, ELECT] = await Promise.all(["meta.json", "hexes.json", "countries.json", "regions.json", "cities.json", "points.json", "sources.json", "landmarks.json", "peoples.json", "genomics.json", "elections.json"].map(get));
   LIVE = await get("live.json").catch(() => null);
+  MINERALS = await get("minerals.json");
   N = HEX.n; D = META.spacing_km;
   HX = new Float32Array(N); HY = new Float32Array(N); keyToHex = new Map();
   BB = [Infinity, Infinity, -Infinity, -Infinity];
@@ -1636,6 +1722,7 @@ async function boot() {
   CIVS.forEach(c => civByIso[c.iso] = c);
   CITIES.forEach(c => { if (!cityByHex.has(c.h)) cityByHex.set(c.h, c); });
   for (const c of CIVS) { const im = new Image(); im.onload = draw; im.src = `flags/${c.iso}.svg`; FLAGS[c.iso] = im; }
+  applyElections(ELECT);
   if (LIVE) applyLive(LIVE);
   politicalColors(); buildBorders(); resolveCorridors();
   FORSEG = clusterSegs(LM.forests.map(f => f.ids)); HOTSEG = clusterSegs(LM.hotspots.map(h => h.ids));
@@ -1685,11 +1772,15 @@ async function boot() {
   W = window.innerWidth; H = window.innerHeight; resize(); fit(); draw();
   window.addEventListener("resize", resize);
   openFromHash();
+  setupViews();
   $("#loading").hidden = true;
   startRoutes();
 }
 </script>
+<script src="js/news.js"></script>
 <script src="js/focus.js"></script>
+<script src="js/relief.js"></script>
+<script src="js/minerals.js"></script>
 <script src="js/ask.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/routes.js"></script>

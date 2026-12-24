@@ -36,6 +36,7 @@ function routeShown(o) {
   if (o.former && !layersOn.former) return false;
   if (focus && o.isos && !o.isos.includes(focus.iso)) return false;
   if (o.kind === "air" && wideView() && (o.r.seats || o.r.peak?.[0] || 0) < 50000) return false;
+  if (relief) return true;
   const [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(W, H);
   return o.box[0] < x1 && o.box[2] > x0 && o.box[1] < y1 && o.box[3] > y0;
 }
@@ -105,7 +106,7 @@ function routeTip(o) {
   return head(t("Shipping lane"), t("Modelled path between ports, not a ship's track. Capacity is given at the ports"));
 }
 function routeAt(px, py) {
-  if (!ROUTES || !routesOn()) return null;
+  if (!ROUTES || !routesOn() || relief) return null;
   if (layersOn.sea) {
     const p = ROUTES.ports.find(p => { const [sx, sy] = toScreen(p.x, p.y); return (!focus || p.iso === focus.iso) && Math.hypot(sx - px, sy - py) < portSize(p) + 3; });
     if (p) return { kind: "port", r: p };

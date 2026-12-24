@@ -8,12 +8,13 @@ export function load() {
   return {
     countries: read('data/countries.json'), meta: read('data/meta.json'),
     sources: read('data/sources.json'), series: read('data/series.json'),
-    outlines: read('data/outlines.json'), routes: read('data/routes.json'),
+    outlines: read('data/outlines.json'), news: read('data/news.json'), elections: read('data/elections.json'),
+    routes: read('data/routes.json'), minerals: read('data/minerals.json'),
     flags: readdirSync('flags').filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4))
   }
 }
 
-export function validate({ countries, meta, sources, series, outlines, routes, flags }) {
+export function validate({ countries, meta, sources, series, outlines, elections, news, routes, minerals, flags }) {
   const ids = new Map()
   const warnings = []
   for (const s of sources) {
@@ -70,6 +71,41 @@ export function validate({ countries, meta, sources, series, outlines, routes, f
     assert.equal(count, source.n_records)
     assert.deepEqual([...years].sort((a,b) => a-b), layer.years)
   }
+  const sites = ['deposits', 'mines', 'exploration'].flatMap(k => minerals[k])
+  assert.equal(cite(minerals.source).n_records, sites.length)
+  assert.equal(new Set(sites.map(p => p.id)).size, sites.length, 'Duplicate mineral site')
+  for (const p of sites) {
+    assert(codes.includes(p.iso) && p.name && p.metals.length, 'Mineral site ' + p.id)
+    assert(Math.abs(p.x) < 6000 && Math.abs(p.y) < 6000 && (p.h === null || p.h >= 0 && p.h < 55279), 'Mineral position ' + p.id)
+  }
+  for (const p of minerals.mines) for (const [m, , n] of p.output) assert(p.metals.includes(m) && (n === null || n >= 0), 'Mine capacity ' + p.id)
+  for (const p of minerals.deposits) assert(['2005', '2017'].includes(p.list), 'Deposit list ' + p.id)
+  assert.equal(cite(news.source).n_records, Object.values(news.countries).flatMap(c => c.outlets).length)
+  assert.deepEqual(Object.keys(news.countries).sort(), codes, 'News ISO mismatch')
+  for (const [iso, { outlets, gap }] of Object.entries(news.countries)) {
+    assert(outlets.length ? !gap : gap, 'News outlets or a stated gap ' + iso)
+    for (const o of outlets) {
+      assert(o.name && o.medium, 'News outlet ' + iso)
+      assert([undefined, 'state', 'private', 'independent', 'exile', 'un'].includes(o.control), 'News label ' + iso)
+      assert(o.site === undefined || new URL(o.site).protocol === 'https:', 'News website ' + iso)
+    }
+  }
+  assert.deepEqual(Object.keys(elections.countries).sort(), codes, 'Election ISO mismatch')
+  const counted = Object.fromEntries(elections.sources.map(id => [id, 0]))
+  const share = v => v === null || (v >= 0 && v <= 100)
+  for (const [iso, vote] of Object.entries(elections.countries)) {
+    const { president: p, parliament: s, turnout: v } = vote
+    for (const part of [p, s, v].filter(Boolean)) {
+      assert(/^\d{4}-\d\d-\d\d$/.test(part.date) && +part.date.slice(0, 4) >= elections.since && part.date <= elections.checked, 'Election date ' + iso)
+      if (part.source) { cite(part.source); counted[part.source]++ }
+    }
+    for (const pair of [p?.shares, p?.first].filter(Boolean))
+      assert(pair.length === 2 && pair.every(share) && pair[0] + pair[1] <= 100.5, 'Election shares ' + iso)
+    if (p?.votes) assert(p.votes[0] >= p.votes[1] && p.names.length === 2, 'Election votes ' + iso)
+    if (s?.seats) assert(s.party && s.seats <= s.total, 'Election seats ' + iso)
+    if (v) assert(share(v.value) && (!v.cast || Math.abs(100 * v.cast / v.registered - v.value) < 0.01), 'Election turnout ' + iso)
+  }
+  for (const id of elections.sources) assert.equal(cite(id).n_records, counted[id], 'Election records ' + id)
   const { rail, ferries, lanes, ports, sailing, airports, air } = routes
   const path = c => c.length >= 4 && c.length % 2 === 0 && c.every(Number.isFinite)
   const known = list => list.every(iso => codes.includes(iso))

@@ -28,7 +28,7 @@ To add a percentage series, extend `SERIES` in `scripts/data/import.py` with its
 
 ## AI guide benchmark
 
-[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank and WHO. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
+[`bench/`](bench/README.md) scores the map's AI guide on accuracy, hallucination, attribution, abstention, languages, reliability, latency and cost, using answers fetched separately from the World Bank, WHO, USGS and three election sources. `npm run bench:data` checks the guide's data without a key. The guide itself has not been scored yet.
 
 ## Delivery
 
@@ -77,11 +77,15 @@ data/routes.json    railways, sea routes and flights, in use and former (written
 data/sources.json   the source ledger
 data/live.json      newer official figures laid over the build (written by agents/update.py)
 js/focus.js         isolating a country or city, camera, search, side panel
+js/relief.js        the 3D view of the land, with a side view and a cut
+js/minerals.js      deposits, mines and exploration sites: colours, filter and cards
 js/ask.js           the chat and the tools Claude may use
 js/crew.js          the Data updates panel and the web check
 js/routes.js        drawing, labels and country lists for railways, sea routes and flights
 agents/             the update crew, the malaria rebuild, and tests
+data/news.json      local news outlets RSF names in each country (written by scripts/data/news.py)
 data/genomics.json  allele frequencies, F_ST results, migration corridors
+data/elections.json latest national elections (written by scripts/data/elections.py)
 i18n/*.json         ten translations; English is in the page
 flags/*.svg         55 national flags
 ```

@@ -54,6 +54,18 @@ Reworked the scoring, accounting and reports in `bench/` before any model was as
 - Simulated with a scripted stand-in, never a real model: a pilot, a run stopped by a $5 limit at $4.59, and its continuation gave 330 responses, none asked twice after finishing. Scoring the saved answers again gave identical files.
 - Unverified: every score, latency and cost of the real guide, and the GitHub workflow, which can only start once it is on `main`.
 
+# Election results · 2026-12-24
+
+Added an Elections group to the full map (president's first-round vote, winning margin, turnout, largest party's seats) and a results block in each country panel with dates, names, votes and source links. `scripts/data/elections.py` reads IFES ElectionGuide, IPU Parline, V-Dem v16 and seven documents from election commissions and courts, and writes `data/elections.json`.
+
+- 51 countries have a direct national election since 2010. Eritrea, Somalia, South Sudan and Western Sahara have none in these sources.
+- 42 elect a president. 39 have a result: 22 from ElectionGuide and 7 from commissions or courts (Benin, Cabo Verde, Congo, Côte d'Ivoire, Mozambique, Uganda, Zambia), all with names and votes, and 10 from V-Dem with first-round shares only (Burundi, Gabon, Ghana, Guinea, Malawi, Niger, Nigeria, Rwanda, Tanzania, Chad). 40 of 51 have parliament seats and 38 have turnout.
+- 3 presidential results are blank. Guinea-Bissau has no declared result. The Central African Republic and DR Congo are withheld because the final official result differs from what the sources hold, and no official document was found online.
+- In the seven documents, candidates add up to the valid votes and every printed percentage fits. Zambia prints shares of all votes cast (59.13% for the winner); the atlas shows the share of valid votes (60.64%), as elsewhere. Zambia's 226 constituencies add up to its national table. Benin's figures are in the ruling of 16 April 2026, and the ruling of 23 April declared the winner definitively elected without new figures. Mozambique's ruling is a scan, read by text recognition. Cabo Verde's own totals are one vote apart.
+- Also withheld: Ghana's turnout (since updated), Libya's 2014 turnout (round-number estimates), Guinea-Bissau's turnout, Rwanda's vote count (it does not match its own percentage) and Tanzania's seats (more won than at stake).
+- ElectionGuide and V-Dem agree within 0.5 points except for Algeria (84.30 and 94.65) and Namibia (58.07 and 57.00), apart from the withheld Rwanda. Algeria's page links to the official gazette. ElectionGuide is used for both.
+- Not checked: each figure against its electoral commission. 11 presidential results link to one. ElectionGuide does not name it on the other pages.
+
 # Rail, sea and air routes · 2026-12-24
 
 Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and `scripts/data/routes_osm.py`, and six ledger entries. 1,309 railway entries in 44 countries: 69,803 km in use, 18,514 km closed, 8,466 km being built or repaired, 10,061 km planned, 8,105 km not confirmed. 175 seaports, 581 stretches of shipping lane, 426 ferries, 1,191 logbook passages from 1662 to 1854. 2,052 airport pairs: 368 with seats reported in 2024, 1,387 last known up to 2019, 247 former, 50 moved.
@@ -62,3 +74,33 @@ Added `data/routes.json` (1.5 MB), `js/routes.js`, `scripts/data/routes.py` and 
 - Mapped length in use against the World Bank's national route length: Gabon 654 and 648 km, Ivory Coast 648 and 639, Algeria 4,622 and 4,000, South Africa 19,548 and 20,953. Ghana (144 and 953) and Senegal (207 and 906) differ because most of their lines are now closed or being rebuilt; the World Bank figures there are from 2006 and 2004.
 - The port source writes 0 calls where it has no record, including at Port Elizabeth. Those are stored as missing.
 - Not checked: whether each "in use" railway runs today, and seaport figures against IMF PortWatch itself.
+
+# Local news sources · 2026-12-24
+
+Added a news block to the tile, city and country panels of the full map: 157 outlets in 51 countries, 47 with a checked website, and a stated reason for the other 4. `scripts/data/news.py` read all 54 RSF pages and the 2026 index, and stops if a listed name or quoted remark is missing. State, private and independent labels were set by reading RSF's text; the script does not check them. Ran the build, 16 unit, 8 agent and 12 browser checks, and looked at the panel at 1280 × 800 and 390 × 844. Not checked: whether each outlet is still publishing, where it has no link.
+
+# Minerals and 3D land · 2026-12-24
+
+Added a Minerals button with a filter by metal, a card for each deposit, and a 3D view of any layer with side view, cut, turn and height controls (`js/minerals.js`, `js/relief.js`). Links can open them: `hex-map.html?view=3d&minerals=rare#ethiopia`.
+
+- No data file changed.
+- 97 unit tests, 8 agent tests and 12 browser checks passed. One browser check compares over 1,000 tiles of DR Congo with the tile found under the pointer, and requires more than 97% to match.
+- One 3D frame of the whole continent took about 0.32 s on a machine with no graphics card. Not measured on real hardware.
+- Unverified: a physical phone, Safari, and the claude.ai copy, which this repo cannot update.
+
+# Newer mineral data · 2026-12-24
+
+Added `scripts/data/minerals.py`, `data/minerals.json` (3,164 sites) and one ledger entry, from the [USGS compilation for Africa](https://doi.org/10.5066/P97EQWXP): 1,190 deposits, 881 mines and quarries, 1,093 exploration sites.
+
+- All 1,174 mine capacity rows, including the empty ones, match the USGS file one for one.
+- 770 deposits share a name with the earlier import of the 2005 list. Their median distance is 0.0 km. 21 are more than 1 km apart; most of the far ones are different places with the same name.
+- Seven sites have no tile: they lie offshore, or more than 40 km from a tile of the country the source names.
+- Unverified: whether any mine still operates, and a real answer from the guide using its new tool.
+
+# Guide benchmark expanded · 2026-12-24
+
+Added 20 election, 15 mineral and 18 unanswerable questions, for 303 questions and 383 responses. Expected answers come from `scripts/data/bench_elections.py` and `bench_minerals.py`, which read the publishers and never the atlas's figures.
+
+- All 83 election figures on which the two scripts overlap match `data/elections.json`. The 35 new questions with a figure were answered correctly by a scripted stand-in that reads the guide's tools.
+- Eleven election figures were left out because ElectionGuide and V-Dem differ by more than 0.5 points.
+- Unverified: every score of the real guide. No model has been asked.

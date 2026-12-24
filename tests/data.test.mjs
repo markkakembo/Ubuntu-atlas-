@@ -25,6 +25,25 @@ test('detects ISO drift', () => {
   data.flags.pop()
   expect(() => validate(data)).toThrow('Flag ISO mismatch')
 })
+test('rejects a mineral site with a missing country or an invented negative capacity', () => {
+  const data = load()
+  data.minerals.deposits[0].iso = 'XXX'
+  expect(() => validate(data)).toThrow('Mineral site')
+  const mine = load()
+  mine.minerals.mines[0].output[0][2] = -999
+  expect(() => validate(mine)).toThrow('Mine capacity')
+})
+
+test('rejects a news country with neither outlets nor a stated gap', () => {
+  const data = load()
+  data.news.countries.TZA.gap = ''
+  expect(() => validate(data)).toThrow('News outlets or a stated gap TZA')
+})
+test('rejects a news link that is not https', () => {
+  const data = load()
+  data.news.countries.BEN.outlets[0].site = 'javascript:alert(1)'
+  expect(() => validate(data)).toThrow('News website BEN')
+})
 test('rejects routes with impossible or unsupported figures', () => {
   const data = load()
   data.routes.air.find(r => r.src === 'openflights').seats = 100
@@ -44,4 +63,28 @@ test('railways only volunteers map as running are not called open, and no line h
 test('preserves array order and values, ignores object key order', () => {
   expect(canonical({z:[1,2],a:false})).toBe(canonical({a:false,z:[1,2]}))
   expect(canonical([1,2])).not.toBe(canonical([2,1]))
+})
+test('rejects impossible election figures', () => {
+  const data = load()
+  data.elections.countries.KEN.president.first[0] = 101
+  expect(() => validate(data)).toThrow('Election shares KEN')
+  const seats = load()
+  seats.elections.countries.KEN.parliament.seats = 999
+  expect(() => validate(seats)).toThrow('Election seats KEN')
+})
+test('election results that differ from the final official result stay blank and are explained', () => {
+  const { countries, held_back } = load().elections
+  for (const iso of ['CAF', 'COD']) {
+    expect(countries[iso].president).toMatchObject({ votes: null, first: null })
+    expect(held_back[iso][0][0]).toBe('president')
+  }
+  expect(countries.GHA.turnout.value).toBe(null)
+})
+test('results read from a commission or court link to its document', () => {
+  const { elections: { countries }, sources } = load()
+  for (const iso of ['BEN', 'CIV', 'COG', 'CPV', 'MOZ', 'UGA', 'ZMB']) {
+    const p = countries[iso].president
+    expect(p.source).toBe('election_' + iso.toLowerCase())
+    expect(p.official[1]).toBe(sources.find(s => s.id === p.source).url)
+  }
 })

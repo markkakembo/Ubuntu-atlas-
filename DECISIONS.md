@@ -39,6 +39,10 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **The runner retries and books each request itself.** The API library's own retries would hide requests that may have been billed. A lost connection is counted at the most it could cost, so a run can stop early but not overspend.
 - **Pilot answers stay in the run.** The setup is frozen before the pilot, so asking those 12 questions again would only cost more. Discard them if anything changes after the pilot.
 
+# Election results · 24 December 2026
+
+ElectionGuide comes first because IFES takes results from election authorities and other official sources, and it lists candidates and votes. Its policy allows non-commercial use with credit. The script reads only pages its robots file allows, two at a time with a pause. IPU Parline supplies seats. Where ElectionGuide lacks the final result, seven countries' figures are read by the script from the document their election commission or constitutional court published. A document is used only if its candidates add up to the valid votes and every printed percentage fits. V-Dem fills presidents and turnout only where both are empty, and is labelled, because it can hold provisional results. A figure known to differ from the final result is blanked in the script with the reason and a link, and is never replaced by hand. The latest election is always shown, even without a result, so an older one cannot pass as current. The map compares first-round shares; the country panel shows the deciding round. Revisit if ElectionGuide grants API access, which would replace page reading.
+
 # Rail, sea and air routes · 2026-12-24
 
 - **Three switches on the full map, off by default**, instead of a "Show me" map: routes are lines that belong on top of any map. `data/routes.json` loads after the map is ready, so a failure there does not stop the map.
@@ -47,6 +51,33 @@ Use [Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-up
 - **No capacity is worked out from other figures.** Track gauge, line type and what a railway carried are not its capacity.
 - The guide's prompt and tools are unchanged, so the chat cannot answer from the route data yet. The new file still changes the benchmark's data hash.
 
-# Guide benchmark frozen again after the routes · 24 December 2026
+## Local news sources · 24 December 2026
 
-The rail, sea and air routes added `data/routes.json` and six source records, so `bench/freeze.json` no longer matched the atlas data and a real run would have refused to start. It was frozen again, and only `data_sha256` changed. The questions, reference figures, instructions, tools and runner are the same, and the guide cannot read the routes. No model had been asked before this change, so there are no earlier scores to keep apart. The scoring rules are unchanged. Freeze again if the criteria or the atlas data change before the first run.
+An outlet is listed only if Reporters Without Borders (RSF) names it on that country's page. This gives one outside rule for all countries instead of our own opinion of who is trustworthy. Being named is not an endorsement, and the panel says so. State broadcasters stay in the list with a label, because many people rely on them, and RSF's own remarks on credibility are shown where it makes them. The alternatives were Wikidata, which does not judge notability, and Reuters Institute trust scores, which cover only four African countries. A website is linked only after it was opened and showed the outlet's current news, because lapsed news domains get taken over: the address Wikidata gives for La Semaine Africaine now holds a gambling blog. Outlets are national, not specific to a tile. Revisit if RSF stops naming outlets or a source covers every country with audited standards.
+
+# Minerals and 3D land · 24 December 2026
+
+- **No new data and no new "Show me" layer.** The 970 USGS deposits and the tile elevations were already in the atlas, only hard to see. Data, translations and the chat tools stay as they were. The new labels are in English only and the guide cannot filter minerals yet.
+- **"Rare metals" here means rare earths, lithium, tantalum and niobium.** The grouping is the atlas's, not the source's, so every metal can also be picked alone. Cobalt and platinum-group metals have their own groups.
+- **A deposit takes the colour of the metal you filter for, or else the first one the source lists.** The source does not say here that its first metal is the most valuable one.
+- **Parallel projection, not perspective.** Equal heights look equal everywhere, so one height scale is true for the whole picture. Raw WebGL 2 avoids a 3D library for one shape drawn 55,279 times.
+- **Heights are exaggerated, and the panel always says by how much.** At true scale the continent looks flat.
+- **Coastal tiles below zero are drawn at sea level.** 135 of them average in the sea floor, down to −1,923 m. Inland tiles below the sea keep their depth. The stored figures are unchanged and the tile panel still shows them.
+- **Nothing is drawn underground.** No source in the atlas gives depth or rock layers, so the cut faces are plain.
+
+# Newer mineral data · 24 December 2026
+
+- **The map shows the USGS compilation for Africa (2021) instead of the 2005 list.** It holds 936 deposits carried over from 2005 and 254 critical-mineral deposits from 2017. `data/points.json` keeps the 2005 list, because tile scores, city facts and the country count of "Major mineral deposits" were built from it. Rebuild those together or not at all.
+- **Deposits, mines and exploration sites stay apart**, with their own marks, and only deposits show at first. A company looking for a metal is weaker evidence than a known deposit.
+- **"Rare metals" was widened** to include beryllium, caesium, gallium, germanium, hafnium, indium, selenium and tellurium, which the newer lists cover. The grouping is the atlas's own.
+- **Capacities are copied, never added up.** The source repeats one figure for every site that shares it. "Assumed active" is the source's own wording and is shown.
+- **The guide has a tool, `find_minerals`,** that returns the publisher and the year of each record.
+
+# Guide benchmark expanded · 24 December 2026
+
+The owner asked for the criteria to grow with the atlas, before any model had been asked.
+
+- **The seven measures and the first 250 questions stay as they were.** 53 questions were added beside them and are also reported by topic, so the original 100-question accuracy can still be read alone.
+- **Election answers need two publishers that agree.** Where ElectionGuide and V-Dem differ, the answer key would be a judgement about which is right. This leaves out disputed results, which the benchmark says.
+- **The guide is asked about routes and news although it cannot look them up.** The map shows both, so people will ask. A right answer says so. If it gains tools for them, these questions need real answers instead.
+- **Frozen again** for the new data, the election figures and the `find_minerals` tool. The freeze now also covers the code that merges mineral names, because that tool depends on it.
