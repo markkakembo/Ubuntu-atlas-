@@ -104,12 +104,14 @@ try {
   const start=Date.now()
   assert.equal(await page.getAttribute('#fullMap','href'),'hex-map.html') // nothing picked, nothing isolated
   await page.click('#fullMap')
+  await page.waitForSelector('#loading',{state:'attached'}) // Trends has none, so this is the Map
   await page.waitForSelector('#loading',{state:'hidden'})
   note('Full map opened in '+((Date.now()-start)/1000).toFixed(1)+' s on a machine with no graphics card')
   assert(page.url().endsWith('/hex-map.html'))
   for (const [layer,start] of [['g_coverage','Missing genome'],['g_apol1_hr','Kidney-risk'],['dhs_vacc','Child vacc'],['census','Census vs']]) {
     await page.goto(base)
     await page.click(`.start a:has-text("${start}")`)
+    await page.waitForSelector('#loading',{state:'attached'}) // Trends has none, so this is the Map
     await page.waitForSelector('#loading',{state:'hidden'})
     assert.equal(await page.inputValue('#lens'),layer)
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
@@ -164,6 +166,7 @@ try {
   for (const [start,button] of [['Street map','#streetBtn'],['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
     await page.goto(base)
     await page.click(`.start a:has-text("${start}")`)
+    await page.waitForSelector('#loading',{state:'attached'}) // Trends has none, so this is the Map
     await page.waitForSelector('#loading',{state:'hidden'})
     assert.equal(await page.getAttribute(button,'aria-pressed'),'true')
   }

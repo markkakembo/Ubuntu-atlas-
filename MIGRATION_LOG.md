@@ -207,3 +207,7 @@ Names of oceans, seas, gulfs, lakes and rivers on the Map now grow and shrink wi
 
 - No change to data, translations, or the guide's prompt and tools.
 - Unverified: physical phones and Safari.
+
+# Browser test waits for the Map to open · 25 December 2026
+
+Run 51694143679, for the names of water and zoom buttons, stopped at the test of links from Trends, so nothing was published. The test waited for the loading message to be hidden, which is already true on Trends, because it has none. With the Map's page delayed by 400 ms, all three buttons it checks read "false"; waiting for the message to exist first, all three read "true". The same wait was added at the three places that open the Map from Trends. No change to the site.
