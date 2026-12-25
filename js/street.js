@@ -139,6 +139,7 @@ function paintStreet() {
     }
   }
   drawPoints();
+  if (typeof drawSlice === "function") drawSlice();
   streetPin();
 }
 function streetPin() {               // the place tapped or found; gone when nothing is picked
@@ -237,6 +238,7 @@ function closeStreet() {
 function setStreet(on) { if (on) openStreet(); else closeStreet(); }
 function streetTap(e) {
   const { x, y } = e.point, mouse = e.originalEvent.pointerType !== "touch" && matchMedia("(pointer: fine)").matches, i = tileAt(x, y);
+  if (typeof slicePick !== "undefined" && slicePick && sliceTap(x, y)) return;
   if (i != null && (!focus || focus.mask[i])) street.at = { h: i, ll: [e.lngLat.lng, e.lngLat.lat] };
   if (i == null && !focus && !mineralAt(x, y, 18) && !hazardAt(x, y, 18) && !street.map.queryRenderedFeatures(e.point).some(f => f.sourceLayer === "water")) return select(null);
   tapAt(x, y, mouse);

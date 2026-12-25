@@ -99,7 +99,7 @@ function setFocus({ iso, city }, opt = {}) {
   if (!$("#inspector").hidden) renderInspector();
   try { if (location.hash !== "#" + hashOf(focus)) location.hash = hashOf(focus); } catch (e) { /* frame without a hash */ }
   $("#hint").hidden = true;
-  renderCrumb(); renderLegend(); renderAskIntro(); renderCrew(); fit(true); draw();
+  renderCrumb(); renderLegend(); renderAskIntro(); renderCrew(); if (typeof updateSlice === "function") updateSlice(); fit(true); draw();
 }
 // The border pieces joined into closed loops. Clipping to one outline is far cheaper than to every tile.
 function outline(seg, to = (x, y) => [x, y]) {
@@ -128,7 +128,7 @@ function clearFocus(stay) {
   if (!focus) return;
   focus = null; sel = null;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { try { location.hash = ""; } catch (er) { /* ignore */ } }
-  renderCrumb(); renderLegend(); renderAskIntro(); renderCrew();
+  renderCrumb(); renderLegend(); renderAskIntro(); renderCrew(); if (typeof updateSlice === "function") updateSlice();
   if (!$("#inspector").hidden && panelIso) renderInspector();
   if (!stay) fit(true);
   draw();
@@ -174,6 +174,7 @@ function lensChanged() {
   setTint(true);                      // on the street map, picking a figure shows its colours
   renderLegend(); renderCrumb();
   if (!$("#inspector").hidden && iTab === "rank" && (sel != null || panelIso)) renderInspector();
+  if (typeof updateSlice === "function") updateSlice();
   draw();
 }
 function setLens(id) { const L = LENSES.find(l => l.id === id); if (L) { curLens = L; lensChanged(); } return L; }

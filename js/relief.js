@@ -191,6 +191,7 @@ function paintRelief() {
   if (layersOn.flags && !focus) drawFlags();
   if (layersOn.cities) drawCities();
   drawClimate(); drawPoints();
+  if (typeof drawSlice === "function") drawSlice();
   if (sel != null && reliefShown(sel)) {
     ctx.strokeStyle = "#ffd77a"; ctx.lineWidth = 2.5; ctx.beginPath();
     CORN.forEach(([x, y], k) => { const p = reliefPoint(HX[sel] + x * D / S3, HY[sel] + y * D / S3, RELIEF_H[sel]); k ? ctx.lineTo(...p) : ctx.moveTo(...p); });
