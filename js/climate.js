@@ -27,7 +27,7 @@ function climateReady() {
   if (CLIMATE || climateState) return !!CLIMATE;
   climateState = "loading";
   loadClimate().then(() => { climateState = "ready"; }, e => { climateState = "failed"; console.error(e); })
-    .finally(() => { cacheLens = null; domMemo = {}; renderLegend(); fillWaiting(); draw(); });
+    .finally(() => { cacheLens = null; domMemo = {}; renderLegend(); fillWaiting(); if (typeof updateSlice === "function") updateSlice(); draw(); });
   return false;
 }
 const climateKeyPart = () => `${climateState}${month}`;                 // the map is redrawn when either changes
@@ -188,7 +188,7 @@ function climateKey() {
 }
 function bindClimate() {
   const pick = $("#clMonth");
-  if (pick) pick.onchange = e => { month = +e.target.value; domMemo = {}; renderLegend(); $("#clMonth").focus(); if (!$("#inspector").hidden && iTab === "rank") renderInspector(); draw(); };
+  if (pick) pick.onchange = e => { month = +e.target.value; domMemo = {}; renderLegend(); $("#clMonth").focus(); if (!$("#inspector").hidden && iTab === "rank") renderInspector(); if (typeof updateSlice === "function") updateSlice(); draw(); };
 }
 
 // ------------------------------------------------------------------ panels

@@ -175,3 +175,13 @@ Mark chose this. The atlas counts all 55 African Union members, but it gave West
 ## Names of water have a size on the ground · 24 December 2026
 
 Each name has a letter height in km, set by kind and rank, so it scales with the map as printed lettering does. It stops at 9 px, below which it cannot be read, and at 14 to 40 px, above which it hides the map. No name is wider than 80% of the screen. Straits and canals stay small because they are narrower than their names. The alternative, a few fixed sizes that switch at set zooms, jumps while pinching. The street map keeps the sizes of its own style. The sizes are `WATER_KM` in `hex-map.html`.
+
+## Cross-section across the 25 km grid · 24 December 2026
+
+Added an interactive cross-section tool (`js/slice.js`) that samples stored 25 km tiles along a line across the flat hex map, the street map and the 3D view.
+
+- **Step at 1/8 of tile spacing (`~3.125 km`) and never interpolate.** Each land tile is kept once at its stored elevation and active-layer value. Water crossings and missing values leave explicit gaps in both the chart and CSV export (`""`), so no ocean elevation or unsampled country figure is ever invented.
+- **Distances use great-circle kilometres (WGS84 mean radius `6,371.0088 km`).** Planar Lambert Azimuthal coordinates preserve area, not exact long-haul distances.
+- **3D cut aligns the terrain slicer with the transect plane.** Turning `relief.yaw` so `A` sits left of `B` and computing `relief.cut` from the rotated depth range opens the WebGL 2 block along the exact line drawn in the chart.
+- **No data, translation, guide prompt or benchmark files changed.** Preserves the benchmark freeze (`bench/freeze.json`) until the first model run is recorded. New labels stay in English for now.
+- **Also fixed the Trends-to-Map `#loading` race in `tests/browser.mjs`.** Waiting for `#loading` to attach before waiting for it to hide prevents Playwright from reading `aria-pressed="false"` off `index.html` / pre-boot `hex-map.html`.

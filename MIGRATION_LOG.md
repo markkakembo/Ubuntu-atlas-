@@ -207,3 +207,17 @@ Names of oceans, seas, gulfs, lakes and rivers on the Map now grow and shrink wi
 
 - No change to data, translations, or the guide's prompt and tools.
 - Unverified: physical phones and Safari.
+
+# Cross-section across the 25 km grid · 24 December 2026
+
+Added an interactive cross-section tool (`js/slice.js`) with hooks in `hex-map.html`, `js/street.js`, `js/relief.js`, `js/focus.js`, `js/climate.js` and `index.html`, plus a fix in `tests/browser.mjs` so Trends-to-Map waits for `#loading` to attach before waiting for it to hide (preventing the flaky `aria-pressed` failure from run 51694143679).
+
+- Measured presets on the stored 25 km grid (great-circle km, no interpolation across water or missing values):
+  - `rift` (Pointe-Noire to Mombasa): 3,084 km, 166 tiles, 6 countries, −103 to 1,946 m, 7.1 million people, 4 mineral sites, 1 coastal tile below 0 m.
+  - `sahara` (Algiers to Lagos): 3,372 km, 160 tiles, 5 countries, 1 water gap, 14 to 1,222 m.
+  - `horn` (Khartoum to Djibouti): 1,230 km, 60 tiles, 3 countries, 2 water gaps, 142 to 2,891 m.
+  - `cape` (Cape Town to Dar es Salaam): 3,699 km, 189 tiles, 6 countries, 53 to 1,556 m, 44 mineral sites.
+  - `sahel` (Dakar to Nairobi): 6,231 km, 300 tiles, 12 countries, 9 to 2,212 m, 16 mineral sites.
+- Verification: `npm run build` (55 countries, 71 sources, 29 hashes, 119 files in `dist`), `npm test` (149 tests across 12 files, including 5 new tests in `tests/slice.test.mjs`), `npm run test:agents` (8/8). Playwright browser checks passed all 25 checks with 0 `pageerror`s (run in two parts locally because software WebGL hit the 10-minute background limit after check 21, using a 35 s initial timeout for the slow post-offline Chromium transition in this VM). Visually inspected captures at 1280 × 800 (`slice-desktop.png`, `slice-3d-cut.png`), 390 × 844 (`slice-phone.png`) and 320 × 568 (`phone-side-320.png`). Verified rotated `apply3dCut()` plane alignment on both `rift` and `sahara`.
+- No change to `data/`, `i18n/`, `guide/` or `bench/`.
+- Unverified: physical phones, Safari, screen readers, the live GitHub Actions run/deploy (push blocked with HTTP 403 until the repo is attached to a project), and the claude.ai copy.
