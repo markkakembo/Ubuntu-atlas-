@@ -200,3 +200,10 @@ Ran `scripts/data/western_sahara.py` once. 324 tiles moved from Morocco to Weste
 | Cropland · forest · bare desert, % | 0 · 0 · 99.6 → 0 · 0 · 99.0 | 11.2 · 2.8 · 63.7 → 16.0 · 4.0 · 48.8 |
 
 The land-cover method was checked first against the four regions as they stood: it gave 96.6, 97.4, 98.9 and 99.6% bare ground where the atlas had 96.8, 97.5, 99.0 and 99.6%. The new hash of `data/hexes.json` is in `scripts/validate.mjs` and `AGENTS.md`. `npm run refresh` keeps the new outlines; it was not run. Not tried on a physical phone or in Safari.
+
+# Names of water and zoom buttons · 24 December 2026
+
+Names of oceans, seas, gulfs, lakes and rivers on the Map now grow and shrink with it. On a phone 390 px wide, "South Atlantic Ocean" had run over Angola and Namibia at the opening zoom; it now stays over water. Added + and − buttons to the hexagon map and the 3D view, 44 px each, and raised the street map's own buttons from 29 px to 44 px on touch screens. Tapped with an emulated touch screen at 390 × 664 and 320 × 568, in the flat map, minerals, 3D and the street map with live tiles.
+
+- No change to data, translations, or the guide's prompt and tools.
+- Unverified: physical phones and Safari.
