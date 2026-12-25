@@ -28,6 +28,8 @@ try {
   const context=await browser.newContext({permissions:['clipboard-read','clipboard-write']})
   const page=await context.newPage()
   page.setDefaultTimeout(12000)
+  // Trends has no #loading element, so wait for hex-map.html to attach it before waiting for boot() to hide it.
+  const mapReady=async(p=page)=>{ await p.waitForSelector('#loading',{state:'attached'}); await p.waitForSelector('#loading',{state:'hidden'}) }
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
@@ -104,13 +106,13 @@ try {
   const start=Date.now()
   assert.equal(await page.getAttribute('#fullMap','href'),'hex-map.html') // nothing picked, nothing isolated
   await page.click('#fullMap')
-  await page.waitForSelector('#loading',{state:'hidden'})
+  await mapReady()
   note('Full map opened in '+((Date.now()-start)/1000).toFixed(1)+' s on a machine with no graphics card')
   assert(page.url().endsWith('/hex-map.html'))
   for (const [layer,start] of [['g_coverage','Missing genome'],['g_apol1_hr','Kidney-risk'],['dhs_vacc','Child vacc'],['census','Census vs']]) {
     await page.goto(base)
     await page.click(`.start a:has-text("${start}")`)
-    await page.waitForSelector('#loading',{state:'hidden'})
+    await mapReady()
     assert.equal(await page.inputValue('#lens'),layer)
     assert.equal(await page.locator('#legend .caution').count(),layer==='g_apol1_hr'?1:0)
     await page.screenshot({path:'test-results/'+layer+'.png'})
@@ -164,10 +166,10 @@ try {
   for (const [start,button] of [['Street map','#streetBtn'],['Land in 3D','#v3dBtn'],['Minerals','#minBtn']]) {
     await page.goto(base)
     await page.click(`.start a:has-text("${start}")`)
-    await page.waitForSelector('#loading',{state:'hidden'})
-    assert.equal(await page.getAttribute(button,'aria-pressed'),'true')
+    await mapReady()
+    assert.equal(await page.getAttribute(button,'aria-pressed'),'true',start)
+    await page.evaluate(()=>localStorage.removeItem('afciv-base'))
   }
-  await page.evaluate(()=>localStorage.removeItem('afciv-base'))
   await page.unroute(streetHost)
   note('Seven links from Trends open what they name on the Map')
   // On phones the bar wraps, by a different number of rows at each width. Nothing may cover these buttons.
@@ -258,8 +260,7 @@ try {
   await page.selectOption('#indicator','internet')
   await page.selectOption('#a','CIV')
   await page.click('#fullMap')
-  await page.waitForSelector('#loading',{state:'attached'}) // Trends has none, so this is the Map
-  await page.waitForSelector('#loading',{state:'hidden'})
+  await mapReady()
   assert(page.url().endsWith('/hex-map.html?layer=internet#cote-d-ivoire'),page.url())
   assert.equal(await page.evaluate(()=>focus.iso),'CIV')
   assert.equal(await page.inputValue('#lens'),'internet')
@@ -439,7 +440,7 @@ try {
   note('Guide server uses the same instructions and tools as the page')
   await page.goto('about:blank')
   await page.goto(base+'#uganda')
-  await page.waitForSelector('#loading',{state:'hidden'})
+  await mapReady()
   assert(page.url().includes('hex-map.html#'))
   assert((await page.textContent('#crumb')).includes('Uganda'))
   await page.click('a.brand')
